@@ -24,7 +24,7 @@ It has three parts:
 
 ```
 ~/acme-project/
-  .agents/project-memory.json   points at factory/board/notes
+  .agents/project-memory.json   points sessions outside the factory at factory/board/notes
   repo1/ ... repo30/            the user's checkouts, never edited by agents
   .factory-work/task-17/repo1/  worktrees on factory/task-17
   factory/
@@ -55,6 +55,13 @@ Read it before changing a factory.
   It takes the lock and commits.
   The exceptions are notes in `board/notes/`
   and a task's `STATUS.md`.
+- **The factory's agents find the memory at `board/notes/`,**
+  as the factory's `AGENTS.md` says,
+  never through the `project-memory` script.
+  `.agents/project-memory.json` in the repositories' folder
+  is only for sessions outside the factory,
+  such as the user working in one of the repositories,
+  so a factory works without it.
 - **Ask before you write outside the factory folder.**
   `init` writes `.agents/project-memory.json` into the repositories' folder;
   check with the user first,
@@ -78,7 +85,7 @@ Read it before changing a factory.
    It creates the layout,
    the role folders with their `AGENTS.md`,
    the project memory in `board/notes/`,
-   and the memory config,
+   and the memory config for sessions outside the factory,
    then commits.
 3. Give workers the commands the repositories need to build and test.
    Look at the repositories for them

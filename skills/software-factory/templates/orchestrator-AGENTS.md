@@ -10,8 +10,10 @@ Read `../AGENTS.md` first if it is not in your context.
 
 ## Start of a session
 
-1. Load the `project-memory` skill.
-   If `board/notes/README.md` still has `{{placeholders}}`
+1. Load the `project-memory` skill
+   and read the memory's entry point, `../board/notes/README.md`
+   (see "The project memory" in `../AGENTS.md`).
+   If it still has `{{placeholders}}`
    or `board/notes/direction/` has no notes,
    the factory is new:
    set it up with the human first (below)

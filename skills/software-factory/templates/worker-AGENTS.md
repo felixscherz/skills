@@ -26,8 +26,10 @@ Read `../AGENTS.md` first if it is not in your context.
 ## Do a task
 
 - `factory task show <id>`,
-  then load the `project-memory` skill
-  and read the notes on the areas the task touches.
+  then load the `project-memory` skill,
+  read the memory's entry point, `../board/notes/README.md`
+  (see "The project memory" in `../AGENTS.md`),
+  and the notes on the areas the task touches.
 - `factory workspace <id> <repo>...` creates a worktree per repository
   and prints its path.
   Change code only there.

@@ -86,6 +86,20 @@ draft ──ready──> open/<role> ──claim──> claimed/<id> ──submi
 - **Only the orchestrator and the human decide what is ready.**
   A task anyone else creates starts in `draft/`.
 
+## The project memory
+
+The project memory is `board/notes/` in this factory
+(`../board/notes/` from a role folder),
+and its entry point is `board/notes/README.md`.
+Read it there,
+and follow the `project-memory` skill
+for how to read and write notes,
+but do not look for the memory with that skill's script:
+the config it finds,
+`.agents/project-memory.json` in `{{repos_root}}`,
+is for sessions outside the factory
+and may be missing.
+
 ## Write rules
 
 | Where | Rule |

@@ -4,6 +4,8 @@ Shared memory for agents working on this project,
 kept on the board of the software factory `{{factory}}`.
 Written by agents, for agents.
 Load the `project-memory` skill to read and write it.
+Agents in the factory find it at `board/notes/`;
+sessions outside the factory find it through `.agents/project-memory.json`.
 
 ## The project
 

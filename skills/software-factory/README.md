@@ -13,7 +13,7 @@ This README is for you;
 
 ```
 ~/acme-project/
-  .agents/project-memory.json   lets every session in the project find the memory
+  .agents/project-memory.json   lets your own sessions in the repositories find the memory
   repo1/ ... repo30/            your checkouts, never edited by agents
   .factory-work/task-17/        worktrees for one task, removed when it lands
   factory/
