@@ -225,7 +225,10 @@ with the supervisor stopped:
    and set `role:` in each `TASK.md` to match.
    A review in progress keeps its sign-offs.
 4. Remove `human/`,
-   then `bin/factory commit -m "upgrade: design and human-review roles"`.
+   then commit with git in the factory folder:
+   `git add -A && git commit -m "upgrade: design and human-review roles"`.
+   `bin/factory commit` would leave the role folders and `factory.env` out,
+   since it commits only `board/`.
 
 ## Change the engine
 
