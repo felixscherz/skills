@@ -47,8 +47,11 @@ class FactoryTest(unittest.TestCase):
     def orchestrator(self, *args, **kw):
         return self.factory(*args, cwd=self.root / "orchestrator", **kw)
 
-    def human(self, *args, **kw):
-        return self.factory(*args, cwd=self.root / "human", **kw)
+    def human_review(self, *args, **kw):
+        return self.factory(*args, cwd=self.root / "human-review", **kw)
+
+    def design(self, *args, **kw):
+        return self.factory(*args, cwd=self.root / "design", **kw)
 
     def worker(self, n, *args, run="a", **kw):
         """worker-n in its run `run`; the same n and run is the same session."""
@@ -83,7 +86,7 @@ class FactoryTest(unittest.TestCase):
 
 class InitTest(FactoryTest):
     def test_creates_roles_board_and_memory_config(self):
-        for role in ("orchestrator", "human", "worker"):
+        for role in ("orchestrator", "design", "human-review", "worker"):
             self.assertTrue((self.root / role / "AGENTS.md").is_file())
         for d in ("draft", "open", "claimed", "blocked", "review", "done"):
             self.assertTrue((self.root / "board" / "tasks" / d).is_dir())
@@ -100,6 +103,13 @@ class InitTest(FactoryTest):
         proc = subprocess.run(["python3", str(FACTORY), "init", str(self.root)], capture_output=True, text=True)
         self.assertEqual(proc.returncode, 1)
         self.assertIn("not empty", proc.stderr)
+
+    def test_refuses_to_run_a_factory_made_before_interactive_roles(self):
+        (self.root / "orchestrator" / "AGENTS.md").write_text("# Orchestrator\n")
+        proc = self.factory("supervise", "--once", check=False)
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn("Upgrade a factory", proc.stderr)
+        self.assertNotIn("supervising", proc.stdout)
 
     def test_shim_finds_the_factory_from_outside_it(self):
         outside = self.project / ".factory-work"
@@ -118,17 +128,23 @@ class ClaimTest(FactoryTest):
         self.assertIn("claimed by worker-1", lost.stderr)
 
     def test_worker_cannot_claim_a_task_for_another_role(self):
-        self.orchestrator("task", "new", "Decide the name", "--role", "human")
+        self.orchestrator("task", "new", "Sketch the parser", "--role", "design")
         proc = self.worker(1, "task", "claim", "1", check=False)
-        self.assertIn("for role human", proc.stderr)
+        self.assertIn("for role design", proc.stderr)
 
     def test_worker_tasks_start_as_drafts_until_the_orchestrator_readies_them(self):
         self.worker(1, "task", "new", "Split the parser")
         self.task_dir("draft", "1-split-the-parser")
         refused = self.worker(1, "task", "ready", "1", check=False)
-        self.assertIn("Only orchestrator or human", refused.stderr)
+        self.assertIn("Only orchestrator", refused.stderr)
         self.orchestrator("task", "ready", "1")
         self.task_dir("open", "worker", "1-split-the-parser")
+
+    def test_tasks_from_a_design_session_wait_for_the_orchestrator(self):
+        self.design("task", "new", "Extract the retry policy", "--body", "Design: decisions/x.md")
+        self.task_dir("draft", "1-extract-the-retry-policy")
+        refused = self.design("task", "ready", "1", check=False)
+        self.assertIn("Only orchestrator", refused.stderr)
 
     def test_every_change_is_a_commit_by_its_agent(self):
         self.orchestrator("task", "new", "Add retries")
@@ -140,15 +156,47 @@ class QuestionTest(FactoryTest):
     def test_question_blocks_the_task_until_answered_then_returns_it_to_its_holder(self):
         self.orchestrator("task", "new", "Add retries")
         self.worker(1, "task", "claim", "1")
-        self.worker(1, "task", "ask", "1", "Which client?", "--role", "human")
+        self.worker(1, "task", "ask", "1", "Which module owns retries?", "--role", "design")
         self.task_dir("blocked", "1-add-retries")
-        self.task_dir("open", "human", "2-which-client")
+        self.task_dir("open", "design", "2-which-module-owns-retries")
 
-        self.human("task", "done", "2", "--answer", "The billing client")
+        self.design("task", "done", "2", "--answer", "The billing client")
         self.factory("sweep")
 
         task = self.task_dir("claimed", "worker-1", "1-add-retries")
-        self.assertIn("The billing client", (task / "answers" / "2-human.md").read_text())
+        self.assertIn("The billing client", (task / "answers" / "2-design.md").read_text())
+
+
+class InteractiveRoleTest(FactoryTest):
+    def add_role(self, name, interactive):
+        (self.root / name).mkdir()
+        head = "---\ninteractive: true\n---\n\n" if interactive else ""
+        (self.root / name / "AGENTS.md").write_text(f"{head}# {name}\n")
+
+    def test_status_shows_what_waits_in_every_interactive_role(self):
+        self.add_role("triage", interactive=True)
+        self.orchestrator("task", "new", "Sketch the parser", "--role", "design")
+        self.orchestrator("task", "new", "Sort the inbox", "--role", "triage")
+        self.orchestrator("task", "new", "Add retries")
+        out = self.factory("status").stdout
+        waiting, _, rest = out.partition("Draft")
+        self.assertIn("#1 Sketch the parser  [design]", waiting)
+        self.assertIn("#2 Sort the inbox  [triage]", waiting)
+        self.assertNotIn("Add retries", waiting)
+        self.assertIn("#3 Add retries  [worker]", rest)
+
+    def test_a_session_in_an_interactive_role_folder_needs_no_agent_id(self):
+        self.add_role("triage", interactive=True)
+        self.orchestrator("task", "new", "Sort the inbox", "--role", "triage")
+        self.factory("task", "done", "1", cwd=self.root / "triage")
+        self.task_dir("done", "1-sort-the-inbox")
+
+    def test_the_supervisor_starts_only_roles_that_are_not_interactive(self):
+        self.add_role("linter", interactive=False)
+        self.add_role("triage", interactive=True)
+        out = subprocess.run([str(self.root / "bin" / "factory"), "supervise", "--once"],
+                             capture_output=True, text=True, timeout=20).stdout
+        self.assertIn("roles: linter, worker)", out)
 
 
 class ReviewTest(FactoryTest):
@@ -156,7 +204,7 @@ class ReviewTest(FactoryTest):
         self.orchestrator("task", "new", "Add retries")
         self.worker(1, "task", "claim", "1")
         args = [a for pr in prs for a in ("--pr", pr)]
-        return self.worker(1, "task", "submit", "1", "--risk", risk, "--reason", "small", *args)
+        return self.worker(1, "task", "submit", "1", "--risk", risk, "--reason", "small", *args, check=False)
 
     def test_low_risk_needs_one_signoff_from_a_run_that_did_not_write_the_change(self):
         self.submit("low")
@@ -189,10 +237,10 @@ class ReviewTest(FactoryTest):
         self.factory("sweep")
         self.task_dir("done", "1-add-retries")
 
-    def test_high_risk_goes_to_the_human_and_lands_when_the_pr_is_merged(self):
+    def test_high_risk_goes_to_the_human_review_desk_and_lands_when_the_pr_is_merged(self):
         self.hook("is-landed", 'echo "merged: $TASK_PRS"; exit 0\n')
         self.submit("high", "https://example.test/pr/1")
-        self.task_dir("open", "human", "2-review-1-add-retries")
+        self.task_dir("open", "human-review", "2-review-1-add-retries")
         self.factory("sweep")
         self.task_dir("done", "1-add-retries")
         self.assertIn("merged: https://example.test/pr/1", (self.task_dir("done", "1-add-retries") / "hooks.log").read_text())
@@ -215,7 +263,37 @@ class ReviewTest(FactoryTest):
         self.hook("classify-risk", "echo high\n")
         out = self.submit("low").stdout
         self.assertIn("risk high", out)
-        self.task_dir("open", "human", "2-review-1-add-retries")
+        self.task_dir("open", "human-review", "2-review-1-add-retries")
+
+    def test_a_human_review_signoff_lands_a_high_risk_task(self):
+        self.submit("high")
+        self.human_review("task", "signoff", "2")
+        self.factory("sweep")
+        self.task_dir("done", "1-add-retries")
+
+    def test_each_risk_level_names_its_review_role(self):
+        with open(self.root / "factory.env", "a") as fh:
+            fh.write("REVIEW_ROLE_LOW=design\n")
+        self.submit("low")
+        self.task_dir("open", "design", "2-review-1-add-retries")
+
+    def test_high_risk_must_be_reviewed_in_an_interactive_role(self):
+        with open(self.root / "factory.env", "a") as fh:
+            fh.write("REVIEW_ROLE_HIGH=worker\n")
+        refused = self.submit("high")
+        self.assertEqual(refused.returncode, 1)
+        self.assertIn("REVIEW_ROLE_HIGH", refused.stderr)
+        self.task_dir("claimed", "worker-1", "1-add-retries")
+
+    def test_a_failed_merge_goes_to_the_orchestrator(self):
+        with open(self.root / "factory.env", "a") as fh:
+            fh.write("AUTO_MERGE=yes\n")
+        self.hook("is-landed", "exit 1\n")
+        self.hook("merge", "exit 1\n")
+        self.submit("low", "https://example.test/pr/1")
+        self.worker(2, "task", "signoff", "2")
+        self.factory("sweep")
+        self.task_dir("open", "orchestrator", "3-merge-failed-for-1")
 
 
 class WorkspaceTest(FactoryTest):

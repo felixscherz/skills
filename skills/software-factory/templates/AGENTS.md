@@ -1,9 +1,14 @@
 # Software factory: {{factory}}
 
 This folder is a software factory:
-an orchestrator, workers, and a human
+a human and agents in roles,
 who work on the repositories in `{{repos_root}}`
 and coordinate only through the board in `board/`.
+A role is a folder with an `AGENTS.md`.
+In an interactive role,
+whose `AGENTS.md` says `interactive: true`,
+the human works with an agent in a session they start.
+The supervisor starts every other role on its own.
 This file holds what every role needs.
 Your role is the folder your session started in,
 and that folder's `AGENTS.md` says what you do.
@@ -12,9 +17,10 @@ read it now.
 
 | Started in | You are |
 | --- | --- |
-| `orchestrator/` | the orchestrator: you talk with the human and decide what gets built |
-| `human/` | the human's assistant for the tasks waiting for them |
-| `worker/` | a worker, started by the supervisor as `$AGENT_ID` |
+| `orchestrator/` | interactive: with the human, you decide what gets built and keep the factory moving |
+| `design/` | interactive: with the human, you work out how something gets built |
+| `human-review/` | interactive: you walk the human through the reviews that need them |
+| `worker/` | supervised: a worker, started as `$AGENT_ID`, that builds and reviews |
 | this folder | maintaining the factory itself: load the `software-factory` skill |
 
 ## Layout
@@ -74,20 +80,26 @@ draft ──ready──> open/<role> ──claim──> claimed/<id> ──submi
 ```
 
 - **Agents talk only through tasks.**
-  A question is a task for whoever should answer it
-  (`factory task ask`),
+  A question is a task for the role whose topic it is
+  (`factory task ask`):
+  what to build goes to `orchestrator`,
+  how to build it to `design`.
+  A question for an interactive role waits until the human opens a session there,
   and the task it came from waits in `blocked/` until it is done.
   The answer lands in the asking task's `answers/` folder.
 - **Reviews are tasks.**
-  Submitting creates the review tasks the risk level needs:
-  low and medium for agents,
-  high for the human.
+  Submitting creates the review tasks the risk level needs,
+  for the role `factory.env` names for that level:
+  by default workers for low and medium,
+  and `human-review` for high,
+  which must always be an interactive role.
   A review comes from a run other than the one that wrote the change:
   every run starts with a fresh context,
   so a later run of the same worker may review it.
   Each sign-off on a task comes from a different run.
-- **Only the orchestrator and the human decide what is ready.**
-  A task anyone else creates starts in `draft/`.
+- **Only the orchestrator decides what is ready.**
+  A task anyone else creates starts in `draft/`,
+  including the tasks a design session proposes.
 
 ## The project memory
 

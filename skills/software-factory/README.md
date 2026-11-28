@@ -19,7 +19,8 @@ This README is for you;
   factory/
     board/                      tasks, the project memory (notes/), journal
     orchestrator/               start a session here to steer
-    human/                      start a session here to do your part
+    design/                     start a session here to work out how something gets built
+    human-review/               start a session here for the reviews that need you
     worker/                     the supervisor starts workers here
     bin/factory                 the factory command
     factory.env                 configuration
@@ -57,7 +58,8 @@ You work from three places:
 | --- | --- |
 | `cd factory/orchestrator && claude` | Steer: say what you want built and discuss it; the orchestrator pushes back, and turns what is ready into tasks |
 | `factory/bin/factory supervise`, in its own terminal | Keep it running: it starts workers when there is work |
-| `cd factory/human && claude` | Your part: reviews of high-risk changes, decisions, and answers to the workers' questions |
+| `cd factory/design && claude` | Design: go through the code with an agent and settle how something gets built; it records the design and proposes the tasks |
+| `cd factory/human-review && claude` | Review: the high-risk changes, walked through with you before you sign off or send them back |
 
 A typical loop:
 
@@ -74,7 +76,7 @@ A typical loop:
 3. Low and medium risk is reviewed by workers,
    each sign-off from a fresh run that did not write the change,
    so one worker is enough.
-   High risk waits for you in `human/`,
+   High risk waits for you in `human-review/`,
    where the assistant walks you through the PRs
    and records your sign-off or your reasons to send it back.
 4. You merge the PRs.
@@ -85,7 +87,26 @@ A typical loop:
 When a worker is unsure,
 it asks a question as a task for the orchestrator or for you,
 and its own task waits until the question is answered.
-Your questions show up in `human/`.
+A question about what to build goes to the orchestrator,
+one about how to build it to `design/`.
+`bin/factory status` lists everything waiting for you,
+by the folder to open.
+
+## Design before building
+
+For a feature or refactoring that needs thought about how it is built,
+agree on the what with the orchestrator,
+then start a session in `factory/design/`.
+There you go through the code with the agent,
+decide the model, interfaces, and steps,
+and it writes the design as a decision note in the project memory.
+It proposes one draft task per step,
+each linking the design;
+the orchestrator readies them.
+Workers follow the design,
+reviewers check against it,
+and a worker who finds that it does not fit the code
+asks back in `design/`.
 
 ## Commands you will use
 
@@ -106,7 +127,7 @@ PRs and pushed branches stay as they are.
 - `factory.env`:
   how many workers,
   timeouts,
-  how many sign-offs each risk level needs,
+  how many sign-offs each risk level needs and which role gives them,
   and whether the factory merges on its own (`AUTO_MERGE`).
 - `hooks/`:
   which changes count as high risk (`classify-risk`),

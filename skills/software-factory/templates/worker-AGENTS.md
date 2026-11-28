@@ -30,6 +30,11 @@ Read `../AGENTS.md` first if it is not in your context.
   read the memory's entry point, `../board/notes/README.md`
   (see "The project memory" in `../AGENTS.md`),
   and the notes on the areas the task touches.
+  When the task names a design note,
+  read it:
+  follow what it says to follow,
+  and adapt the rest only where the code demands it,
+  saying where and why in `STATUS.md` and the PR.
 - `factory workspace <id> <repo>...` creates a worktree per repository
   and prints its path.
   Change code only there.
@@ -42,9 +47,13 @@ Read `../AGENTS.md` first if it is not in your context.
   where things are.
   The next agent on this task starts from it.
 - When something is unclear and you cannot decide it from the task or the notes,
-  `factory task ask <id> "<question>"`
-  (add `--role human` when only the human can answer),
-  and end the run.
+  ask, and end the run:
+  - what to build, or its scope:
+    `factory task ask <id> "<question>"`,
+    which goes to the orchestrator
+  - how to build it,
+    or a design that does not fit the code you found:
+    `factory task ask <id> "<question>" --role design`
 - When the task is larger than one run,
   propose the rest as new tasks
   (`factory task new "<title>"`; they start as drafts)
@@ -58,6 +67,8 @@ Read `../AGENTS.md` first if it is not in your context.
    The PR description says how you verified the change:
    the tests you ran and what they showed.
 2. `factory task submit <id> --pr <url> [--pr <url>] --risk <level> --reason "<why>"`.
+   `factory.env` decides who reviews each level;
+   high always goes to the human.
    - **high**:
      authentication, data migrations, public APIs, deleting data,
      or anything you are unsure about
@@ -74,7 +85,8 @@ Read `../AGENTS.md` first if it is not in your context.
 A review task points at another task (`reviews:`).
 Read that task's `TASK.md`
 and its PRs (`gh pr view`, `gh pr diff`),
-and check the change against the acceptance criteria.
+and check the change against the acceptance criteria
+and the design note it follows, if any.
 Do not read its `STATUS.md`
 or the author's journal:
 a review is worth something

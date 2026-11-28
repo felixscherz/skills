@@ -2,7 +2,9 @@
 """factory - the engine of a software factory.
 
 A factory is a folder of shared state (board/) and role folders (orchestrator/,
-human/, worker/, ...) whose AGENTS.md tells a session what it is. Every change
+design/, human-review/, worker/, ...) whose AGENTS.md tells a session what it is.
+A role is interactive when its AGENTS.md says `interactive: true` in its
+frontmatter: the human works in it, and the supervisor never starts it. Every change
 to the board goes through this script, which takes one lock, moves task folders,
 and commits the result, so the git history is the board's log.
 
@@ -32,8 +34,8 @@ TEMPLATES = SKILL_DIR / "templates"
 
 STATES = ("draft", "open", "claimed", "blocked", "review", "done")
 RISKS = ("low", "medium", "high")
-# Roles that a person drives in an interactive session. The supervisor never starts them.
-INTERACTIVE_ROLES = ("orchestrator", "human")
+# The interactive role that decides with the human what gets built.
+ORCHESTRATOR = "orchestrator"
 # Top-level folders of a factory that are not roles.
 RESERVED = {"board", "bin", "hooks", ".git", ".runtime"}
 
@@ -49,7 +51,9 @@ DEFAULT_CONFIG = {
     "POLL_INTERVAL": "5",
     "SIGNOFFS_LOW": "1",
     "SIGNOFFS_MEDIUM": "2",
-    "REVIEW_ROLE": "worker",
+    "REVIEW_ROLE_LOW": "worker",
+    "REVIEW_ROLE_MEDIUM": "worker",
+    "REVIEW_ROLE_HIGH": "human-review",
     "AUTO_MERGE": "no",
 }
 
@@ -96,8 +100,15 @@ class Factory:
             if p.is_dir() and p.name not in RESERVED and (p / "AGENTS.md").is_file()
         )
 
+    def is_interactive(self, role: str) -> bool:
+        agents_md = self.root / role / "AGENTS.md"
+        return agents_md.is_file() and read_task_file(agents_md)[0].get("interactive") == "true"
+
+    def interactive_roles(self) -> list[str]:
+        return [r for r in self.roles() if self.is_interactive(r)]
+
     def supervised_roles(self) -> list[str]:
-        return [r for r in self.roles() if r not in INTERACTIVE_ROLES]
+        return [r for r in self.roles() if not self.is_interactive(r)]
 
     def slots(self, role: str) -> int:
         if role == "worker":
@@ -129,7 +140,16 @@ def find_factory() -> Factory:
     for d in candidates:
         if (d / "factory.env").is_file() and (d / "board").is_dir():
             root = d.resolve()
-            return Factory(root, load_config(root))
+            f = Factory(root, load_config(root))
+            if not f.is_interactive(ORCHESTRATOR):
+                # Made before roles declared themselves interactive: the supervisor
+                # would start the orchestrator and the old human/ desk on its own.
+                raise FactoryError(
+                    f"{root} was made before interactive roles: {ORCHESTRATOR}/AGENTS.md "
+                    "does not say `interactive: true`. Follow \"Upgrade a factory\" "
+                    "in the software-factory skill."
+                )
+            return f
     raise FactoryError(
         "No factory here: looked for factory.env and board/ in this folder and its parents"
         + (f" and in FACTORY_ROOT={env}" if env else "")
@@ -162,7 +182,7 @@ def identity(f: Factory) -> Identity:
                 role = rel.parts[0]
         except ValueError:
             pass
-    agent = os.environ.get("AGENT_ID") or (role if role in INTERACTIVE_ROLES else None)
+    agent = os.environ.get("AGENT_ID") or (role if role and f.is_interactive(role) else None)
     return Identity(agent, role, os.environ.get("AGENT_RUN") or agent)
 
 
@@ -170,8 +190,8 @@ def need_agent(f: Factory) -> Identity:
     who = identity(f)
     if not who.agent or not who.role:
         raise FactoryError(
-            "Cannot tell who you are. Start the session in a role folder "
-            "(orchestrator/, human/), or set AGENT_ID and AGENT_ROLE."
+            "Cannot tell who you are. Start the session in an interactive role folder "
+            f"({', '.join(r + '/' for r in f.interactive_roles())}), or set AGENT_ID and AGENT_ROLE."
         )
     touch_lease(f, who.agent)
     return who
@@ -363,7 +383,7 @@ def claim(f: Factory, task: Task, who: Identity) -> Task:
 
 
 def held_or_claim(f: Factory, task: Task, who: Identity) -> Task:
-    """Tasks a person answers (human, orchestrator) need no separate claim step."""
+    """Tasks answered in an interactive session need no separate claim step."""
     if task.state == "open" and task.role == who.role:
         return claim(f, task, who)
     held_by(task, who)
@@ -466,11 +486,24 @@ def remove_workspace(f: Factory, task: Task) -> list[str]:
 # --------------------------------------------------------------------------- reviews
 
 
-def required_signoffs(f: Factory, risk: str) -> tuple[int, str | None]:
-    """How many sign-offs a risk level needs, and from which role if it is fixed."""
-    if risk == "high":
-        return 1, "human"
-    return f.int("SIGNOFFS_MEDIUM" if risk == "medium" else "SIGNOFFS_LOW"), None
+def required_signoffs(f: Factory, risk: str) -> tuple[int, str]:
+    """How many sign-offs a risk level needs, and the role that gives them."""
+    needed = 1 if risk == "high" else f.int(f"SIGNOFFS_{risk.upper()}")
+    return needed, f.config[f"REVIEW_ROLE_{risk.upper()}"]
+
+
+def why_not_reviewable(f: Factory, risk: str) -> str | None:
+    """The reason the review policy cannot review `risk`, or None if it can."""
+    needed, role = required_signoffs(f, risk)
+    key = f"REVIEW_ROLE_{risk.upper()}"
+    if role not in f.roles():
+        return f"{key}={role} in factory.env is not a role. Roles: {', '.join(f.roles())}."
+    if risk == "high" and not f.is_interactive(role):
+        return f"{key}={role} in factory.env is not interactive: high risk needs the human."
+    if needed > 1 and f.is_interactive(role):
+        return (f"{key}={role} is interactive, and its sign-offs all come from one session; "
+                f"set SIGNOFFS_{risk.upper()}=1 or a supervised review role.")
+    return None
 
 
 def signoffs(task: Task) -> list[str]:
@@ -480,11 +513,8 @@ def signoffs(task: Task) -> list[str]:
 
 
 def signoffs_met(f: Factory, task: Task) -> bool:
-    needed, from_role = required_signoffs(f, task.meta.get("risk", "low"))
-    got = signoffs(task)
-    if from_role:
-        return from_role in got
-    return len(set(got)) >= needed
+    needed, _ = required_signoffs(f, task.meta.get("risk", "low"))
+    return len(set(signoffs(task))) >= needed
 
 
 def review_tasks_for(f: Factory, task: Task) -> list[Task]:
@@ -554,7 +584,7 @@ def sweep(f: Factory, running: set[str] = frozenset()) -> list[str]:
                 t.meta["merge_failed"] = today()
                 t.save()
                 new_task(
-                    f, Identity("factory", None), f"Merge failed for #{t.id}", "human",
+                    f, Identity("factory", None), f"Merge failed for #{t.id}", ORCHESTRATOR,
                     f"The merge hook failed for #{t.id}. See {t.path.name}/hooks.log.",
                     "open", about=str(t.id),
                 )
@@ -563,7 +593,7 @@ def sweep(f: Factory, running: set[str] = frozenset()) -> list[str]:
     lease = f.int("LEASE")
     for t in [t for t in all_tasks(f) if t.state == "claimed"]:
         holder = t.holder
-        if holder in INTERACTIVE_ROLES or holder in running:
+        if f.is_interactive(holder) or holder in running:
             continue
         stamp = f.runtime / "leases" / holder
         age = time.time() - stamp.stat().st_mtime if stamp.exists() else lease + 1
@@ -741,7 +771,8 @@ def init(path: Path, repos_root: str, work_root: str, harness: str, memory_confi
         "hooks/README.md": "hooks-README.md",
         "board/notes/README.md": "notes-README.md",
         "orchestrator/AGENTS.md": "orchestrator-AGENTS.md",
-        "human/AGENTS.md": "human-AGENTS.md",
+        "design/AGENTS.md": "design-AGENTS.md",
+        "human-review/AGENTS.md": "human-review-AGENTS.md",
         "worker/AGENTS.md": "worker-AGENTS.md",
         "worker/.claude/settings.json": "worker-claude-settings.json",
     }
@@ -791,10 +822,12 @@ def status(f: Factory, role: str | None) -> str:
         lines.extend(f"  {i}" for i in items)
         lines.append("")
 
-    section("Waiting for you (open, role human)",
-            [t.label() for t in tasks if t.state == "open" and t.role == "human"])
+    interactive = f.interactive_roles()
+    section("Waiting for you (open, in an interactive role)",
+            [f"{t.label()}  [{t.role}]" for t in tasks if t.state == "open" and t.role in interactive])
     section("Draft", [t.label() for t in tasks if t.state == "draft"])
-    section("Open", [f"{t.label()}  [{t.role}]" for t in tasks if t.state == "open" and t.role != "human"])
+    section("Open", [f"{t.label()}  [{t.role}]" for t in tasks
+                     if t.state == "open" and t.role not in interactive])
     section("Claimed", [f"{t.label()}  [{t.holder}]" for t in tasks if t.state == "claimed"])
     section("Blocked", [f"{t.label()}  on {', '.join('#' + b for b in t.list('blocked_by'))}"
                         for t in tasks if t.state == "blocked"])
@@ -840,8 +873,8 @@ def cmd_status(args) -> None:
 def cmd_task_new(args) -> None:
     f = find_factory()
     who = need_agent(f)
-    # Only the orchestrator and the human decide what is ready; everyone else proposes a draft.
-    state = "draft" if args.draft or who.role not in INTERACTIVE_ROLES else "open"
+    # Only the orchestrator decides what is ready; everyone else proposes a draft.
+    state = "draft" if args.draft or who.role != ORCHESTRATOR else "open"
     with change(f, who, f"{who.agent}: new task {args.title}"):
         t = new_task(f, who, args.title, args.role, read_body(args), state,
                      blocked_by=[str(b) for b in args.blocked_by or []])
@@ -853,7 +886,7 @@ def cmd_task_new(args) -> None:
 def cmd_task_ready(args) -> None:
     f = find_factory()
     who = need_agent(f)
-    need_role(who, INTERACTIVE_ROLES, "mark a draft ready")
+    need_role(who, (ORCHESTRATOR,), "mark a draft ready")
     t = get_task(f, args.id)
     if t.state != "draft":
         raise FactoryError(f"{t.label()} is in {t.state}/, not draft/.")
@@ -895,7 +928,7 @@ def cmd_task_claim(args) -> None:
 def cmd_task_assign(args) -> None:
     f = find_factory()
     who = need_agent(f)
-    need_role(who, INTERACTIVE_ROLES, "assign tasks")
+    need_role(who, (ORCHESTRATOR,), "assign tasks")
     t = get_task(f, args.id)
     if t.state not in ("open", "draft"):
         raise FactoryError(f"{t.label()} is in {t.state}/; only open or draft tasks can be assigned.")
@@ -961,6 +994,11 @@ def cmd_task_submit(args) -> None:
     who = need_agent(f)
     t = get_task(f, args.id)
     held_by(t, who)
+    # classify-risk may raise the level, so every level from the author's up must be reviewable.
+    for risk in RISKS[RISKS.index(args.risk):]:
+        refusal = why_not_reviewable(f, risk)
+        if refusal:
+            raise FactoryError(f"Cannot submit {t.label()}: {refusal}")
     with change(f, who, f"{who.agent}: submit #{t.id} ({args.risk})"):
         t.meta.update(prs=args.pr or [], author=who.agent, author_run=who.run,
                       risk=args.risk, risk_reason=args.reason)
@@ -971,10 +1009,9 @@ def cmd_task_submit(args) -> None:
             t.meta["risk"] = floor
             t.meta["risk_reason"] = f"{args.reason} (raised to {floor} by classify-risk)"
             t.save()
-        move(t, state_dir(f, "review"))
         risk = t.meta["risk"]
-        needed, from_role = required_signoffs(f, risk)
-        role = from_role or f.config["REVIEW_ROLE"]
+        move(t, state_dir(f, "review"))
+        needed, role = required_signoffs(f, risk)
         for n in range(needed):
             new_task(f, who, f"Review #{t.id}: {t.title}", role,
                      f"Review {t.label()} (risk {risk}: {t.meta['risk_reason']}).\n\n"
@@ -1062,7 +1099,7 @@ def cmd_journal(args) -> None:
 def cmd_announce(args) -> None:
     f = find_factory()
     who = need_agent(f)
-    need_role(who, INTERACTIVE_ROLES, "announce")
+    need_role(who, (ORCHESTRATOR,), "announce")
     with change(f, who, f"{who.agent}: announce {args.title}"):
         a = f.board / "announce" / f"{now()}-{slugify(args.title)}.md"
         a.write_text(f"# {args.title}\n\n{read_body(args)}".rstrip() + "\n")
@@ -1125,7 +1162,7 @@ def parser() -> argparse.ArgumentParser:
 
     task = sub.add_parser("task", help="create and move tasks").add_subparsers(dest="task_cmd", required=True)
 
-    s = task.add_parser("new", help="create a task (open for orchestrator and human, draft for everyone else)")
+    s = task.add_parser("new", help="create a task (open for the orchestrator, draft for everyone else)")
     s.add_argument("title")
     s.add_argument("--role", default="worker")
     s.add_argument("--draft", action="store_true")
@@ -1133,7 +1170,7 @@ def parser() -> argparse.ArgumentParser:
     body(s)
     s.set_defaults(func=cmd_task_new)
 
-    s = task.add_parser("ready", help="draft -> open (orchestrator, human)")
+    s = task.add_parser("ready", help="draft -> open (orchestrator)")
     s.add_argument("id")
     s.set_defaults(func=cmd_task_ready)
 
@@ -1153,7 +1190,7 @@ def parser() -> argparse.ArgumentParser:
     s.add_argument("id")
     s.set_defaults(func=cmd_task_claim)
 
-    s = task.add_parser("assign", help="open or draft -> claimed/<agent> (orchestrator, human)")
+    s = task.add_parser("assign", help="open or draft -> claimed/<agent> (orchestrator)")
     s.add_argument("id")
     s.add_argument("agent")
     s.set_defaults(func=cmd_task_assign)
@@ -1203,7 +1240,7 @@ def parser() -> argparse.ArgumentParser:
     s.add_argument("--body-file")
     s.set_defaults(func=cmd_journal)
 
-    s = sub.add_parser("announce", help="post an order to every role (orchestrator, human)")
+    s = sub.add_parser("announce", help="post an order to every role (orchestrator)")
     s.add_argument("title")
     body(s)
     s.set_defaults(func=cmd_announce)
