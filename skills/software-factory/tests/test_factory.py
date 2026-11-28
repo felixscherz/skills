@@ -73,6 +73,22 @@ class FactoryTest(unittest.TestCase):
                              capture_output=True, text=True, check=True).stdout
         return out.splitlines()
 
+    def fake_harness(self, script, workers=2):
+        harness = Path(self.tmp.name) / "harness.sh"
+        harness.write_text("#!/bin/sh\n" + textwrap.dedent(script))
+        harness.chmod(0o755)
+        with open(self.root / "factory.env", "a") as fh:
+            fh.write(f"HARNESS_CMD={harness} {{prompt}}\nWORKERS={workers}\n")
+
+    def supervise_once(self):
+        try:
+            proc = subprocess.run([str(self.root / "bin" / "factory"), "supervise", "--once"],
+                                  capture_output=True, text=True, timeout=20)
+        except subprocess.TimeoutExpired as e:
+            self.fail(f"the supervisor kept starting runs:\n{e.stdout.decode()}")
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        return proc.stdout
+
     def make_repo(self, name):
         repo = self.project / name
         repo.mkdir()
@@ -318,13 +334,6 @@ class WorkspaceTest(FactoryTest):
 
 
 class SupervisorTest(FactoryTest):
-    def fake_harness(self, script, workers=2):
-        harness = Path(self.tmp.name) / "harness.sh"
-        harness.write_text("#!/bin/sh\n" + textwrap.dedent(script))
-        harness.chmod(0o755)
-        with open(self.root / "factory.env", "a") as fh:
-            fh.write(f"HARNESS_CMD={harness} {{prompt}}\nWORKERS={workers}\n")
-
     # Behaves like worker/AGENTS.md: continue what it holds, else claim what it may, else journal.
     WORKER = """
         work() { if factory task show "$1" | grep -q '^reviews:'; then factory task signoff "$1"
@@ -337,15 +346,6 @@ class SupervisorTest(FactoryTest):
         sleep 1  # a real run takes longer than a second, so its journal entry is its own
         factory journal "nothing to do"
     """
-
-    def supervise_once(self):
-        try:
-            proc = subprocess.run([str(self.root / "bin" / "factory"), "supervise", "--once"],
-                                  capture_output=True, text=True, timeout=20)
-        except subprocess.TimeoutExpired as e:
-            self.fail(f"the supervisor kept starting runs:\n{e.stdout.decode()}")
-        self.assertEqual(proc.returncode, 0, proc.stderr)
-        return proc.stdout
 
     def test_starts_one_run_per_open_task_and_stops_when_nothing_is_left(self):
         self.fake_harness("""
@@ -374,6 +374,76 @@ class SupervisorTest(FactoryTest):
         proc = subprocess.run([str(self.root / "bin" / "factory"), "supervise", "--once"],
                               capture_output=True, text=True, timeout=30)
         self.assertNotIn("started", proc.stdout)
+
+
+class SupervisedOrchestratorTest(FactoryTest):
+    def configure(self, *lines):
+        with open(self.root / "factory.env", "a") as fh:
+            fh.write("".join(f"{line}\n" for line in lines))
+
+    def supervised_orchestrator(self, *args, **kw):
+        return self.factory(*args, agent="orchestrator-1", role="orchestrator", run="orchestrator-1@a",
+                            cwd=self.root / "orchestrator", **kw)
+
+    def test_with_a_slot_the_supervisor_turns_a_request_into_work_without_the_human(self):
+        self.fake_harness("""
+            id=$(factory task list --open | head -1 | sed 's/^#\\([0-9]*\\).*/\\1/')
+            [ -n "$id" ] || exit 0
+            factory task claim "$id"
+            [ "$AGENT_ROLE" = orchestrator ] && factory task new "Build it"
+            factory task done "$id"
+        """)
+        self.configure("SLOTS_ORCHESTRATOR=1", "ESCALATION_ROLE=human-review")
+        self.orchestrator("task", "new", "Request: add drifting", "--role", "orchestrator")
+        out = self.supervise_once()
+        self.assertIn("roles: orchestrator, worker)", out)
+        self.assertIn("started orchestrator-1", out)
+        self.task_dir("done", "1-request-add-drifting")
+        self.task_dir("done", "2-build-it")
+
+    def test_supervise_refuses_while_escalation_would_wake_the_orchestrator_itself(self):
+        self.configure("SLOTS_ORCHESTRATOR=1")
+        proc = self.factory("supervise", "--once", check=False)
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn("ESCALATION_ROLE", proc.stderr)
+        self.assertNotIn("supervising", proc.stdout)
+
+    def test_escalation_goes_to_the_escalation_role_and_blocks_the_task_until_answered(self):
+        self.configure("SLOTS_ORCHESTRATOR=1", "ESCALATION_ROLE=human-review")
+        self.orchestrator("task", "new", "Request: add drifting", "--role", "orchestrator")
+        self.supervised_orchestrator("task", "claim", "1")
+        self.supervised_orchestrator("task", "escalate", "1", "Is drifting in scope?")
+        self.task_dir("blocked", "1-request-add-drifting")
+        self.task_dir("open", "human-review", "2-is-drifting-in-scope")
+
+        self.human_review("task", "done", "2", "--answer", "Yes")
+        self.factory("sweep")
+        task = self.task_dir("claimed", "orchestrator-1", "1-request-add-drifting")
+        self.assertIn("Yes", (task / "answers" / "2-human-review.md").read_text())
+
+    def test_escalating_to_your_own_role_is_refused(self):
+        self.configure("SLOTS_ORCHESTRATOR=1")
+        self.orchestrator("task", "new", "Request: add drifting", "--role", "orchestrator")
+        self.supervised_orchestrator("task", "claim", "1")
+        refused = self.supervised_orchestrator("task", "escalate", "1", "Is drifting in scope?", check=False)
+        self.assertEqual(refused.returncode, 1)
+        self.assertIn("ESCALATION_ROLE", refused.stderr)
+        self.task_dir("claimed", "orchestrator-1", "1-request-add-drifting")
+
+    def test_status_lists_tasks_of_a_supervised_role_as_open_not_waiting(self):
+        self.configure("SLOTS_ORCHESTRATOR=1", "ESCALATION_ROLE=human-review")
+        self.orchestrator("task", "new", "Request: add drifting", "--role", "orchestrator")
+        waiting, _, rest = self.factory("status").stdout.partition("Draft")
+        self.assertNotIn("add drifting", waiting)
+        self.assertIn("#1 Request: add drifting  [orchestrator]", rest)
+
+    def test_high_risk_may_not_go_to_a_role_the_supervisor_runs(self):
+        self.configure("SLOTS_HUMAN_REVIEW=1")
+        self.orchestrator("task", "new", "Add retries")
+        self.worker(1, "task", "claim", "1")
+        refused = self.worker(1, "task", "submit", "1", "--risk", "high", "--reason", "auth", check=False)
+        self.assertEqual(refused.returncode, 1)
+        self.assertIn("REVIEW_ROLE_HIGH", refused.stderr)
 
 
 class LeaseTest(FactoryTest):

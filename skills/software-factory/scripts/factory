@@ -4,7 +4,8 @@
 A factory is a folder of shared state (board/) and role folders (orchestrator/,
 design/, human-review/, worker/, ...) whose AGENTS.md tells a session what it is.
 A role is interactive when its AGENTS.md says `interactive: true` in its
-frontmatter: the human works in it, and the supervisor never starts it. Every change
+frontmatter: the human works in it, and the supervisor starts it only when
+factory.env gives it slots (SLOTS_<ROLE>), as it does for every other role. Every change
 to the board goes through this script, which takes one lock, moves task folders,
 and commits the result, so the git history is the board's log.
 
@@ -34,7 +35,8 @@ TEMPLATES = SKILL_DIR / "templates"
 
 STATES = ("draft", "open", "claimed", "blocked", "review", "done")
 RISKS = ("low", "medium", "high")
-# The interactive role that decides with the human what gets built.
+# The interactive role that decides with the human what gets built. The supervisor
+# runs it too when factory.env gives it slots.
 ORCHESTRATOR = "orchestrator"
 # Top-level folders of a factory that are not roles.
 RESERVED = {"board", "bin", "hooks", ".git", ".runtime"}
@@ -55,6 +57,8 @@ DEFAULT_CONFIG = {
     "REVIEW_ROLE_MEDIUM": "worker",
     "REVIEW_ROLE_HIGH": "human-review",
     "AUTO_MERGE": "no",
+    # The role a run asks when it needs the human (`factory task escalate`).
+    "ESCALATION_ROLE": ORCHESTRATOR,
 }
 
 
@@ -108,12 +112,26 @@ class Factory:
         return [r for r in self.roles() if self.is_interactive(r)]
 
     def supervised_roles(self) -> list[str]:
-        return [r for r in self.roles() if not self.is_interactive(r)]
+        return [r for r in self.roles() if self.is_supervised(r)]
+
+    def is_supervised(self, role: str) -> bool:
+        return self.slots(role) > 0
 
     def slots(self, role: str) -> int:
+        """How many runs of the role the supervisor keeps going at once. An interactive
+        role has none unless factory.env gives it some."""
         if role == "worker":
             return self.int("WORKERS")
-        return int(self.config.get(f"SLOTS_{role.upper().replace('-', '_')}", "1"))
+        default = "0" if self.is_interactive(role) else "1"
+        return int(self.config.get(f"SLOTS_{role.upper().replace('-', '_')}", default))
+
+    def why_not_escalating(self, role: str) -> str | None:
+        """The reason a run of `role` cannot escalate to the human, or None if it can."""
+        target = self.config["ESCALATION_ROLE"]
+        if target == role:
+            return (f"ESCALATION_ROLE={target} in factory.env is the role you run as, so an "
+                    "escalation would come back to you. Set it to the role that reaches the human.")
+        return None
 
     @property
     def paused(self) -> bool:
@@ -498,8 +516,9 @@ def why_not_reviewable(f: Factory, risk: str) -> str | None:
     key = f"REVIEW_ROLE_{risk.upper()}"
     if role not in f.roles():
         return f"{key}={role} in factory.env is not a role. Roles: {', '.join(f.roles())}."
-    if risk == "high" and not f.is_interactive(role):
-        return f"{key}={role} in factory.env is not interactive: high risk needs the human."
+    if risk == "high" and (not f.is_interactive(role) or f.is_supervised(role)):
+        return (f"{key}={role} in factory.env is not only for the human: high risk needs an "
+                "interactive role that the supervisor does not run.")
     if needed > 1 and f.is_interactive(role):
         return (f"{key}={role} is interactive, and its sign-offs all come from one session; "
                 f"set SIGNOFFS_{risk.upper()}=1 or a supervised review role.")
@@ -718,6 +737,10 @@ def reap(f: Factory, running: dict[str, Run], last_head: dict[str, str]) -> list
 
 
 def supervise(f: Factory, once: bool) -> None:
+    if f.is_supervised(ORCHESTRATOR):
+        refusal = f.why_not_escalating(ORCHESTRATOR)
+        if refusal:
+            raise FactoryError(f"The supervisor runs the {ORCHESTRATOR} (SLOTS_ORCHESTRATOR): {refusal}")
     running: dict[str, Run] = {}
     last_head: dict[str, str] = {}
     last_sweep = 0.0
@@ -822,7 +845,7 @@ def status(f: Factory, role: str | None) -> str:
         lines.extend(f"  {i}" for i in items)
         lines.append("")
 
-    interactive = f.interactive_roles()
+    interactive = [r for r in f.interactive_roles() if not f.is_supervised(r)]
     section("Waiting for you (open, in an interactive role)",
             [f"{t.label()}  [{t.role}]" for t in tasks if t.state == "open" and t.role in interactive])
     section("Draft", [t.label() for t in tasks if t.state == "draft"])
@@ -975,18 +998,31 @@ def cmd_task_done(args) -> None:
     print(f"{t.label()} done.")
 
 
-def cmd_task_ask(args) -> None:
-    f = find_factory()
-    who = need_agent(f)
-    t = get_task(f, args.id)
+def ask(f: Factory, who: Identity, task_id: str, role: str, title: str, body: str) -> None:
+    """Ask `role` a question as a task; the asking task waits in blocked/ for the answer."""
+    t = get_task(f, task_id)
     held_by(t, who)
-    with change(f, who, f"{who.agent}: #{t.id} asks {args.role}: {args.title}"):
-        q = new_task(f, who, args.title, args.role, read_body(args), "open", answers=str(t.id))
+    with change(f, who, f"{who.agent}: #{t.id} asks {role}: {title}"):
+        q = new_task(f, who, title, role, body, "open", answers=str(t.id))
         t.meta["blocked_by"] = [*t.list("blocked_by"), str(q.id)]
         t.save()
-        append_status(t, f"blocked on #{q.id} ({args.role}): {args.title}")
+        append_status(t, f"blocked on #{q.id} ({role}): {title}")
         move(t, state_dir(f, "blocked"))
-    print(f"Asked {args.role} in #{q.id}; {t.label()} is blocked until it is done. End your run.")
+    print(f"Asked {role} in #{q.id}; {t.label()} is blocked until it is done. End your run.")
+
+
+def cmd_task_ask(args) -> None:
+    f = find_factory()
+    ask(f, need_agent(f), args.id, args.role, args.title, read_body(args))
+
+
+def cmd_task_escalate(args) -> None:
+    f = find_factory()
+    who = need_agent(f)
+    refusal = f.why_not_escalating(who.role)
+    if refusal:
+        raise FactoryError(refusal)
+    ask(f, who, args.id, f.config["ESCALATION_ROLE"], args.title, read_body(args))
 
 
 def cmd_task_submit(args) -> None:
@@ -1213,6 +1249,12 @@ def parser() -> argparse.ArgumentParser:
     body(s)
     s.set_defaults(func=cmd_task_ask)
 
+    s = task.add_parser("escalate", help="ask the human, through ESCALATION_ROLE; your task waits in blocked/")
+    s.add_argument("id", help="the task you hold")
+    s.add_argument("title", help="the question in one line")
+    body(s)
+    s.set_defaults(func=cmd_task_escalate)
+
     s = task.add_parser("submit", help="claimed -> review, creating the review tasks the risk needs")
     s.add_argument("id")
     s.add_argument("--pr", action="append", help="PR URL, once per repository")
@@ -1252,7 +1294,7 @@ def parser() -> argparse.ArgumentParser:
     s = sub.add_parser("sweep", help="unblock, check reviews and PRs, release stale claims")
     s.set_defaults(func=cmd_sweep)
 
-    s = sub.add_parser("supervise", help="run the supervisor: starts worker sessions when there is work")
+    s = sub.add_parser("supervise", help="run the supervisor: starts a run for each slot that has work")
     s.add_argument("--once", action="store_true", help="run until no slot has work left, then exit")
     s.set_defaults(func=cmd_supervise)
 
