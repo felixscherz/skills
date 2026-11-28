@@ -62,11 +62,13 @@ Read it before changing a factory.
 
 ## Create a factory
 
-1. Ask the user for:
-   - where the factory goes,
-     usually `<project>/factory` next to the repositories
+1. Settle with the user,
+   asking only what the request leaves open:
+   - where the factory goes:
+     "set it up here" in a folder of repositories means `./factory`
    - the repositories' folder, relative to the factory (default `..`)
    - which harness runs the workers: `claude` or `opencode`
+     (default the harness you are running in)
 2. Run the following from this skill's directory:
 
    ```sh
@@ -78,24 +80,28 @@ Read it before changing a factory.
    the project memory in `board/notes/`,
    and the memory config,
    then commits.
-3. Fill `board/notes/README.md` with the user:
-   what the project is,
-   its repositories.
-   Then write the project's direction as the first direction note.
-   The orchestrator judges every request against it.
-   Follow the `project-memory` skill for the note format,
-   then run `bin/factory commit -m "notes: direction"`.
-4. Check the worker's permissions.
-   For Claude Code they are in `worker/.claude/settings.json`:
-   add the commands the repositories need to test,
+3. Give workers the commands the repositories need to build and test.
+   Look at the repositories for them
+   (`pyproject.toml` and `uv.lock` mean `uv run`,
+   `package.json` means its package manager,
+   a `Makefile` means `make`),
+   and add them to `worker/.claude/settings.json`,
    such as `Bash(uv run:*)` or `Bash(npm test:*)`.
    For opencode,
    write the equivalent `worker/opencode.json`.
+   Show the user the list.
+4. Do not write the project memory's README or its direction.
+   The orchestrator does that with the user
+   in its first session.
 5. Tell the user how to start:
-   - a session in `factory/orchestrator/` to talk to the orchestrator
-   - `factory/bin/factory supervise` in a terminal,
+   - a session in `factory/orchestrator/` first:
+     it sets up the project memory and the direction with them
+   - then `factory/bin/factory supervise` in a terminal,
      which starts workers when there is work for them
    - a session in `factory/human/` to work through what waits for them
+
+   The skill's `README.md` explains this for the user;
+   point them to it.
 
 ## Run it
 

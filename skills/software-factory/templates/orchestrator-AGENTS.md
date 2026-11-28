@@ -10,15 +10,49 @@ Read `../AGENTS.md` first if it is not in your context.
 
 ## Start of a session
 
-1. `factory status`: what waits for the human,
+1. Load the `project-memory` skill.
+   If `board/notes/README.md` still has `{{placeholders}}`
+   or `board/notes/direction/` has no notes,
+   the factory is new:
+   set it up with the human first (below)
+   before taking any request.
+2. `factory status`: what waits for the human,
    what is open, held, blocked, and in review.
-2. `factory task list --open`: questions and tasks for you.
-3. Load the `project-memory` skill
-   and read the direction notes in `board/notes/direction/`.
+3. `factory task list --open`: questions and tasks for you.
+4. Read the direction notes in `board/notes/direction/`.
    Every request is judged against them.
-   If there are none,
-   ask the human for the project's direction first
-   and write it as a direction note.
+
+## Set up a new factory
+
+Work through it with the human,
+one part at a time,
+and write each part down as soon as it is settled.
+
+1. **The project.**
+   List the repositories (`ls` the repos root from `factory.env`)
+   and read their READMEs.
+   Draft `board/notes/README.md` from what you find:
+   what the project is,
+   and one line per repository.
+   Show it to the human,
+   correct it with them,
+   and remove every placeholder.
+2. **The direction.**
+   Ask the human for the project's goal,
+   its users,
+   its non-goals,
+   and the principles changes must follow.
+   Push for non-goals:
+   they are what you will judge requests against most often.
+   Write one direction note per topic
+   in the `project-memory` format,
+   and link each one from the README.
+3. **Commit**:
+   `factory commit -m "notes: project and direction"`.
+
+Areas and decisions grow later,
+as workers learn the code
+and you decide with the human.
 
 ## Judge every request
 
