@@ -248,6 +248,30 @@ class SupervisorTest(FactoryTest):
         self.task_dir("done", "1-one")
         self.assertEqual(proc.stdout.count("started worker-"), 1)
 
+    def test_a_review_goes_to_a_worker_other_than_the_author(self):
+        # Behaves like worker/AGENTS.md: continue what it holds, else claim what it may, else journal.
+        self.fake_harness("""
+            work() { if factory task show "$1" | grep -q '^reviews:'; then factory task signoff "$1"
+                     else factory task submit "$1" --risk low --reason small; fi; }
+            mine=$(factory task list --mine | head -1 | sed 's/^#\\([0-9]*\\).*/\\1/')
+            [ -n "$mine" ] && { work "$mine"; exit 0; }
+            for id in $(factory task list --open | sed 's/^#\\([0-9]*\\).*/\\1/'); do
+                factory task claim "$id" >/dev/null 2>&1 && { work "$id"; exit 0; }
+            done
+            sleep 1  # a real run takes longer than a second, so its journal entry is its own
+            factory journal "nothing to do"
+        """)
+        self.orchestrator("task", "new", "One")
+        try:
+            proc = subprocess.run([str(self.root / "bin" / "factory"), "supervise", "--once"],
+                                  capture_output=True, text=True, timeout=20)
+        except subprocess.TimeoutExpired as e:
+            self.fail(f"the supervisor kept starting runs:\n{e.stdout.decode()}")
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.task_dir("done", "1-one")
+        self.assertEqual(proc.stdout.count("started worker-1"), 1, proc.stdout)
+        self.assertEqual(proc.stdout.count("started worker-2"), 1, proc.stdout)
+
     def test_paused_factory_starts_nothing(self):
         self.fake_harness("exit 0\n")
         self.orchestrator("task", "new", "One")

@@ -329,19 +329,27 @@ def held_by(task: Task, who: Identity) -> None:
         raise FactoryError(f"{task.label()} is {where}, not held by you ({who.agent}).")
 
 
-def claim(f: Factory, task: Task, who: Identity) -> Task:
+def why_not_claimable(f: Factory, task: Task, who: Identity) -> str | None:
+    """The reason `who` may not claim `task`, or None if it may."""
     if task.state != "open":
         where = f"claimed by {task.holder}" if task.holder else f"in {task.state}/"
-        raise FactoryError(f"{task.label()} is {where}; only open tasks can be claimed.")
+        return f"{task.label()} is {where}; only open tasks can be claimed."
     if task.role != who.role:
-        raise FactoryError(f"{task.label()} is for role {task.role}, you are {who.role}.")
+        return f"{task.label()} is for role {task.role}, you are {who.role}."
     reviewed = task.meta.get("reviews")
     if reviewed:
         work = get_task(f, reviewed)
         if work.meta.get("author") == who.agent:
-            raise FactoryError(f"{task.label()} reviews your own work; leave it to someone else.")
+            return f"{task.label()} reviews your own work; leave it to someone else."
         if who.agent in signoffs(work):
-            raise FactoryError(f"You already signed off #{work.id}; it needs another reviewer.")
+            return f"You already signed off #{work.id}; it needs another reviewer."
+    return None
+
+
+def claim(f: Factory, task: Task, who: Identity) -> Task:
+    refusal = why_not_claimable(f, task, who)
+    if refusal:
+        raise FactoryError(refusal)
     move(task, state_dir(f, "claimed", who.agent))
     task.meta["owner"] = who.agent
     task.save()
@@ -610,27 +618,36 @@ def head(f: Factory) -> str:
 
 
 def schedule(f: Factory, running: dict[str, Run], last_head: dict[str, str]) -> list[Run]:
-    """Start runs for slots that have work. A slot whose last run changed nothing
+    """Start runs for slots that have work: a task they hold, or an open task they may
+    claim, such as a review of someone else's work. A slot whose last run changed nothing
     is not restarted until the board changes."""
     if f.paused:
         return []
     started = []
     tasks = all_tasks(f)
     current = head(f)
+
+    def take_claimable(slot: str, role: str) -> bool:
+        who = Identity(slot, role)
+        for t in unclaimed:
+            if why_not_claimable(f, t, who) is None:
+                unclaimed.remove(t)
+                return True
+        return False
+
     for role in f.supervised_roles():
-        open_count = sum(1 for t in tasks if t.state == "open" and t.role == role)
+        unclaimed = [t for t in tasks if t.state == "open" and t.role == role]
         # A running slot that holds nothing is about to claim one of the open tasks.
-        open_count -= sum(1 for r in running.values()
-                          if r.role == role and not any(t.holder == r.slot for t in tasks))
+        for r in running.values():
+            if r.role == role and not any(t.holder == r.slot for t in tasks):
+                take_claimable(r.slot, role)
         for n in range(1, f.slots(role) + 1):
             slot = f"{role}-{n}"
             if slot in running:
                 continue
             holds = any(t.holder == slot for t in tasks)
-            if not holds:
-                if open_count <= 0:
-                    continue
-                open_count -= 1
+            if not holds and not take_claimable(slot, role):
+                continue
             if last_head.get(slot) == current:
                 continue
             last_head[slot] = current
