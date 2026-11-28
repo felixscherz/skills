@@ -134,15 +134,42 @@ Read it before changing a factory.
   never `git reset`.
   PRs and pushed branches outside the factory stay as they are.
 
+## Run the orchestrator without the human
+
+For a factory that should decide requests on its own,
+such as one fed from a chat by a liaison role,
+the supervisor runs the orchestrator too:
+
+1. Set `SLOTS_ORCHESTRATOR=1` in `factory.env`.
+   The human can still open a session in `orchestrator/`;
+   both take tasks from `open/orchestrator/`.
+2. Set `ESCALATION_ROLE` to the role that brings questions to the human:
+   `human-review`,
+   or a supervised role that reaches them elsewhere,
+   such as a liaison.
+   `factory task escalate` asks that role,
+   and `supervise` refuses to start
+   while it is still `orchestrator`,
+   since an escalation would wake the orchestrator itself.
+3. Check that the direction notes exist and say enough to judge requests:
+   a supervised orchestrator escalates what they do not settle.
+
+High risk still goes to the human:
+its review role must be interactive
+and have no slots.
+
 ## Add a role
 
 A role is a folder with an `AGENTS.md`.
 Any top-level folder that has one is a role.
-A role is either interactive,
+A role is interactive,
 where the human works with an agent in a session they start,
-or supervised,
+supervised,
 where the supervisor starts runs with `SLOTS_<ROLE>` slots
-(default 1; `worker` uses `WORKERS`).
+(default 1; `worker` uses `WORKERS`),
+or both:
+an interactive role has no slots
+unless `factory.env` gives it some.
 An interactive role says so in the frontmatter of its `AGENTS.md`:
 
 ```yaml

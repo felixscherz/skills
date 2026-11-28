@@ -8,7 +8,9 @@ A role is a folder with an `AGENTS.md`.
 In an interactive role,
 whose `AGENTS.md` says `interactive: true`,
 the human works with an agent in a session they start.
-The supervisor starts every other role on its own.
+The supervisor starts every other role on its own,
+and an interactive role too
+when `SLOTS_<ROLE>` in `factory.env` gives it slots.
 This file holds what every role needs.
 Your role is the folder your session started in,
 and that folder's `AGENTS.md` says what you do.
@@ -17,7 +19,7 @@ read it now.
 
 | Started in | You are |
 | --- | --- |
-| `orchestrator/` | interactive: with the human, you decide what gets built and keep the factory moving |
+| `orchestrator/` | interactive: with the human, you decide what gets built and keep the factory moving; supervised too when `factory.env` gives it slots |
 | `design/` | interactive: with the human, you work out how something gets built |
 | `human-review/` | interactive: you walk the human through the reviews that need them |
 | `worker/` | supervised: a worker, started as `$AGENT_ID`, that builds and reviews |
@@ -87,6 +89,15 @@ draft ──ready──> open/<role> ──claim──> claimed/<id> ──submi
   A question for an interactive role waits until the human opens a session there,
   and the task it came from waits in `blocked/` until it is done.
   The answer lands in the asking task's `answers/` folder.
+- **Escalation reaches the human.**
+  A decision only the human makes,
+  such as one about the direction,
+  goes to the role `ESCALATION_ROLE` in `factory.env` names
+  (`factory task escalate`),
+  by default the orchestrator.
+  A factory that runs its orchestrator under the supervisor
+  names another role there,
+  one that brings the question to the human.
 - **Reviews are tasks.**
   Submitting creates the review tasks the risk level needs,
   for the role `factory.env` names for that level:

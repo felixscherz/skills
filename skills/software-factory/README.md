@@ -128,7 +128,10 @@ PRs and pushed branches stay as they are.
   how many workers,
   timeouts,
   how many sign-offs each risk level needs and which role gives them,
-  and whether the factory merges on its own (`AUTO_MERGE`).
+  whether the factory merges on its own (`AUTO_MERGE`),
+  whether the supervisor runs the orchestrator too (`SLOTS_ORCHESTRATOR`),
+  so requests get decided while you are away,
+  and which role brings its questions to you (`ESCALATION_ROLE`).
 - `hooks/`:
   which changes count as high risk (`classify-risk`),
   when a task has landed (`is-landed`),

@@ -137,3 +137,44 @@ and use `--blocked-by` for their order.
   Never start agents yourself.
 - `factory pause` stops new runs,
   `factory pause --resume` starts them again.
+
+## When the supervisor started you
+
+With `SLOTS_ORCHESTRATOR` in `factory.env`,
+the supervisor also starts you as `$AGENT_ID`
+when a task for the orchestrator is open,
+such as a request or a worker's question.
+No human is in this session.
+Everything above holds,
+except that where it says to settle something with the human,
+you escalate instead.
+Do one task in this run,
+then exit.
+
+1. Read the memory and the direction as at the start of a session.
+   If the factory is new,
+   escalate its setup and end the run:
+   only the human sets the direction.
+2. `factory task list --mine`:
+   continue a task you hold,
+   reading its `answers/`.
+   Otherwise claim one from `factory task list --open`.
+3. Decide what the direction and the decisions already settle,
+   as strictly as with the human there:
+   - accept: create the tasks that meet the definition of ready,
+     then `factory task done <id> --answer "<the tasks you created>"`
+   - reject or defer: `factory task done <id> --answer "<why, and your counter-offer>"`
+   - unclear: ask the role that sent it,
+     `factory task ask <id> "<question>" --role <that role>`
+4. Escalate what only the human decides:
+   a change of direction,
+   reopening a decision,
+   a request the direction does not cover,
+   or a failed merge.
+   `factory task escalate <id> "<question>"` asks the role
+   that `ESCALATION_ROLE` in `factory.env` names,
+   and your task waits in `blocked/` until it is answered.
+   Never guess the direction to keep things moving.
+5. End as a worker does:
+   notes, `factory journal "<task, what you decided, what is next>"`,
+   exit.
