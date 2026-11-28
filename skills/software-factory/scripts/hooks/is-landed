@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Default is-landed hook: a task has landed when every PR in it is merged.
+#   $1 the task folder; $TASK_PRS the PR URLs, space-separated
+# Exit 0 landed, 1 still waiting, 2 changes requested (or a PR closed without merging).
+set -uo pipefail
+
+[[ -z "${TASK_PRS:-}" ]] && exit 1
+
+waiting=0
+for pr in $TASK_PRS; do
+  if ! out="$(gh pr view "$pr" --json state,reviewDecision --jq '.state + " " + (.reviewDecision // "")')"; then
+    echo "gh pr view failed for $pr"
+    exit 1
+  fi
+  echo "$pr: $out"
+  state="${out%% *}"
+  decision="${out#* }"
+  if [[ "$state" == CLOSED || "$decision" == CHANGES_REQUESTED ]]; then
+    exit 2
+  fi
+  [[ "$state" == MERGED ]] || waiting=1
+done
+exit "$waiting"

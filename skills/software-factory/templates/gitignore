@@ -1,0 +1,2 @@
+# Locks, leases, run logs, and which runs are active: local to this machine.
+.runtime/

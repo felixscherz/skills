@@ -1,0 +1,1211 @@
+#!/usr/bin/env python3
+"""factory - the engine of a software factory.
+
+A factory is a folder of shared state (board/) and role folders (orchestrator/,
+human/, worker/, ...) whose AGENTS.md tells a session what it is. Every change
+to the board goes through this script, which takes one lock, moves task folders,
+and commits the result, so the git history is the board's log.
+
+Run `factory --help` or `factory <command> --help` for the commands.
+"""
+
+from __future__ import annotations
+
+import argparse
+import contextlib
+import datetime as dt
+import fcntl
+import os
+import re
+import shlex
+import signal
+import subprocess
+import sys
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+
+SKILL_DIR = Path(__file__).resolve().parent.parent
+DEFAULT_HOOKS = SKILL_DIR / "scripts" / "hooks"
+TEMPLATES = SKILL_DIR / "templates"
+
+STATES = ("draft", "open", "claimed", "blocked", "review", "done")
+RISKS = ("low", "medium", "high")
+# Roles that a person drives in an interactive session. The supervisor never starts them.
+INTERACTIVE_ROLES = ("orchestrator", "human")
+# Top-level folders of a factory that are not roles.
+RESERVED = {"board", "bin", "hooks", ".git", ".runtime"}
+
+DEFAULT_CONFIG = {
+    "REPOS_ROOT": "..",
+    "WORK_ROOT": "../.factory-work",
+    "HARNESS": "claude",
+    "HARNESS_CMD": "",
+    "WORKERS": "3",
+    "RUN_TIMEOUT": "3600",
+    "LEASE": "7200",
+    "SWEEP_INTERVAL": "1200",
+    "POLL_INTERVAL": "5",
+    "SIGNOFFS_LOW": "1",
+    "SIGNOFFS_MEDIUM": "2",
+    "REVIEW_ROLE": "worker",
+    "AUTO_MERGE": "no",
+}
+
+
+class FactoryError(Exception):
+    """A refusal or failure to report to the caller, without a traceback."""
+
+
+# --------------------------------------------------------------------------- factory
+
+
+@dataclass
+class Factory:
+    root: Path
+    config: dict
+
+    @property
+    def board(self) -> Path:
+        return self.root / "board"
+
+    @property
+    def tasks_dir(self) -> Path:
+        return self.board / "tasks"
+
+    @property
+    def runtime(self) -> Path:
+        return self.root / ".runtime"
+
+    @property
+    def repos_root(self) -> Path:
+        return (self.root / self.config["REPOS_ROOT"]).resolve()
+
+    @property
+    def work_root(self) -> Path:
+        return (self.root / self.config["WORK_ROOT"]).resolve()
+
+    def int(self, key: str) -> int:
+        return int(self.config[key])
+
+    def roles(self) -> list[str]:
+        return sorted(
+            p.name
+            for p in self.root.iterdir()
+            if p.is_dir() and p.name not in RESERVED and (p / "AGENTS.md").is_file()
+        )
+
+    def supervised_roles(self) -> list[str]:
+        return [r for r in self.roles() if r not in INTERACTIVE_ROLES]
+
+    def slots(self, role: str) -> int:
+        if role == "worker":
+            return self.int("WORKERS")
+        return int(self.config.get(f"SLOTS_{role.upper().replace('-', '_')}", "1"))
+
+    @property
+    def paused(self) -> bool:
+        return (self.board / "PAUSED").exists()
+
+
+def load_config(root: Path) -> dict:
+    config = dict(DEFAULT_CONFIG)
+    for line in (root / "factory.env").read_text().splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in "'\"":
+            value = value[1:-1]
+        config[key.strip()] = value
+    return config
+
+
+def find_factory() -> Factory:
+    env = os.environ.get("FACTORY_ROOT")
+    candidates = [Path(env)] if env else [Path.cwd(), *Path.cwd().parents]
+    for d in candidates:
+        if (d / "factory.env").is_file() and (d / "board").is_dir():
+            root = d.resolve()
+            return Factory(root, load_config(root))
+    raise FactoryError(
+        "No factory here: looked for factory.env and board/ in this folder and its parents"
+        + (f" and in FACTORY_ROOT={env}" if env else "")
+        + "."
+    )
+
+
+# --------------------------------------------------------------------------- identity
+
+
+@dataclass
+class Identity:
+    agent: str | None
+    role: str | None
+
+
+def identity(f: Factory) -> Identity:
+    """Who is calling. The supervisor sets AGENT_ID and AGENT_ROLE; an interactive
+    session started in a role folder is that role, and its id is the role's name."""
+    role = os.environ.get("AGENT_ROLE")
+    if not role:
+        try:
+            rel = Path.cwd().resolve().relative_to(f.root)
+            if rel.parts and rel.parts[0] in f.roles():
+                role = rel.parts[0]
+        except ValueError:
+            pass
+    agent = os.environ.get("AGENT_ID") or (role if role in INTERACTIVE_ROLES else None)
+    return Identity(agent, role)
+
+
+def need_agent(f: Factory) -> Identity:
+    who = identity(f)
+    if not who.agent or not who.role:
+        raise FactoryError(
+            "Cannot tell who you are. Start the session in a role folder "
+            "(orchestrator/, human/), or set AGENT_ID and AGENT_ROLE."
+        )
+    touch_lease(f, who.agent)
+    return who
+
+
+def need_role(who: Identity, allowed: tuple[str, ...], action: str) -> None:
+    if who.role not in allowed:
+        raise FactoryError(f"Only {' or '.join(allowed)} may {action}; you are {who.role}.")
+
+
+def touch_lease(f: Factory, agent: str) -> None:
+    lease = f.runtime / "leases" / agent
+    lease.parent.mkdir(parents=True, exist_ok=True)
+    lease.touch()
+
+
+# --------------------------------------------------------------------------- tasks
+
+
+@dataclass
+class Task:
+    path: Path
+    meta: dict
+    body: str
+    tasks_dir: Path = field(repr=False)
+
+    @property
+    def id(self) -> int:
+        return int(self.meta["id"])
+
+    @property
+    def title(self) -> str:
+        return self.meta.get("title", "")
+
+    @property
+    def role(self) -> str:
+        return self.meta.get("role", "")
+
+    @property
+    def state(self) -> str:
+        return self.path.relative_to(self.tasks_dir).parts[0]
+
+    @property
+    def holder(self) -> str | None:
+        rel = self.path.relative_to(self.tasks_dir).parts
+        return rel[1] if rel[0] == "claimed" else None
+
+    def list(self, key: str) -> list[str]:
+        v = self.meta.get(key, [])
+        return v if isinstance(v, list) else [v]
+
+    def save(self) -> None:
+        write_task_file(self.path / "TASK.md", self.meta, self.body)
+
+    def label(self) -> str:
+        return f"#{self.id} {self.title}"
+
+
+def parse_value(v: str):
+    v = v.strip()
+    if v.startswith("[") and v.endswith("]"):
+        return [x.strip() for x in v[1:-1].split(",") if x.strip()]
+    return v
+
+
+def format_value(v) -> str:
+    return "[" + ", ".join(str(x) for x in v) + "]" if isinstance(v, list) else str(v)
+
+
+def read_task_file(path: Path) -> tuple[dict, str]:
+    text = path.read_text()
+    meta: dict = {}
+    if text.startswith("---\n"):
+        head, _, body = text[4:].partition("\n---\n")
+        for line in head.splitlines():
+            if ":" in line:
+                k, v = line.split(":", 1)
+                meta[k.strip()] = parse_value(v)
+        return meta, body.lstrip("\n")
+    return meta, text
+
+
+def write_task_file(path: Path, meta: dict, body: str) -> None:
+    head = "\n".join(f"{k}: {format_value(v)}" for k, v in meta.items() if v not in ("", []))
+    path.write_text(f"---\n{head}\n---\n\n{body.rstrip()}\n")
+
+
+def all_tasks(f: Factory) -> list[Task]:
+    tasks = []
+    for task_md in f.tasks_dir.glob("**/TASK.md"):
+        meta, body = read_task_file(task_md)
+        if "id" in meta:
+            tasks.append(Task(task_md.parent, meta, body, f.tasks_dir))
+    return sorted(tasks, key=lambda t: t.id)
+
+
+def get_task(f: Factory, task_id: int | str) -> Task:
+    task_id = int(str(task_id).lstrip("#"))
+    for t in all_tasks(f):
+        if t.id == task_id:
+            return t
+    raise FactoryError(f"No task #{task_id}.")
+
+
+def slugify(text: str) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+    return slug[:48].rstrip("-") or "task"
+
+
+def move(task: Task, dest_parent: Path) -> Task:
+    dest = dest_parent / task.path.name
+    if dest.exists():
+        raise FactoryError(f"Cannot move {task.label()}: {dest} already exists.")
+    dest_parent.mkdir(parents=True, exist_ok=True)
+    old_parent = task.path.parent
+    os.rename(task.path, dest)
+    task.path = dest
+    with contextlib.suppress(OSError):
+        if old_parent.name not in STATES:
+            old_parent.rmdir()  # empty claimed/<agent>/ or open/<role>/
+    return task
+
+
+def state_dir(f: Factory, state: str, sub: str | None = None) -> Path:
+    d = f.tasks_dir / state
+    return d / sub if sub else d
+
+
+def now() -> str:
+    return dt.datetime.now().strftime("%Y-%m-%dT%H%M%S")
+
+
+def today() -> str:
+    return dt.datetime.now().strftime("%Y-%m-%d %H:%M")
+
+
+def append_status(task: Task, line: str) -> None:
+    with open(task.path / "STATUS.md", "a") as fh:
+        fh.write(f"- {today()} {line}\n")
+
+
+def new_task(
+    f: Factory, who: Identity, title: str, role: str, body: str, state: str, **extra
+) -> Task:
+    if role not in f.roles():
+        raise FactoryError(f"No role {role!r}. Roles: {', '.join(f.roles())}.")
+    next_id = max((t.id for t in all_tasks(f)), default=0) + 1
+    meta = {"id": next_id, "title": title, "role": role, "created": today(), "created_by": who.agent}
+    meta.update({k: v for k, v in extra.items() if v not in (None, "", [])})
+    parent = state_dir(f, "open", role) if state == "open" else state_dir(f, state)
+    path = parent / f"{next_id}-{slugify(title)}"
+    path.mkdir(parents=True)
+    task = Task(path, meta, body or "", f.tasks_dir)
+    task.save()
+    return task
+
+
+def held_by(task: Task, who: Identity) -> None:
+    if task.holder != who.agent:
+        where = f"held by {task.holder}" if task.holder else f"in {task.state}/"
+        raise FactoryError(f"{task.label()} is {where}, not held by you ({who.agent}).")
+
+
+def claim(f: Factory, task: Task, who: Identity) -> Task:
+    if task.state != "open":
+        where = f"claimed by {task.holder}" if task.holder else f"in {task.state}/"
+        raise FactoryError(f"{task.label()} is {where}; only open tasks can be claimed.")
+    if task.role != who.role:
+        raise FactoryError(f"{task.label()} is for role {task.role}, you are {who.role}.")
+    reviewed = task.meta.get("reviews")
+    if reviewed:
+        work = get_task(f, reviewed)
+        if work.meta.get("author") == who.agent:
+            raise FactoryError(f"{task.label()} reviews your own work; leave it to someone else.")
+        if who.agent in signoffs(work):
+            raise FactoryError(f"You already signed off #{work.id}; it needs another reviewer.")
+    move(task, state_dir(f, "claimed", who.agent))
+    task.meta["owner"] = who.agent
+    task.save()
+    return task
+
+
+def held_or_claim(f: Factory, task: Task, who: Identity) -> Task:
+    """Tasks a person answers (human, orchestrator) need no separate claim step."""
+    if task.state == "open" and task.role == who.role:
+        return claim(f, task, who)
+    held_by(task, who)
+    return task
+
+
+# --------------------------------------------------------------------------- git & lock
+
+
+@contextlib.contextmanager
+def locked(f: Factory):
+    f.runtime.mkdir(exist_ok=True)
+    with open(f.runtime / "lock", "w") as fh:
+        fcntl.flock(fh, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(fh, fcntl.LOCK_UN)
+
+
+def git(f: Factory, *args: str, check: bool = True) -> subprocess.CompletedProcess:
+    return subprocess.run(["git", "-C", str(f.root), *args], capture_output=True, text=True, check=check)
+
+
+def commit(f: Factory, agent: str | None, message: str, paths: tuple[str, ...] = ("board",)) -> bool:
+    """Commit what changed under `paths`, authored as the agent. Call with the lock held."""
+    git(f, "add", "-A", "--", *paths)
+    if git(f, "diff", "--cached", "--quiet", check=False).returncode == 0:
+        return False
+    name = agent or "factory"
+    git(f, "-c", f"user.name={name}", "-c", f"user.email={name}@factory.local", "commit", "-q", "-m", message)
+    return True
+
+
+@contextlib.contextmanager
+def change(f: Factory, who: Identity | None, message: str):
+    """One board change: take the lock, make the change, commit it."""
+    with locked(f):
+        yield
+        commit(f, who.agent if who else None, message)
+
+
+# --------------------------------------------------------------------------- hooks
+
+
+def hook_path(f: Factory, name: str) -> Path:
+    own = f.root / "hooks" / name
+    return own if own.is_file() and os.access(own, os.X_OK) else DEFAULT_HOOKS / name
+
+
+def run_hook(f: Factory, name: str, task: Task, *args: str) -> subprocess.CompletedProcess:
+    env = dict(os.environ)
+    env.update(
+        FACTORY_ROOT=str(f.root),
+        REPOS_ROOT=str(f.repos_root),
+        WORK_ROOT=str(f.work_root),
+        TASK_ID=str(task.id),
+        TASK_DIR=str(task.path),
+        TASK_PRS=" ".join(task.list("prs")),
+        TASK_REPOS=" ".join(task.list("repos")),
+        TASK_RISK=task.meta.get("risk", ""),
+    )
+    proc = subprocess.run(
+        [str(hook_path(f, name)), str(task.path), *args], capture_output=True, text=True, env=env
+    )
+    output = (proc.stdout + proc.stderr).strip()
+    if output and task.path.exists():
+        with open(task.path / "hooks.log", "a") as fh:
+            fh.write(f"## {today()} {name} -> exit {proc.returncode}\n\n{output}\n\n")
+    return proc
+
+
+# --------------------------------------------------------------------------- workspaces
+
+
+def workspace_dir(f: Factory, task: Task) -> Path:
+    return f.work_root / f"task-{task.id}"
+
+
+def remove_workspace(f: Factory, task: Task) -> list[str]:
+    """Remove the task's worktrees. Returns problems; a dirty worktree is kept."""
+    problems = []
+    base = workspace_dir(f, task)
+    for repo in task.list("repos"):
+        dest = base / repo
+        if not dest.exists():
+            continue
+        proc = subprocess.run(
+            ["git", "-C", str(f.repos_root / repo), "worktree", "remove", str(dest)],
+            capture_output=True,
+            text=True,
+        )
+        if proc.returncode != 0:
+            problems.append(f"kept {dest}: {proc.stderr.strip()}")
+    with contextlib.suppress(OSError):
+        base.rmdir()
+    return problems
+
+
+# --------------------------------------------------------------------------- reviews
+
+
+def required_signoffs(f: Factory, risk: str) -> tuple[int, str | None]:
+    """How many sign-offs a risk level needs, and from which role if it is fixed."""
+    if risk == "high":
+        return 1, "human"
+    return f.int("SIGNOFFS_MEDIUM" if risk == "medium" else "SIGNOFFS_LOW"), None
+
+
+def signoffs(task: Task) -> list[str]:
+    d = task.path / "signoffs"
+    return sorted(p.stem.split("--", 1)[-1] for p in d.glob("*.md")) if d.is_dir() else []
+
+
+def signoffs_met(f: Factory, task: Task) -> bool:
+    needed, from_role = required_signoffs(f, task.meta.get("risk", "low"))
+    got = signoffs(task)
+    if from_role:
+        return from_role in got
+    return len(set(got)) >= needed
+
+
+def review_tasks_for(f: Factory, task: Task) -> list[Task]:
+    return [t for t in all_tasks(f) if t.meta.get("reviews") == str(task.id) and t.state != "done"]
+
+
+def close_reviews(f: Factory, task: Task, reason: str) -> None:
+    for r in review_tasks_for(f, task):
+        append_status(r, f"closed: {reason}")
+        move(r, state_dir(f, "done"))
+
+
+# --------------------------------------------------------------------------- sweep
+
+
+def land(f: Factory, task: Task, how: str) -> list[str]:
+    close_reviews(f, task, f"#{task.id} landed")
+    problems = remove_workspace(f, task)
+    landed = f.board / "landed" / f"{now()}-{task.id}.md"
+    landed.parent.mkdir(exist_ok=True)
+    landed.write_text(
+        f"# Landed {task.label()}\n\n- how: {how}\n- prs: {format_value(task.list('prs'))}\n"
+        f"- author: {task.meta.get('author', '')}\n"
+    )
+    append_status(task, f"landed ({how})")
+    move(task, state_dir(f, "done"))
+    return problems
+
+
+def send_back(f: Factory, task: Task, reason: str) -> None:
+    close_reviews(f, task, f"changes requested on #{task.id}")
+    sig = task.path / "signoffs"
+    if sig.is_dir():
+        sig.rename(task.path / f"signoffs-stale-{now()}")
+    append_status(task, f"changes requested: {reason}")
+    owner = task.meta.get("author") or task.meta.get("owner")
+    move(task, state_dir(f, "claimed", owner) if owner else state_dir(f, "open", task.role))
+
+
+def sweep(f: Factory, running: set[str] = frozenset()) -> list[str]:
+    """Move tasks along when something outside the board changed. Call with the lock held."""
+    report = []
+    tasks = all_tasks(f)
+    done = {t.id for t in tasks if t.state == "done"}
+
+    for t in tasks:
+        if t.state == "blocked" and all(int(b) in done for b in t.list("blocked_by")):
+            owner = t.meta.get("owner")
+            move(t, state_dir(f, "claimed", owner) if owner else state_dir(f, "open", t.role))
+            append_status(t, "unblocked")
+            report.append(f"unblocked {t.label()}")
+
+    for t in [t for t in all_tasks(f) if t.state == "review"]:
+        if not t.list("prs"):
+            if signoffs_met(f, t):
+                report += [f"landed {t.label()}", *land(f, t, "signed off, no PR")]
+            continue
+        proc = run_hook(f, "is-landed", t)
+        if proc.returncode == 0:
+            report += [f"landed {t.label()}", *land(f, t, "is-landed")]
+        elif proc.returncode == 2:
+            send_back(f, t, "is-landed reported changes requested")
+            report.append(f"sent back {t.label()}")
+        elif signoffs_met(f, t) and f.config["AUTO_MERGE"] == "yes" and not t.meta.get("merge_failed"):
+            merged = run_hook(f, "merge", t)
+            if merged.returncode != 0:
+                t.meta["merge_failed"] = today()
+                t.save()
+                new_task(
+                    f, Identity("factory", None), f"Merge failed for #{t.id}", "human",
+                    f"The merge hook failed for #{t.id}. See {t.path.name}/hooks.log.",
+                    "open", about=str(t.id),
+                )
+                report.append(f"merge failed {t.label()}")
+
+    lease = f.int("LEASE")
+    for t in [t for t in all_tasks(f) if t.state == "claimed"]:
+        holder = t.holder
+        if holder in INTERACTIVE_ROLES or holder in running:
+            continue
+        stamp = f.runtime / "leases" / holder
+        age = time.time() - stamp.stat().st_mtime if stamp.exists() else lease + 1
+        if age > lease:
+            t.meta.pop("owner", None)
+            t.save()
+            append_status(t, f"released: the lease of {holder} expired")
+            move(t, state_dir(f, "open", t.role))
+            report.append(f"released {t.label()} (stale lease of {holder})")
+    return report
+
+
+# --------------------------------------------------------------------------- supervisor
+
+
+@dataclass
+class Run:
+    slot: str
+    role: str
+    proc: subprocess.Popen
+    started: float
+    log: Path
+
+
+def harness_command(f: Factory, prompt: str) -> list[str]:
+    if f.config["HARNESS_CMD"]:
+        return [a.replace("{prompt}", prompt).replace("{work_root}", str(f.work_root))
+                for a in shlex.split(f.config["HARNESS_CMD"])]
+    if f.config["HARNESS"] == "opencode":
+        return ["opencode", "run", prompt]
+    # The prompt goes first: --add-dir takes several values and would swallow it.
+    return ["claude", "-p", prompt, "--permission-mode", "acceptEdits", "--add-dir", str(f.work_root)]
+
+
+def start_run(f: Factory, slot: str, role: str) -> Run:
+    prompt = (
+        f"You are {slot}, a {role} in this software factory. "
+        "Wake up: check your work, do one task, then exit."
+    )
+    runs = f.runtime / "runs"
+    runs.mkdir(parents=True, exist_ok=True)
+    log = runs / f"{now()}-{slot}.log"
+    env = dict(os.environ)
+    env.update(AGENT_ID=slot, AGENT_ROLE=role, FACTORY_ROOT=str(f.root))
+    env["PATH"] = f"{f.root / 'bin'}{os.pathsep}{env.get('PATH', '')}"
+    touch_lease(f, slot)
+    with open(log, "w") as out:
+        proc = subprocess.Popen(
+            harness_command(f, prompt), cwd=f.root / role, env=env,
+            stdout=out, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, start_new_session=True,
+        )
+    (f.runtime / "running").mkdir(exist_ok=True)
+    (f.runtime / "running" / slot).write_text(f"{proc.pid} {today()}\n")
+    return Run(slot, role, proc, time.time(), log)
+
+
+def head(f: Factory) -> str:
+    return git(f, "rev-parse", "HEAD", check=False).stdout.strip()
+
+
+def schedule(f: Factory, running: dict[str, Run], last_head: dict[str, str]) -> list[Run]:
+    """Start runs for slots that have work. A slot whose last run changed nothing
+    is not restarted until the board changes."""
+    if f.paused:
+        return []
+    started = []
+    tasks = all_tasks(f)
+    current = head(f)
+    for role in f.supervised_roles():
+        open_count = sum(1 for t in tasks if t.state == "open" and t.role == role)
+        # A running slot that holds nothing is about to claim one of the open tasks.
+        open_count -= sum(1 for r in running.values()
+                          if r.role == role and not any(t.holder == r.slot for t in tasks))
+        for n in range(1, f.slots(role) + 1):
+            slot = f"{role}-{n}"
+            if slot in running:
+                continue
+            holds = any(t.holder == slot for t in tasks)
+            if not holds:
+                if open_count <= 0:
+                    continue
+                open_count -= 1
+            if last_head.get(slot) == current:
+                continue
+            last_head[slot] = current
+            run = start_run(f, slot, role)
+            running[slot] = run
+            started.append(run)
+    return started
+
+
+def reap(f: Factory, running: dict[str, Run], last_head: dict[str, str]) -> list[Run]:
+    finished = []
+    timeout = f.int("RUN_TIMEOUT")
+    for slot, run in list(running.items()):
+        if run.proc.poll() is None and time.time() - run.started > timeout:
+            with contextlib.suppress(ProcessLookupError):
+                os.killpg(run.proc.pid, signal.SIGTERM)
+            run.proc.wait()
+            with open(run.log, "a") as out:
+                out.write(f"\n[factory] killed after {timeout}s\n")
+        if run.proc.poll() is not None:
+            finished.append(running.pop(slot))
+            (f.runtime / "running" / slot).unlink(missing_ok=True)
+            with locked(f):
+                took = int(time.time() - run.started)
+                if commit(f, slot, f"{slot}: run ended after {took}s (exit {run.proc.returncode})"):
+                    last_head[slot] = ""  # it changed something: it may continue
+    return finished
+
+
+def supervise(f: Factory, once: bool) -> None:
+    running: dict[str, Run] = {}
+    last_head: dict[str, str] = {}
+    last_sweep = 0.0
+    (f.runtime / "running").mkdir(parents=True, exist_ok=True)
+    for stale in (f.runtime / "running").iterdir():
+        stale.unlink()
+    print(f"supervising {f.root} (roles: {', '.join(f.supervised_roles()) or 'none'})", flush=True)
+    while True:
+        f.config = load_config(f.root)
+        ended = reap(f, running, last_head)
+        for run in ended:
+            print(f"{today()} {run.slot} ended (exit {run.proc.returncode}), log {run.log}", flush=True)
+        if ended or time.time() - last_sweep > f.int("SWEEP_INTERVAL"):
+            with locked(f):
+                for line in sweep(f, set(running)):
+                    print(f"{today()} sweep: {line}", flush=True)
+                commit(f, None, "sweep")
+            last_sweep = time.time()
+        for run in schedule(f, running, last_head):
+            print(f"{today()} started {run.slot}, log {run.log}", flush=True)
+        if once and not running:
+            return
+        time.sleep(0.2 if once else f.int("POLL_INTERVAL"))
+
+
+# --------------------------------------------------------------------------- init
+
+
+def fill(template: str, values: dict) -> str:
+    for k, v in values.items():
+        template = template.replace("{{" + k + "}}", v)
+    return template
+
+
+def init(path: Path, repos_root: str, work_root: str, harness: str, memory_config: bool) -> list[str]:
+    path = path.resolve()
+    if path.exists() and any(path.iterdir()):
+        raise FactoryError(f"{path} exists and is not empty.")
+    values = {
+        "factory": path.name,
+        "repos_root": repos_root,
+        "work_root": work_root,
+        "harness": harness,
+        "skill_script": str(Path(__file__).resolve()),
+    }
+    files = {
+        "AGENTS.md": "AGENTS.md",
+        "factory.env": "factory.env",
+        ".gitignore": "gitignore",
+        "bin/factory": "bin-factory",
+        "hooks/README.md": "hooks-README.md",
+        "board/notes/README.md": "notes-README.md",
+        "orchestrator/AGENTS.md": "orchestrator-AGENTS.md",
+        "human/AGENTS.md": "human-AGENTS.md",
+        "worker/AGENTS.md": "worker-AGENTS.md",
+        "worker/.claude/settings.json": "worker-claude-settings.json",
+    }
+    for dest, src in files.items():
+        out = path / dest
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(fill((TEMPLATES / src).read_text(), values))
+    (path / "bin" / "factory").chmod(0o755)
+    for d in ("tasks/draft", "tasks/open", "tasks/claimed", "tasks/blocked", "tasks/review",
+              "tasks/done", "journal", "announce", "landed",
+              "notes/direction", "notes/areas", "notes/decisions", "notes/explorations", "notes/questions"):
+        (path / "board" / d).mkdir(parents=True, exist_ok=True)
+        (path / "board" / d / ".gitkeep").touch()
+
+    messages = []
+    if memory_config:
+        repos = (path / repos_root).resolve()
+        cfg = repos / ".agents" / "project-memory.json"
+        if cfg.exists():
+            messages.append(f"kept existing {cfg}; point its root at {path / 'board' / 'notes'} if it should be this factory's")
+        else:
+            cfg.parent.mkdir(parents=True, exist_ok=True)
+            rel = os.path.relpath(path / "board" / "notes", cfg.parent.parent)
+            cfg.write_text(f'{{ "root": "{rel}", "entrypoint": "README.md" }}\n')
+            messages.append(f"wrote {cfg}")
+
+    subprocess.run(["git", "init", "-q", str(path)], check=True)
+    f = Factory(path, load_config(path))
+    with locked(f):
+        commit(f, "factory", f"init factory {path.name}", paths=(".",))
+    return messages
+
+
+# --------------------------------------------------------------------------- status
+
+
+def status(f: Factory, role: str | None) -> str:
+    tasks = [t for t in all_tasks(f) if not role or t.role == role]
+    lines = []
+    if f.paused:
+        lines.append("PAUSED: board/PAUSED exists, the supervisor starts nothing.\n")
+    running_dir = f.runtime / "running"
+    running = sorted(p.name for p in running_dir.iterdir()) if running_dir.is_dir() else []
+
+    def section(title: str, items: list[str]) -> None:
+        lines.append(f"{title} ({len(items)})")
+        lines.extend(f"  {i}" for i in items)
+        lines.append("")
+
+    section("Waiting for you (open, role human)",
+            [t.label() for t in tasks if t.state == "open" and t.role == "human"])
+    section("Draft", [t.label() for t in tasks if t.state == "draft"])
+    section("Open", [f"{t.label()}  [{t.role}]" for t in tasks if t.state == "open" and t.role != "human"])
+    section("Claimed", [f"{t.label()}  [{t.holder}]" for t in tasks if t.state == "claimed"])
+    section("Blocked", [f"{t.label()}  on {', '.join('#' + b for b in t.list('blocked_by'))}"
+                        for t in tasks if t.state == "blocked"])
+    section("Review", [
+        f"{t.label()}  risk {t.meta.get('risk', '?')}, sign-offs {', '.join(signoffs(t)) or 'none'}"
+        + (f", PRs {' '.join(t.list('prs'))}" if t.list("prs") else "")
+        for t in tasks if t.state == "review"])
+    section("Done (last 5)", [t.label() for t in tasks if t.state == "done"][-5:])
+    section("Running", running)
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def format_task(t: Task) -> str:
+    out = [f"{t.label()}", f"state: {t.state}" + (f" ({t.holder})" if t.holder else ""),
+           f"folder: {t.path}", ""]
+    out.append((t.path / "TASK.md").read_text())
+    for extra in sorted(t.path.rglob("*.md")):
+        if extra.name != "TASK.md":
+            out += [f"--- {extra.relative_to(t.path)} ---", extra.read_text()]
+    return "\n".join(out)
+
+
+# --------------------------------------------------------------------------- commands
+
+
+def read_body(args) -> str:
+    if getattr(args, "body_file", None):
+        return sys.stdin.read() if args.body_file == "-" else Path(args.body_file).read_text()
+    return getattr(args, "body", None) or ""
+
+
+def cmd_init(args) -> None:
+    for m in init(Path(args.path), args.repos_root, args.work_root, args.harness, not args.no_memory_config):
+        print(m)
+    print(f"Factory created at {Path(args.path).resolve()}.")
+    print("Start the orchestrator with a session in orchestrator/, and `bin/factory supervise` for workers.")
+
+
+def cmd_status(args) -> None:
+    print(status(find_factory(), args.role), end="")
+
+
+def cmd_task_new(args) -> None:
+    f = find_factory()
+    who = need_agent(f)
+    # Only the orchestrator and the human decide what is ready; everyone else proposes a draft.
+    state = "draft" if args.draft or who.role not in INTERACTIVE_ROLES else "open"
+    with change(f, who, f"{who.agent}: new task {args.title}"):
+        t = new_task(f, who, args.title, args.role, read_body(args), state,
+                     blocked_by=[str(b) for b in args.blocked_by or []])
+        if args.blocked_by:
+            move(t, state_dir(f, "blocked"))
+    print(f"#{t.id} {state if not args.blocked_by else 'blocked'}: {t.path}")
+
+
+def cmd_task_ready(args) -> None:
+    f = find_factory()
+    who = need_agent(f)
+    need_role(who, INTERACTIVE_ROLES, "mark a draft ready")
+    t = get_task(f, args.id)
+    if t.state != "draft":
+        raise FactoryError(f"{t.label()} is in {t.state}/, not draft/.")
+    with change(f, who, f"{who.agent}: #{t.id} ready"):
+        move(t, state_dir(f, "open", t.role))
+    print(f"{t.label()} is open for {t.role}.")
+
+
+def cmd_task_list(args) -> None:
+    f = find_factory()
+    who = identity(f)
+    for t in all_tasks(f):
+        if args.mine and t.holder != who.agent:
+            continue
+        if args.open and not (t.state == "open" and t.role == who.role):
+            continue
+        if args.state and t.state != args.state:
+            continue
+        if args.role and t.role != args.role:
+            continue
+        if not (args.all or args.state or args.mine or args.open) and t.state == "done":
+            continue
+        holder = f" ({t.holder})" if t.holder else ""
+        print(f"{t.label()}  [{t.state}{holder}, {t.role}]")
+
+
+def cmd_task_show(args) -> None:
+    print(format_task(get_task(find_factory(), args.id)))
+
+
+def cmd_task_claim(args) -> None:
+    f = find_factory()
+    who = need_agent(f)
+    with change(f, who, f"{who.agent}: claim #{args.id}"):
+        t = claim(f, get_task(f, args.id), who)
+    print(f"You hold {t.label()}: {t.path}")
+
+
+def cmd_task_assign(args) -> None:
+    f = find_factory()
+    who = need_agent(f)
+    need_role(who, INTERACTIVE_ROLES, "assign tasks")
+    t = get_task(f, args.id)
+    if t.state not in ("open", "draft"):
+        raise FactoryError(f"{t.label()} is in {t.state}/; only open or draft tasks can be assigned.")
+    with change(f, who, f"{who.agent}: assign #{t.id} to {args.agent}"):
+        move(t, state_dir(f, "claimed", args.agent))
+        t.meta["owner"] = args.agent
+        t.save()
+        touch_lease(f, args.agent)
+    print(f"{t.label()} assigned to {args.agent}.")
+
+
+def cmd_task_release(args) -> None:
+    f = find_factory()
+    who = need_agent(f)
+    t = get_task(f, args.id)
+    held_by(t, who)
+    with change(f, who, f"{who.agent}: release #{t.id}"):
+        append_status(t, f"released by {who.agent}: {args.reason}")
+        t.meta.pop("owner", None)
+        t.save()
+        move(t, state_dir(f, "open", t.role))
+    print(f"{t.label()} is open again.")
+
+
+def cmd_task_done(args) -> None:
+    f = find_factory()
+    who = need_agent(f)
+    with change(f, who, f"{who.agent}: done #{args.id}"):
+        t = get_task(f, args.id)
+        if t.meta.get("reviews"):
+            raise FactoryError(f"{t.label()} is a review: use `factory task signoff` or `factory task reject`.")
+        t = held_or_claim(f, t, who)
+        answer = read_body(args)
+        if answer:
+            (t.path / "ANSWER.md").write_text(answer.rstrip() + "\n")
+            asker = t.meta.get("answers")
+            if asker:
+                a = get_task(f, asker)
+                (a.path / "answers").mkdir(exist_ok=True)
+                (a.path / "answers" / f"{t.id}-{who.agent}.md").write_text(
+                    f"# Answer from #{t.id} {t.title}\n\n{answer.rstrip()}\n")
+        append_status(t, f"done by {who.agent}")
+        move(t, state_dir(f, "done"))
+    print(f"{t.label()} done.")
+
+
+def cmd_task_ask(args) -> None:
+    f = find_factory()
+    who = need_agent(f)
+    t = get_task(f, args.id)
+    held_by(t, who)
+    with change(f, who, f"{who.agent}: #{t.id} asks {args.role}: {args.title}"):
+        q = new_task(f, who, args.title, args.role, read_body(args), "open", answers=str(t.id))
+        t.meta["blocked_by"] = [*t.list("blocked_by"), str(q.id)]
+        t.save()
+        append_status(t, f"blocked on #{q.id} ({args.role}): {args.title}")
+        move(t, state_dir(f, "blocked"))
+    print(f"Asked {args.role} in #{q.id}; {t.label()} is blocked until it is done. End your run.")
+
+
+def cmd_task_submit(args) -> None:
+    f = find_factory()
+    who = need_agent(f)
+    t = get_task(f, args.id)
+    held_by(t, who)
+    with change(f, who, f"{who.agent}: submit #{t.id} ({args.risk})"):
+        t.meta.update(prs=args.pr or [], author=who.agent, risk=args.risk, risk_reason=args.reason)
+        t.save()
+        proc = run_hook(f, "classify-risk", t, args.risk)
+        floor = proc.stdout.strip().splitlines()[-1].strip() if proc.stdout.strip() else args.risk
+        if floor in RISKS and RISKS.index(floor) > RISKS.index(args.risk):
+            t.meta["risk"] = floor
+            t.meta["risk_reason"] = f"{args.reason} (raised to {floor} by classify-risk)"
+            t.save()
+        move(t, state_dir(f, "review"))
+        risk = t.meta["risk"]
+        needed, from_role = required_signoffs(f, risk)
+        role = from_role or f.config["REVIEW_ROLE"]
+        for n in range(needed):
+            new_task(f, who, f"Review #{t.id}: {t.title}", role,
+                     f"Review {t.label()} (risk {risk}: {t.meta['risk_reason']}).\n\n"
+                     + "".join(f"- {p}\n" for p in t.list("prs"))
+                     + f"\nRead the task with `factory task show {t.id}`. "
+                     "Sign off with `factory task signoff <this id>`, or send it back with "
+                     "`factory task reject <this id> --reason ...`.",
+                     "open", reviews=str(t.id))
+    print(f"{t.label()} is in review at risk {risk}: {needed} sign-off(s) from {role}.")
+
+
+def cmd_task_signoff(args) -> None:
+    f = find_factory()
+    who = need_agent(f)
+    with change(f, who, f"{who.agent}: sign off #{args.id}"):
+        r = held_or_claim(f, get_task(f, args.id), who)
+        if not r.meta.get("reviews"):
+            raise FactoryError(f"{r.label()} is not a review task.")
+        t = get_task(f, r.meta["reviews"])
+        if t.meta.get("author") == who.agent:
+            raise FactoryError("You cannot sign off your own work.")
+        if t.state != "review":
+            raise FactoryError(f"{t.label()} is in {t.state}/, not in review.")
+        (t.path / "signoffs").mkdir(exist_ok=True)
+        (t.path / "signoffs" / f"{now()}--{who.agent}.md").write_text(
+            f"Signed off by {who.agent} ({who.role}) via #{r.id}.\n\n{read_body(args)}".rstrip() + "\n")
+        append_status(r, f"signed off by {who.agent}")
+        move(r, state_dir(f, "done"))
+    print(f"Signed off {t.label()}.")
+
+
+def cmd_task_reject(args) -> None:
+    f = find_factory()
+    who = need_agent(f)
+    with change(f, who, f"{who.agent}: changes requested on #{args.id}"):
+        r = held_or_claim(f, get_task(f, args.id), who)
+        if not r.meta.get("reviews"):
+            raise FactoryError(f"{r.label()} is not a review task.")
+        t = get_task(f, r.meta["reviews"])
+        (t.path / f"REVIEW-{now()}-{who.agent}.md").write_text(f"Changes requested by {who.agent}:\n\n{args.reason}\n")
+        append_status(r, f"changes requested by {who.agent}")
+        move(r, state_dir(f, "done"))
+        send_back(f, t, f"{who.agent}: {args.reason}")
+    print(f"Sent {t.label()} back to {t.meta.get('author') or t.role}.")
+
+
+def cmd_workspace(args) -> None:
+    f = find_factory()
+    who = need_agent(f)
+    t = get_task(f, args.id)
+    held_by(t, who)
+    base = workspace_dir(f, t)
+    branch = f"factory/task-{t.id}"
+    paths = []
+    for repo in args.repos:
+        src = f.repos_root / repo
+        if not (src / ".git").exists():
+            raise FactoryError(f"{src} is not a git repository.")
+        dest = base / repo
+        if not dest.exists():
+            base.mkdir(parents=True, exist_ok=True)
+            proc = run_hook(f, "workspace", t, str(src), str(dest), branch)
+            if proc.returncode != 0:
+                raise FactoryError(f"workspace hook failed for {repo}:\n{proc.stdout}{proc.stderr}")
+        paths.append(dest)
+    with change(f, who, f"{who.agent}: #{t.id} workspace {' '.join(args.repos)}"):
+        t.meta["repos"] = sorted({*t.list("repos"), *args.repos})
+        t.save()
+    for p in paths:
+        print(p)
+
+
+def cmd_journal(args) -> None:
+    f = find_factory()
+    who = need_agent(f)
+    text = read_body(args) or args.text
+    if not text:
+        raise FactoryError("Nothing to write.")
+    with change(f, who, f"{who.agent}: journal"):
+        entry = f.board / "journal" / f"{now()}-{who.agent}-{who.role}.md"
+        entry.write_text(text.rstrip() + "\n")
+    print(entry)
+
+
+def cmd_announce(args) -> None:
+    f = find_factory()
+    who = need_agent(f)
+    need_role(who, INTERACTIVE_ROLES, "announce")
+    with change(f, who, f"{who.agent}: announce {args.title}"):
+        a = f.board / "announce" / f"{now()}-{slugify(args.title)}.md"
+        a.write_text(f"# {args.title}\n\n{read_body(args)}".rstrip() + "\n")
+    print(a)
+
+
+def cmd_commit(args) -> None:
+    f = find_factory()
+    who = identity(f)
+    with locked(f):
+        made = commit(f, who.agent, args.message)
+    print("committed" if made else "nothing to commit")
+
+
+def cmd_sweep(args) -> None:
+    f = find_factory()
+    with locked(f):
+        running_dir = f.runtime / "running"
+        running = {p.name for p in running_dir.iterdir()} if running_dir.is_dir() else set()
+        for line in sweep(f, running):
+            print(line)
+        commit(f, None, "sweep")
+
+
+def cmd_supervise(args) -> None:
+    supervise(find_factory(), args.once)
+
+
+def cmd_pause(args) -> None:
+    f = find_factory()
+    with change(f, identity(f), "pause" if not args.resume else "resume"):
+        p = f.board / "PAUSED"
+        if args.resume:
+            p.unlink(missing_ok=True)
+        else:
+            p.write_text(f"paused {today()}\n")
+    print("resumed" if args.resume else "paused: the supervisor starts nothing new")
+
+
+def parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog="factory", description=__doc__.split("\n\n")[0])
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    def body(sp):
+        sp.add_argument("--body", help="text")
+        sp.add_argument("--body-file", help="file to read the text from, - for stdin")
+
+    s = sub.add_parser("init", help="create a factory")
+    s.add_argument("path")
+    s.add_argument("--repos-root", default="..", help="folder holding the repositories, relative to the factory")
+    s.add_argument("--work-root", default="../.factory-work", help="where task workspaces go, relative to the factory")
+    s.add_argument("--harness", choices=("claude", "opencode"), default="claude")
+    s.add_argument("--no-memory-config", action="store_true",
+                   help="do not write <repos-root>/.agents/project-memory.json")
+    s.set_defaults(func=cmd_init)
+
+    s = sub.add_parser("status", help="what is waiting for you, open, held, blocked, in review")
+    s.add_argument("--role")
+    s.set_defaults(func=cmd_status)
+
+    task = sub.add_parser("task", help="create and move tasks").add_subparsers(dest="task_cmd", required=True)
+
+    s = task.add_parser("new", help="create a task (open for orchestrator and human, draft for everyone else)")
+    s.add_argument("title")
+    s.add_argument("--role", default="worker")
+    s.add_argument("--draft", action="store_true")
+    s.add_argument("--blocked-by", type=int, nargs="*")
+    body(s)
+    s.set_defaults(func=cmd_task_new)
+
+    s = task.add_parser("ready", help="draft -> open (orchestrator, human)")
+    s.add_argument("id")
+    s.set_defaults(func=cmd_task_ready)
+
+    s = task.add_parser("list", help="list tasks (not done ones unless --all)")
+    s.add_argument("--mine", action="store_true", help="tasks you hold")
+    s.add_argument("--open", action="store_true", help="open tasks for your role")
+    s.add_argument("--state", choices=STATES)
+    s.add_argument("--role")
+    s.add_argument("--all", action="store_true")
+    s.set_defaults(func=cmd_task_list)
+
+    s = task.add_parser("show", help="print a task with its status, answers, reviews")
+    s.add_argument("id")
+    s.set_defaults(func=cmd_task_show)
+
+    s = task.add_parser("claim", help="open -> claimed/<you>")
+    s.add_argument("id")
+    s.set_defaults(func=cmd_task_claim)
+
+    s = task.add_parser("assign", help="open or draft -> claimed/<agent> (orchestrator, human)")
+    s.add_argument("id")
+    s.add_argument("agent")
+    s.set_defaults(func=cmd_task_assign)
+
+    s = task.add_parser("release", help="give a task you hold back to open")
+    s.add_argument("id")
+    s.add_argument("--reason", required=True)
+    s.set_defaults(func=cmd_task_release)
+
+    s = task.add_parser("done", help="finish a task that needs no review, such as an answer")
+    s.add_argument("id")
+    s.add_argument("--answer", dest="body")
+    s.add_argument("--answer-file", dest="body_file")
+    s.set_defaults(func=cmd_task_done)
+
+    s = task.add_parser("ask", help="ask a role a question; your task waits in blocked/ until it is answered")
+    s.add_argument("id", help="the task you hold")
+    s.add_argument("title", help="the question in one line")
+    s.add_argument("--role", default="orchestrator")
+    body(s)
+    s.set_defaults(func=cmd_task_ask)
+
+    s = task.add_parser("submit", help="claimed -> review, creating the review tasks the risk needs")
+    s.add_argument("id")
+    s.add_argument("--pr", action="append", help="PR URL, once per repository")
+    s.add_argument("--risk", choices=RISKS, required=True)
+    s.add_argument("--reason", required=True, help="why this risk level")
+    s.set_defaults(func=cmd_task_submit)
+
+    s = task.add_parser("signoff", help="sign off the work a review task points at")
+    s.add_argument("id", help="the review task")
+    body(s)
+    s.set_defaults(func=cmd_task_signoff)
+
+    s = task.add_parser("reject", help="send the reviewed work back to its author")
+    s.add_argument("id", help="the review task")
+    s.add_argument("--reason", required=True)
+    s.set_defaults(func=cmd_task_reject)
+
+    s = sub.add_parser("workspace", help="create worktrees for a task you hold, prints their paths")
+    s.add_argument("id")
+    s.add_argument("repos", nargs="+", help="repository folder names under the repos root")
+    s.set_defaults(func=cmd_workspace)
+
+    s = sub.add_parser("journal", help="write one journal entry for this run")
+    s.add_argument("text", nargs="?")
+    s.add_argument("--body-file")
+    s.set_defaults(func=cmd_journal)
+
+    s = sub.add_parser("announce", help="post an order to every role (orchestrator, human)")
+    s.add_argument("title")
+    body(s)
+    s.set_defaults(func=cmd_announce)
+
+    s = sub.add_parser("commit", help="commit board changes made outside the factory commands, such as notes")
+    s.add_argument("-m", "--message", required=True)
+    s.set_defaults(func=cmd_commit)
+
+    s = sub.add_parser("sweep", help="unblock, check reviews and PRs, release stale claims")
+    s.set_defaults(func=cmd_sweep)
+
+    s = sub.add_parser("supervise", help="run the supervisor: starts worker sessions when there is work")
+    s.add_argument("--once", action="store_true", help="run until no slot has work left, then exit")
+    s.set_defaults(func=cmd_supervise)
+
+    s = sub.add_parser("pause", help="stop the supervisor from starting new runs")
+    s.add_argument("--resume", action="store_true")
+    s.set_defaults(func=cmd_pause)
+    return p
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parser().parse_args(argv)
+    try:
+        args.func(args)
+    except FactoryError as e:
+        print(f"factory: {e}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

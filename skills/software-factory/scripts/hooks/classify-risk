@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Default classify-risk hook: keeps the author's risk level.
+#   $1 the task folder, $2 the author's level (low, medium, high)
+#   $TASK_PRS the PR URLs, $TASK_REPOS the repositories the task touched
+# Print a level on the last line of stdout to set a floor; the engine keeps the higher one.
+#
+# Override it in the factory's hooks/classify-risk, for example:
+#   for pr in $TASK_PRS; do
+#     gh pr diff "$pr" --name-only | grep -qE '(^|/)(auth|migrations)/' && { echo high; exit 0; }
+#   done
+exit 0
