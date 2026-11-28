@@ -22,6 +22,7 @@ import signal
 import subprocess
 import sys
 import time
+import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -143,11 +144,16 @@ def find_factory() -> Factory:
 class Identity:
     agent: str | None
     role: str | None
+    # One session of the agent. Reviews are independent by run: a later run of the
+    # author starts with a fresh context and may review the change. None is a run
+    # that has not started yet.
+    run: str | None = None
 
 
 def identity(f: Factory) -> Identity:
-    """Who is calling. The supervisor sets AGENT_ID and AGENT_ROLE; an interactive
-    session started in a role folder is that role, and its id is the role's name."""
+    """Who is calling. The supervisor sets AGENT_ID, AGENT_ROLE and AGENT_RUN; an
+    interactive session started in a role folder is that role, and its id and run are
+    the role's name."""
     role = os.environ.get("AGENT_ROLE")
     if not role:
         try:
@@ -157,7 +163,7 @@ def identity(f: Factory) -> Identity:
         except ValueError:
             pass
     agent = os.environ.get("AGENT_ID") or (role if role in INTERACTIVE_ROLES else None)
-    return Identity(agent, role)
+    return Identity(agent, role, os.environ.get("AGENT_RUN") or agent)
 
 
 def need_agent(f: Factory) -> Identity:
@@ -339,10 +345,10 @@ def why_not_claimable(f: Factory, task: Task, who: Identity) -> str | None:
     reviewed = task.meta.get("reviews")
     if reviewed:
         work = get_task(f, reviewed)
-        if work.meta.get("author") == who.agent:
-            return f"{task.label()} reviews your own work; leave it to someone else."
-        if who.agent in signoffs(work):
-            return f"You already signed off #{work.id}; it needs another reviewer."
+        if who.run and work.meta.get("author_run") == who.run:
+            return f"{task.label()} reviews the work of this run; leave it to a later run."
+        if who.run and who.run in signoffs(work):
+            return f"This run already signed off #{work.id}; it needs another run."
     return None
 
 
@@ -468,6 +474,7 @@ def required_signoffs(f: Factory, risk: str) -> tuple[int, str | None]:
 
 
 def signoffs(task: Task) -> list[str]:
+    """The runs that signed off the task."""
     d = task.path / "signoffs"
     return sorted(p.stem.split("--", 1)[-1] for p in d.glob("*.md")) if d.is_dir() else []
 
@@ -576,6 +583,7 @@ def sweep(f: Factory, running: set[str] = frozenset()) -> list[str]:
 class Run:
     slot: str
     role: str
+    id: str
     proc: subprocess.Popen
     started: float
     log: Path
@@ -598,9 +606,11 @@ def start_run(f: Factory, slot: str, role: str) -> Run:
     )
     runs = f.runtime / "runs"
     runs.mkdir(parents=True, exist_ok=True)
-    log = runs / f"{now()}-{slot}.log"
+    stamp = now()
+    log = runs / f"{stamp}-{slot}.log"
+    run_id = f"{slot}@{stamp}-{uuid.uuid4().hex[:6]}"  # unique even within one second
     env = dict(os.environ)
-    env.update(AGENT_ID=slot, AGENT_ROLE=role, FACTORY_ROOT=str(f.root))
+    env.update(AGENT_ID=slot, AGENT_ROLE=role, AGENT_RUN=run_id, FACTORY_ROOT=str(f.root))
     env["PATH"] = f"{f.root / 'bin'}{os.pathsep}{env.get('PATH', '')}"
     touch_lease(f, slot)
     with open(log, "w") as out:
@@ -610,7 +620,7 @@ def start_run(f: Factory, slot: str, role: str) -> Run:
         )
     (f.runtime / "running").mkdir(exist_ok=True)
     (f.runtime / "running" / slot).write_text(f"{proc.pid} {today()}\n")
-    return Run(slot, role, proc, time.time(), log)
+    return Run(slot, role, run_id, proc, time.time(), log)
 
 
 def head(f: Factory) -> str:
@@ -627,8 +637,8 @@ def schedule(f: Factory, running: dict[str, Run], last_head: dict[str, str]) -> 
     tasks = all_tasks(f)
     current = head(f)
 
-    def take_claimable(slot: str, role: str) -> bool:
-        who = Identity(slot, role)
+    def take_claimable(slot: str, role: str, run: str | None) -> bool:
+        who = Identity(slot, role, run)
         for t in unclaimed:
             if why_not_claimable(f, t, who) is None:
                 unclaimed.remove(t)
@@ -640,13 +650,13 @@ def schedule(f: Factory, running: dict[str, Run], last_head: dict[str, str]) -> 
         # A running slot that holds nothing is about to claim one of the open tasks.
         for r in running.values():
             if r.role == role and not any(t.holder == r.slot for t in tasks):
-                take_claimable(r.slot, role)
+                take_claimable(r.slot, role, r.id)
         for n in range(1, f.slots(role) + 1):
             slot = f"{role}-{n}"
             if slot in running:
                 continue
             holds = any(t.holder == slot for t in tasks)
-            if not holds and not take_claimable(slot, role):
+            if not holds and not take_claimable(slot, role, None):
                 continue
             if last_head.get(slot) == current:
                 continue
@@ -952,7 +962,8 @@ def cmd_task_submit(args) -> None:
     t = get_task(f, args.id)
     held_by(t, who)
     with change(f, who, f"{who.agent}: submit #{t.id} ({args.risk})"):
-        t.meta.update(prs=args.pr or [], author=who.agent, risk=args.risk, risk_reason=args.reason)
+        t.meta.update(prs=args.pr or [], author=who.agent, author_run=who.run,
+                      risk=args.risk, risk_reason=args.reason)
         t.save()
         proc = run_hook(f, "classify-risk", t, args.risk)
         floor = proc.stdout.strip().splitlines()[-1].strip() if proc.stdout.strip() else args.risk
@@ -983,12 +994,12 @@ def cmd_task_signoff(args) -> None:
         if not r.meta.get("reviews"):
             raise FactoryError(f"{r.label()} is not a review task.")
         t = get_task(f, r.meta["reviews"])
-        if t.meta.get("author") == who.agent:
-            raise FactoryError("You cannot sign off your own work.")
+        if t.meta.get("author_run") == who.run:
+            raise FactoryError("This run wrote the change; a later run must sign it off.")
         if t.state != "review":
             raise FactoryError(f"{t.label()} is in {t.state}/, not in review.")
         (t.path / "signoffs").mkdir(exist_ok=True)
-        (t.path / "signoffs" / f"{now()}--{who.agent}.md").write_text(
+        (t.path / "signoffs" / f"{now()}--{who.run}.md").write_text(
             f"Signed off by {who.agent} ({who.role}) via #{r.id}.\n\n{read_body(args)}".rstrip() + "\n")
         append_status(r, f"signed off by {who.agent}")
         move(r, state_dir(f, "done"))

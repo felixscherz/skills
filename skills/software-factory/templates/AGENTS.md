@@ -82,7 +82,10 @@ draft ──ready──> open/<role> ──claim──> claimed/<id> ──submi
   Submitting creates the review tasks the risk level needs:
   low and medium for agents,
   high for the human.
-  Nobody reviews their own work.
+  A review comes from a run other than the one that wrote the change:
+  every run starts with a fresh context,
+  so a later run of the same worker may review it.
+  Each sign-off on a task comes from a different run.
 - **Only the orchestrator and the human decide what is ready.**
   A task anyone else creates starts in `draft/`.
 

@@ -71,7 +71,9 @@ A typical loop:
    works in worktrees of repo1 and repo3,
    opens one PR per repository,
    and submits the task with a risk level.
-3. Low and medium risk is reviewed by other workers.
+3. Low and medium risk is reviewed by workers,
+   each sign-off from a fresh run that did not write the change,
+   so one worker is enough.
    High risk waits for you in `human/`,
    where the assistant walks you through the PRs
    and records your sign-off or your reasons to send it back.

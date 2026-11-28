@@ -27,12 +27,15 @@ class FactoryTest(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def factory(self, *args, agent=None, role=None, cwd=None, check=True, stdin=None):
-        env = {k: v for k, v in os.environ.items() if k not in ("AGENT_ID", "AGENT_ROLE", "FACTORY_ROOT")}
+    def factory(self, *args, agent=None, role=None, run=None, cwd=None, check=True, stdin=None):
+        env = {k: v for k, v in os.environ.items()
+               if k not in ("AGENT_ID", "AGENT_ROLE", "AGENT_RUN", "FACTORY_ROOT")}
         if agent:
             env["AGENT_ID"] = agent
         if role:
             env["AGENT_ROLE"] = role
+        if run:
+            env["AGENT_RUN"] = run
         proc = subprocess.run(
             [str(self.root / "bin" / "factory"), *args],
             cwd=cwd or self.root, env=env, capture_output=True, text=True, input=stdin,
@@ -47,8 +50,10 @@ class FactoryTest(unittest.TestCase):
     def human(self, *args, **kw):
         return self.factory(*args, cwd=self.root / "human", **kw)
 
-    def worker(self, n, *args, **kw):
-        return self.factory(*args, agent=f"worker-{n}", role="worker", cwd=self.root / "worker", **kw)
+    def worker(self, n, *args, run="a", **kw):
+        """worker-n in its run `run`; the same n and run is the same session."""
+        return self.factory(*args, agent=f"worker-{n}", role="worker", run=f"worker-{n}@{run}",
+                            cwd=self.root / "worker", **kw)
 
     def task_dir(self, state, *rest):
         matches = list((self.root / "board" / "tasks" / state).glob("/".join(rest)))
@@ -153,11 +158,11 @@ class ReviewTest(FactoryTest):
         args = [a for pr in prs for a in ("--pr", pr)]
         return self.worker(1, "task", "submit", "1", "--risk", risk, "--reason", "small", *args)
 
-    def test_low_risk_needs_one_signoff_from_another_worker(self):
+    def test_low_risk_needs_one_signoff_from_a_run_that_did_not_write_the_change(self):
         self.submit("low")
         self.task_dir("open", "worker", "2-review-1-add-retries")
         own = self.worker(1, "task", "claim", "2", check=False)
-        self.assertIn("your own work", own.stderr)
+        self.assertIn("the work of this run", own.stderr)
 
         self.worker(2, "task", "claim", "2")
         self.worker(2, "task", "signoff", "2")
@@ -166,14 +171,21 @@ class ReviewTest(FactoryTest):
         self.task_dir("done", "1-add-retries")
         self.assertEqual(len(list((self.root / "board" / "landed").glob("*-1.md"))), 1)
 
-    def test_medium_risk_needs_two_different_reviewers(self):
+    def test_a_later_run_of_the_author_may_review_the_change(self):
+        self.submit("low")
+        self.worker(1, "task", "claim", "2", run="b")
+        self.worker(1, "task", "signoff", "2", run="b")
+        self.factory("sweep")
+        self.task_dir("done", "1-add-retries")
+
+    def test_medium_risk_needs_sign_offs_from_two_different_runs(self):
         self.submit("medium")
         self.worker(2, "task", "signoff", "2")
         again = self.worker(2, "task", "claim", "3", check=False)
         self.assertIn("already signed off", again.stderr)
         self.factory("sweep")
         self.task_dir("review", "1-add-retries")
-        self.worker(3, "task", "signoff", "3")
+        self.worker(2, "task", "signoff", "3", run="b")
         self.factory("sweep")
         self.task_dir("done", "1-add-retries")
 
@@ -228,12 +240,34 @@ class WorkspaceTest(FactoryTest):
 
 
 class SupervisorTest(FactoryTest):
-    def fake_harness(self, script):
+    def fake_harness(self, script, workers=2):
         harness = Path(self.tmp.name) / "harness.sh"
         harness.write_text("#!/bin/sh\n" + textwrap.dedent(script))
         harness.chmod(0o755)
         with open(self.root / "factory.env", "a") as fh:
-            fh.write(f"HARNESS_CMD={harness} {{prompt}}\nWORKERS=2\n")
+            fh.write(f"HARNESS_CMD={harness} {{prompt}}\nWORKERS={workers}\n")
+
+    # Behaves like worker/AGENTS.md: continue what it holds, else claim what it may, else journal.
+    WORKER = """
+        work() { if factory task show "$1" | grep -q '^reviews:'; then factory task signoff "$1"
+                 else factory task submit "$1" --risk low --reason small; fi; }
+        mine=$(factory task list --mine | head -1 | sed 's/^#\\([0-9]*\\).*/\\1/')
+        [ -n "$mine" ] && { work "$mine"; exit 0; }
+        for id in $(factory task list --open | sed 's/^#\\([0-9]*\\).*/\\1/'); do
+            factory task claim "$id" >/dev/null 2>&1 && { work "$id"; exit 0; }
+        done
+        sleep 1  # a real run takes longer than a second, so its journal entry is its own
+        factory journal "nothing to do"
+    """
+
+    def supervise_once(self):
+        try:
+            proc = subprocess.run([str(self.root / "bin" / "factory"), "supervise", "--once"],
+                                  capture_output=True, text=True, timeout=20)
+        except subprocess.TimeoutExpired as e:
+            self.fail(f"the supervisor kept starting runs:\n{e.stdout.decode()}")
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        return proc.stdout
 
     def test_starts_one_run_per_open_task_and_stops_when_nothing_is_left(self):
         self.fake_harness("""
@@ -248,29 +282,12 @@ class SupervisorTest(FactoryTest):
         self.task_dir("done", "1-one")
         self.assertEqual(proc.stdout.count("started worker-"), 1)
 
-    def test_a_review_goes_to_a_worker_other_than_the_author(self):
-        # Behaves like worker/AGENTS.md: continue what it holds, else claim what it may, else journal.
-        self.fake_harness("""
-            work() { if factory task show "$1" | grep -q '^reviews:'; then factory task signoff "$1"
-                     else factory task submit "$1" --risk low --reason small; fi; }
-            mine=$(factory task list --mine | head -1 | sed 's/^#\\([0-9]*\\).*/\\1/')
-            [ -n "$mine" ] && { work "$mine"; exit 0; }
-            for id in $(factory task list --open | sed 's/^#\\([0-9]*\\).*/\\1/'); do
-                factory task claim "$id" >/dev/null 2>&1 && { work "$id"; exit 0; }
-            done
-            sleep 1  # a real run takes longer than a second, so its journal entry is its own
-            factory journal "nothing to do"
-        """)
+    def test_one_worker_reviews_its_change_in_a_later_run(self):
+        self.fake_harness(self.WORKER, workers=1)
         self.orchestrator("task", "new", "One")
-        try:
-            proc = subprocess.run([str(self.root / "bin" / "factory"), "supervise", "--once"],
-                                  capture_output=True, text=True, timeout=20)
-        except subprocess.TimeoutExpired as e:
-            self.fail(f"the supervisor kept starting runs:\n{e.stdout.decode()}")
-        self.assertEqual(proc.returncode, 0, proc.stderr)
+        out = self.supervise_once()
         self.task_dir("done", "1-one")
-        self.assertEqual(proc.stdout.count("started worker-1"), 1, proc.stdout)
-        self.assertEqual(proc.stdout.count("started worker-2"), 1, proc.stdout)
+        self.assertEqual(out.count("started worker-1"), 2, out)
 
     def test_paused_factory_starts_nothing(self):
         self.fake_harness("exit 0\n")

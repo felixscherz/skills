@@ -72,9 +72,14 @@ Read `../AGENTS.md` first if it is not in your context.
 ## Review
 
 A review task points at another task (`reviews:`).
-Read that task,
-its PRs (`gh pr view`, `gh pr diff`),
-and check them against its acceptance criteria.
+Read that task's `TASK.md`
+and its PRs (`gh pr view`, `gh pr diff`),
+and check the change against the acceptance criteria.
+Do not read its `STATUS.md`
+or the author's journal:
+a review is worth something
+because it does not share the author's reasoning,
+and that holds even when you wrote the change in an earlier run.
 Then `factory task signoff <id>`,
 or `factory task reject <id> --reason "<what must change>"`.
 
