@@ -737,7 +737,7 @@ def init(path: Path, repos_root: str, work_root: str, harness: str, memory_confi
             messages.append(f"kept existing {cfg}; point its root at {path / 'board' / 'notes'} if it should be this factory's")
         else:
             cfg.parent.mkdir(parents=True, exist_ok=True)
-            rel = os.path.relpath(path / "board" / "notes", cfg.parent.parent)
+            rel = os.path.relpath(path / "board" / "notes", cfg.parent)
             cfg.write_text(f'{{ "root": "{rel}", "entrypoint": "README.md" }}\n')
             messages.append(f"wrote {cfg}")
 

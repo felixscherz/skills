@@ -13,6 +13,7 @@ import unittest
 from pathlib import Path
 
 FACTORY = Path(__file__).resolve().parent.parent / "scripts" / "factory"
+PROJECT_MEMORY = Path(__file__).resolve().parents[2] / "project-memory" / "scripts" / "project-memory.sh"
 
 
 class FactoryTest(unittest.TestCase):
@@ -81,9 +82,14 @@ class InitTest(FactoryTest):
             self.assertTrue((self.root / role / "AGENTS.md").is_file())
         for d in ("draft", "open", "claimed", "blocked", "review", "done"):
             self.assertTrue((self.root / "board" / "tasks" / d).is_dir())
-        cfg = json.loads((self.project / ".agents" / "project-memory.json").read_text())
-        self.assertEqual((self.project / cfg["root"]).resolve(), (self.root / "board" / "notes").resolve())
         self.assertEqual(self.commits(), ["factory init factory factory"])
+
+    def test_sessions_in_the_project_find_the_factorys_memory(self):
+        repo = self.project / "repo1"
+        repo.mkdir()
+        proc = subprocess.run([str(PROJECT_MEMORY)], cwd=repo, capture_output=True, text=True)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn(f"root: {self.root / 'board' / 'notes'}\n", proc.stdout)
 
     def test_refuses_a_folder_that_is_not_empty(self):
         proc = subprocess.run(["python3", str(FACTORY), "init", str(self.root)], capture_output=True, text=True)
