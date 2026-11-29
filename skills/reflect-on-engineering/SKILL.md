@@ -1,6 +1,6 @@
 ---
 name: reflect-on-engineering
-description: User-invoked review of how the engineering skill served a piece of work. Use when the user asks to reflect on engineering, review the engineering skill based on this work, or decide what it should learn from an implementation. Not for applying engineering rules during a task.
+description: User-invoked review of how the engineering skill served a piece of work. Use when the user asks to reflect on engineering, review the engineering skill based on this work, or decide what it should learn from an implementation. Not for applying engineering rules during a task, and not for reviewing many past sessions (use session-insights).
 disable-model-invocation: true
 metadata:
   opencode/autoinvoke: false
@@ -20,8 +20,10 @@ and what is missing.
 
 Reflect on the most recent completed piece of work
 unless the user names another scope,
-such as a branch, a PR, a transcript,
-or a set of past sessions.
+such as a branch, a PR, or a transcript.
+A review across many past sessions
+is `session-insights`,
+which judges `engineering` findings with the criteria below.
 Do not include the subsequent discussion
 about editing the skill unless the user asks.
 If several completed tasks could be meant,
