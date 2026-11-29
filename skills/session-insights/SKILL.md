@@ -35,8 +35,6 @@ and ask about what the request leaves open:
   and which skills, if any, it targets.
 - **Harness.**
   Claude Code, opencode, or both.
-  Each has its own reference below
-  for where its sessions live and how to read them.
 - **Source.**
   For opencode,
   which server or servers to read from.
@@ -61,20 +59,39 @@ auth files,
 or the credential and account tables of a harness database,
 even when they sit next to the sessions.
 
-## Read the sessions
+## Get to the sessions
 
-- **Claude Code**: `references/claude-code.md`.
-- **opencode**: `references/opencode.md`.
+Work out how to read the harness's sessions
+from what is installed,
+since where and how they are stored
+changes between versions.
+Start from the harness itself:
+Claude Code keeps transcripts under its config directory,
+and an opencode server reports its own data paths
+(`opencode debug paths --server <url>`).
 
-Both give the same view of a session:
-the user's prompts,
-the agent's messages,
-skill loads,
-tool calls in one line each,
-tool errors,
-and interrupts.
+- Open session stores read-only.
+- Learn the structure before reading content:
+  file layout, columns, record types,
+  and key names.
+- Filter by time, project, and skill
+  before reading any text,
+  so sessions out of scope never reach you.
+- Reduce each session to a compact view
+  before analysing it:
+  the user's prompts,
+  the agent's messages,
+  skill loads,
+  one line per tool call,
+  tool errors,
+  and interrupts.
+  Raw transcripts are too large to read many of.
+  A script in the scratch directory is usually the fastest way.
+
 Leave out this review's own session
 and earlier insight sessions.
+
+## Read each session
 
 1. **Triage.**
    List the sessions in scope with their metadata,
@@ -88,7 +105,8 @@ and earlier insight sessions.
 2. **Note each session**
    in the same shape:
    - session ID, date, project
-   - the goal, and whether it was met
+   - the goal, and how the session ended
+     (see below)
    - the skills loaded,
      and the parts of them the agent read
    - each user correction,
@@ -101,21 +119,54 @@ and earlier insight sessions.
      such as the same command failing repeatedly
 3. **Fan out** when the harness has subagents
    and the scope holds more than about ten sessions.
-   Give each subagent a batch of session files,
+   Give each subagent a batch of sessions,
    the note shape above,
    and the target skills' current text.
    Have it return notes, never transcripts.
 
-## Account for skill versions
+A session rarely says whether it went well,
+so judge its ending from what happened:
 
-The skills changed while the sessions ran,
-so a session may show a problem
-that the current text already fixes.
-For each finding about a target skill,
-find the change history of the file involved
-(the skill's source repository, such as `~/workspaces/personal/skills`,
-with `git log` on that file).
-Compare it with the session's date:
+- **Met.**
+  The work reached its end state,
+  such as a commit, a PR, or an answer,
+  and the user moved on
+  or said they were satisfied.
+- **Met after correction.**
+  It got there,
+  but only after the user redirected the agent.
+  Count the corrections.
+- **Abandoned.**
+  The user stopped,
+  started over in a new session,
+  or did the work themselves.
+- **Unclear.**
+  Say so rather than guessing.
+
+## Use the skills' history
+
+The user changes their skills often
+to see whether the changes work,
+so the sessions span several versions of each target skill.
+Find each target skill's change history
+in its source repository
+(such as `~/workspaces/personal/skills`,
+with `git log` on the skill's files),
+and place every session on it by date.
+This does two things.
+
+**Evaluate recent changes.**
+For each change to a target skill in the time range,
+read what it meant to fix
+from its commit message and diff.
+Compare the sessions before it with those after it
+on that behavior:
+did the problem stop,
+and did a new one start?
+With only a few sessions on one side,
+say the evidence is thin.
+
+**Sort findings by version.**
 
 - **Current.**
   The problem appears in sessions after the last change
@@ -125,8 +176,7 @@ Compare it with the session's date:
 - **Fixed since.**
   Every session that shows it predates a change
   that addresses it.
-  Report it briefly,
-  and say whether later sessions confirm the fix.
+  Report it briefly.
 
 ## What to look for
 
@@ -218,22 +268,27 @@ It holds:
 2. **At a glance.**
    A few lines:
    the kinds of work,
-   how often goals were met,
+   how sessions ended (met, met after correction, abandoned),
    and the biggest finding.
-3. **Per target skill.**
+3. **Recent changes.**
+   For each change to a target skill in the time range:
+   what it meant to fix,
+   whether the sessions after it show the fix working,
+   and any new problem it introduced.
+4. **Per target skill.**
    What works,
    with evidence;
    problems, ranked by how often and how costly they were,
    each with session IDs and dates;
    and the proposed change for each,
    with its target file and the wording or a precise summary of it.
-4. **Across all sessions.**
+5. **Across all sessions.**
    Recurring problems that are not about a target skill,
    in the same shape.
-5. **How the user prompts.**
+6. **How the user prompts.**
    Patterns the user could change,
    if any.
-6. **Fixed since.**
+7. **Fixed since.**
    Problems that the current skill text already addresses.
 
 Quote the user only as much as a finding needs.
