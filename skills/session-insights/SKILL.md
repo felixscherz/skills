@@ -58,7 +58,7 @@ State the scope back in one short list
 and wait for the user to confirm it.
 Never read credential stores,
 auth files,
-or harness databases directly,
+or the credential and account tables of a harness database,
 even when they sit next to the sessions.
 
 ## Read the sessions

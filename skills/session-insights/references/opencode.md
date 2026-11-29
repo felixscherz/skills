@@ -1,61 +1,71 @@
 # Reading opencode sessions
 
-opencode keeps sessions on the server that ran them,
+opencode keeps sessions in a SQLite database
+that belongs to the server that ran them,
 and the user runs more than one server.
-Read sessions through the `opencode` CLI,
-pointed at the server the user named in the scope,
-and never through a data directory or database on disk:
-its location differs per server,
-and it holds credentials next to the sessions.
+Query the database directly:
+it filters many sessions at once,
+which exporting them one by one cannot.
+Work out the queries yourself
+from the schema of the database in front of you,
+since it changes between opencode versions.
 
-## Pick the server
+## Find the database
 
-Pass `--server <url>` with every command,
-using the URL the user gave.
-When they chose the default background service,
-leave the flag out.
-When they gave several servers,
-read each one separately
-and record which server each session came from.
+Ask each server the user named in the scope for its paths:
+`opencode debug paths --server <url>`,
+or without `--server` for the default background service.
+The `db` line is the database.
+Never assume a path,
+and read each server's database separately,
+recording which server each session came from.
 
-## List and export
+## Rules for the database
 
-- `opencode session list --format json -n <count>`
-  lists the top-level sessions of the project in the current directory,
-  newest first.
-  Run it from each project directory in scope.
-  To list across projects,
-  `opencode api` calls the server's API directly;
-  run `opencode api --help`
-  and find the session operations in the server's API.
-- `opencode session export <session-id>`
-  prints one session as JSON.
-  `--sanitize` redacts sensitive transcript and file data.
-  Before relying on it,
-  export one session both ways
-  and check whether the sanitized one still holds the user's prompts
-  and the agent's messages.
-  If it does, use it.
+The same database holds credentials and account data
+next to the sessions.
 
-## Reduce each export
+- Open it read-only,
+  such as `sqlite3 "file:<path>?mode=ro"`.
+- Touch only the tables that hold sessions, messages, and their parts.
+  Never read tables for credentials, accounts, auth, or permissions.
+- Learn the structure before reading any content:
+  table columns,
+  the values of type and status columns,
+  and the key names inside JSON columns.
+  These carry no session content.
+- Filter in SQL by time, directory, and skill
+  before reading any text,
+  so content from sessions out of scope never reaches you.
+- Leave out child sessions (those with a parent)
+  when listing,
+  and read them as the subagents of their parent.
 
-The export is large,
-so never read it raw.
-Before reading any content,
-print only the structure of one export,
-such as its key paths and value types,
-and find where these sit:
-the user's prompts,
-the agent's messages,
-tool calls and their errors,
-skill loads,
-interrupts,
-and child sessions (subagents).
+## Where to look
 
-Then write a small script in the scratch directory
-that reduces an export to the same timeline
-that `../scripts/claude-code-sessions digest` prints,
-and run it on every session in scope.
-Say in the report
-that this reduction was improvised,
-so the user knows a shared script for opencode is still missing.
+From one opencode version, late 2026.
+Treat these as pointers and check them against the schema:
+
+- An older and a newer set of tables can exist side by side,
+  such as `session`/`message`/`part`
+  and `session_v2`/`session_message`/`session_part`.
+  Use the set whose timestamps reach the present;
+  the older one may stop at a migration.
+- Messages have a type,
+  such as `user`, `assistant`, `system`, `compaction`, and `idle`,
+  and their content is JSON.
+  A user message has its text and the skills the user attached.
+  An assistant message has a list of content blocks:
+  text, reasoning, and tool calls,
+  each with a name and a state holding input, status, and error.
+- A skill the agent loaded is a tool call named `skill`.
+  Its input names the skill,
+  though in some calls the name field is empty.
+- An `idle` message records how a turn ended,
+  and `interrupted` there means the user interrupted the agent.
+- A tool call whose status is `error` is a tool error.
+
+Produce the same view of each session
+that `../scripts/claude-code-sessions digest` prints for Claude Code:
+prompts, agent messages, one line per tool call,
+skill loads, tool errors, and interrupts.
