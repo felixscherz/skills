@@ -208,8 +208,8 @@ Prototype skips this.
   and the shape that would remove it.
   Raise it in the follow-up tracker
   for this work,
-  the place that the repository's `AGENTS.md` or `CONTEXT.md`, the agent folder,
-  or the strand names for follow-ups.
+  the place that the repository's `AGENTS.md` or `CONTEXT.md` or the agent folder
+  names for follow-ups.
   When none is named,
   list it under "Friction" in the reply.
 - Never work around friction silently.

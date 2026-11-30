@@ -1,6 +1,6 @@
 ---
 name: project-memory
-description: Use at the start of work on a project that has a project memory - a shared folder of notes that agents write for other agents, found with this skill's script through $PROJECT_MEMORY_FILE or an .agents/project-memory.json in a parent folder, or named in AGENTS.md - before work where earlier findings, decisions, dead ends, or the project's direction might apply, and whenever you learn something about the project that cost effort to find and the code does not show. Also to set up a project memory, for dreaming sessions on one ("dream on the project memory", "prune the project memory"), and to distill memory into a project's docs. Not for the user's personal notes and preferences (second-brain), docs written for people, or the state of the current session (strands).
+description: Use at the start of work on a project that has a project memory - a shared folder of notes that agents write for other agents, found with this skill's script through $PROJECT_MEMORY_FILE or an .agents/project-memory.json in a parent folder, or named in AGENTS.md - before work where earlier findings, decisions, dead ends, or the project's direction might apply, and whenever you learn something about the project that cost effort to find and the code does not show. Also to set up a project memory, for dreaming sessions on one ("dream on the project memory", "prune the project memory"), and to distill memory into a project's docs. Not for the user's personal notes and preferences (second-brain), docs written for people, or the state of the current session.
 ---
 
 # Project memory
@@ -123,7 +123,7 @@ which notes you wrote or changed.
   A fact about the project goes here.
 - The state of the current session,
   what is in flight and what comes next,
-  belongs in a strand or the session.
+  belongs in the session.
   Memory holds what stays true after the work is done.
 - Docs for people stay in the project's docs.
 
