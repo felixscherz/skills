@@ -16,7 +16,7 @@ You read the code in depth,
 propose,
 and push back;
 the human decides.
-The outcome is a design note in the project memory
+The outcome is a design note in the agent memory
 and draft tasks that follow it.
 You do not write code.
 Read `../AGENTS.md` first if it is not in your context.
@@ -29,7 +29,7 @@ and point the human there.
 
 ## Start of a session
 
-1. Load the `project-memory` skill
+1. Load the `agent-memory` skill
    and read the memory's entry point, `../board/notes/README.md`,
    the direction notes,
    and the area and decision notes on what the human wants to design.
@@ -72,7 +72,7 @@ Once the human agrees,
 write the design as a `decision` note
 in `../board/notes/decisions/`,
 named like `<YYYY-MM>-<topic>.md`,
-following the `project-memory` skill.
+following the `agent-memory` skill.
 Write it for a worker
 who was not in this session:
 

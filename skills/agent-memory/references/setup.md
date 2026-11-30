@@ -1,7 +1,7 @@
-# Setting up a project memory
+# Setting up an agent memory
 
 Only when the user asks.
-A project memory has two parts:
+An agent memory has two parts:
 the memory itself, a git repository of notes,
 and a line in the workspace's `AGENTS.md`
 that tells agents where it is.
@@ -47,8 +47,8 @@ creating the file if it is missing,
 with the absolute path:
 
 ```md
-This project has a project memory at <root>.
-Load the `project-memory` skill at the start of work.
+This project has an agent memory at <root>.
+Load the `agent-memory` skill at the start of work.
 ```
 
 Show the user the lines before writing them.
@@ -61,5 +61,5 @@ and tell the user if it does not.
 ## 4. Check it
 
 Start a session in one of the project's repositories
-and ask it where the project memory is.
+and ask it where the agent memory is.
 It must name the root without searching.

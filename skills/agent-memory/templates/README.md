@@ -1,4 +1,4 @@
-# Project memory: {{project-name}}
+# Agent memory: {{project-name}}
 
 Shared memory for agents working on {{project-name}}.
 Written by agents, for agents.
@@ -22,7 +22,7 @@ Docs for people live in {{docs location}}.
 
 ## How this memory is organized
 
-Default layout and note format from the `project-memory` skill.
+Default layout and note format from the `agent-memory` skill.
 {{any rules of this memory that differ, such as extra folders or concerns}}
 
 ## Dreams

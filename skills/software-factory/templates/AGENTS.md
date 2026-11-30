@@ -34,7 +34,7 @@ read it now.
   bin/factory        the factory command
   hooks/             overrides of the default hooks
   board/
-    notes/           the project memory
+    notes/           the agent memory
     tasks/
       draft/         proposed, not ready
       open/<role>/   ready, for any agent of that role to claim
@@ -112,13 +112,13 @@ draft ──ready──> open/<role> ──claim──> claimed/<id> ──submi
   A task anyone else creates starts in `draft/`,
   including the tasks a design session proposes.
 
-## The project memory
+## The agent memory
 
-The project memory is `board/notes/` in this factory
+The agent memory is `board/notes/` in this factory
 (`../board/notes/` from a role folder),
 and its entry point is `board/notes/README.md`.
 Read it there,
-and follow the `project-memory` skill
+and follow the `agent-memory` skill
 for how to read and write notes,
 but do not look for the memory with that skill's script:
 the config it finds,
@@ -130,7 +130,7 @@ and may be missing.
 
 | Where | Rule |
 | --- | --- |
-| `board/notes/` | edited in place, following the `project-memory` skill; commit with `factory commit -m` |
+| `board/notes/` | edited in place, following the `agent-memory` skill; commit with `factory commit -m` |
 | `STATUS.md` in a task folder | written by the agent holding the task |
 | everything else on the board | only through `factory` |
 

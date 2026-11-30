@@ -1,6 +1,6 @@
 # Notes
 
-The defaults for how a project memory keeps its notes.
+The defaults for how an agent memory keeps its notes.
 A memory's entry point may change them;
 its rules win.
 

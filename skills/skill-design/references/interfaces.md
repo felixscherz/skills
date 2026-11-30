@@ -204,9 +204,9 @@ It ships no lookup script.
 
 ```md
 <!-- ~/workspaces/acme/AGENTS.md -->
-This project has a project memory
+This project has an agent memory
 at ~/workspaces/acme/agent-memory.
-Load the `project-memory` skill at the start of work.
+Load the `agent-memory` skill at the start of work.
 ```
 
 - **Fits:** locations,
@@ -232,7 +232,7 @@ Load the `project-memory` skill at the start of work.
   A session outside the workspace,
   such as a worktree elsewhere,
   does not see it.
-- **Example:** `project-memory` finds the memory folder this way.
+- **Example:** `agent-memory` finds the memory folder this way.
 
 ### Ancestor-walk lookup script
 

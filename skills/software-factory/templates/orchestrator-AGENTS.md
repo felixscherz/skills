@@ -14,9 +14,9 @@ Read `../AGENTS.md` first if it is not in your context.
 
 ## Start of a session
 
-1. Load the `project-memory` skill
+1. Load the `agent-memory` skill
    and read the memory's entry point, `../board/notes/README.md`
-   (see "The project memory" in `../AGENTS.md`).
+   (see "The agent memory" in `../AGENTS.md`).
    If it still has `{{placeholders}}`
    or `board/notes/direction/` has no notes,
    the factory is new:
@@ -51,7 +51,7 @@ and write each part down as soon as it is settled.
    Push for non-goals:
    they are what you will judge requests against most often.
    Write one direction note per topic
-   in the `project-memory` format,
+   in the `agent-memory` format,
    and link each one from the README.
 3. **Commit**:
    `factory commit -m "notes: project and direction"`.

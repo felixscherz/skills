@@ -1,6 +1,6 @@
 ---
 name: software-factory
-description: Use when the user wants to set up, run, or change a software factory - an orchestrator, workers, and the human coordinating through a board/ folder of tasks and a project memory, with code worked on in task workspaces outside the factory - or asks to create a factory, start or pause its supervisor, add a role, write a hook, or change its review policy. Also when a session starts at the root of a folder whose AGENTS.md says it is a software factory. Not needed inside a role folder (orchestrator/, design/, human-review/, worker/), whose AGENTS.md explains everything; not for one-off delegation to subagents (engineering's Orchestrate playbook) or short-lived cross-repo work.
+description: Use when the user wants to set up, run, or change a software factory - an orchestrator, workers, and the human coordinating through a board/ folder of tasks and an agent memory, with code worked on in task workspaces outside the factory - or asks to create a factory, start or pause its supervisor, add a role, write a hook, or change its review policy. Also when a session starts at the root of a folder whose AGENTS.md says it is a software factory. Not needed inside a role folder (orchestrator/, design/, human-review/, worker/), whose AGENTS.md explains everything; not for one-off delegation to subagents (engineering's Orchestrate playbook) or short-lived cross-repo work.
 argument-hint: "[init <path> | supervise | add-role <name>]"
 ---
 
@@ -57,7 +57,7 @@ Read it before changing a factory.
   and a task's `STATUS.md`.
 - **The factory's agents find the memory at `board/notes/`,**
   as the factory's `AGENTS.md` says,
-  never through the `project-memory` script.
+  never through the `agent-memory` script.
   `.agents/project-memory.json` in the repositories' folder
   is only for sessions outside the factory,
   such as the user working in one of the repositories,
@@ -84,7 +84,7 @@ Read it before changing a factory.
 
    It creates the layout,
    the role folders with their `AGENTS.md`,
-   the project memory in `board/notes/`,
+   the agent memory in `board/notes/`,
    and the memory config for sessions outside the factory,
    then commits.
 3. Give workers the commands the repositories need to build and test.
@@ -97,12 +97,12 @@ Read it before changing a factory.
    For opencode,
    write the equivalent `worker/opencode.json`.
    Show the user the list.
-4. Do not write the project memory's README or its direction.
+4. Do not write the agent memory's README or its direction.
    The orchestrator does that with the user
    in its first session.
 5. Tell the user how to start:
    - a session in `factory/orchestrator/` first:
-     it sets up the project memory and the direction with them
+     it sets up the agent memory and the direction with them
    - then `factory/bin/factory supervise` in a terminal,
      which starts workers when there is work for them
    - a session in `factory/design/` to work out with an agent

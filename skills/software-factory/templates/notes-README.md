@@ -1,9 +1,9 @@
-# Project memory: {{factory}}
+# Agent memory: {{factory}}
 
 Shared memory for agents working on this project,
 kept on the board of the software factory `{{factory}}`.
 Written by agents, for agents.
-Load the `project-memory` skill to read and write it.
+Load the `agent-memory` skill to read and write it.
 Agents in the factory find it at `board/notes/`;
 sessions outside the factory find it through `.agents/project-memory.json`.
 
@@ -30,7 +30,7 @@ The repositories live in `{{repos_root}}` next to the factory.
 
 ## How this memory is organized
 
-Default layout and note format from the `project-memory` skill,
+Default layout and note format from the `agent-memory` skill,
 with one rule of this factory:
 
 - **Do not run `git commit` or `git push` here.**

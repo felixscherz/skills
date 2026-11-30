@@ -26,9 +26,9 @@ Read `../AGENTS.md` first if it is not in your context.
 ## Do a task
 
 - `factory task show <id>`,
-  then load the `project-memory` skill,
+  then load the `agent-memory` skill,
   read the memory's entry point, `../board/notes/README.md`
-  (see "The project memory" in `../AGENTS.md`),
+  (see "The agent memory" in `../AGENTS.md`),
   and the notes on the areas the task touches.
   When the task names a design note,
   read it:
@@ -99,7 +99,7 @@ or `factory task reject <id> --reason "<what must change>"`.
 
 - Write what cost you effort to find
   and the code does not tell
-  into the project memory,
+  into the agent memory,
   then `factory commit -m "notes: <what you learned>"`.
 - `factory journal "<task, what you did, what is next>"`.
 - Exit.

@@ -1,7 +1,7 @@
 # Dreaming
 
 A session the user starts on purpose
-("dream on the project memory", "prune the project memory")
+("dream on the agent memory", "prune the agent memory")
 that goes over the memory as a whole
 and asks whether it is true,
 non-redundant,

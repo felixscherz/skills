@@ -5,7 +5,7 @@ an orchestrator you talk to,
 workers that build,
 and you,
 coordinating through a shared board of tasks
-and a project memory.
+and an agent memory.
 This README is for you;
 `SKILL.md` is for the agent.
 
@@ -17,7 +17,7 @@ This README is for you;
   repo1/ ... repo30/            your checkouts, never edited by agents
   .factory-work/task-17/        worktrees for one task, removed when it lands
   factory/
-    board/                      tasks, the project memory (notes/), journal
+    board/                      tasks, the agent memory (notes/), journal
     orchestrator/               start a session here to steer
     design/                     start a session here to work out how something gets built
     human-review/               start a session here for the reviews that need you
@@ -44,7 +44,7 @@ on the branch `factory/task-<id>`.
    and gives the workers the build and test commands your repositories need.
 3. Start a session in `factory/orchestrator/`.
    On a new factory,
-   the orchestrator first sets up the project memory with you:
+   the orchestrator first sets up the agent memory with you:
    it drafts the project description from your repositories,
    and asks you for the direction:
    goal, users, non-goals, principles.
@@ -99,7 +99,7 @@ agree on the what with the orchestrator,
 then start a session in `factory/design/`.
 There you go through the code with the agent,
 decide the model, interfaces, and steps,
-and it writes the design as a decision note in the project memory.
+and it writes the design as a decision note in the agent memory.
 It proposes one draft task per step,
 each linking the design;
 the orchestrator readies them.

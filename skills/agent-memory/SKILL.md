@@ -1,11 +1,11 @@
 ---
-name: project-memory
-description: Use at the start of work on a project that has a project memory - a git repository of notes that agents write for other agents, named in an AGENTS.md above the working folder - before work where earlier findings, decisions, dead ends, or the project's direction might apply, and whenever you learn something about the project that cost effort to find and the code does not show. Also to set up a project memory, for dreaming sessions on one ("dream on the project memory", "prune the project memory"), and to distill memory into a project's docs. Not for the user's personal notes and preferences (second-brain), docs written for people, or the state of the current session.
+name: agent-memory
+description: Use at the start of work on a project that has an agent memory - a git repository of notes that agents write for other agents, named in an AGENTS.md above the working folder - before work where earlier findings, decisions, dead ends, or the project's direction might apply, and whenever you learn something about the project that cost effort to find and the code does not show. Also to set up an agent memory, for dreaming sessions on one ("dream on the agent memory", "prune the agent memory"), and to distill memory into a project's docs. Not for the user's personal notes and preferences (second-brain), docs written for people, or the state of the current session.
 ---
 
-# Project memory
+# Agent memory
 
-A project memory is a git repository of Markdown notes
+An agent memory is a git repository of Markdown notes
 that every agent working on a project reads and writes.
 It holds what agents learned about the project
 that the code does not tell:
