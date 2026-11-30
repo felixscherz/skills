@@ -1,11 +1,11 @@
 ---
 name: project-memory
-description: Use at the start of work on a project that has a project memory - a shared folder of notes that agents write for other agents, found with this skill's script through $PROJECT_MEMORY_FILE or an .agents/project-memory.json in a parent folder, or named in AGENTS.md - before work where earlier findings, decisions, dead ends, or the project's direction might apply, and whenever you learn something about the project that cost effort to find and the code does not show. Also to set up a project memory, for dreaming sessions on one ("dream on the project memory", "prune the project memory"), and to distill memory into a project's docs. Not for the user's personal notes and preferences (second-brain), docs written for people, or the state of the current session.
+description: Use at the start of work on a project that has a project memory - a git repository of notes that agents write for other agents, named in an AGENTS.md above the working folder - before work where earlier findings, decisions, dead ends, or the project's direction might apply, and whenever you learn something about the project that cost effort to find and the code does not show. Also to set up a project memory, for dreaming sessions on one ("dream on the project memory", "prune the project memory"), and to distill memory into a project's docs. Not for the user's personal notes and preferences (second-brain), docs written for people, or the state of the current session.
 ---
 
 # Project memory
 
-A project memory is a folder of Markdown notes
+A project memory is a git repository of Markdown notes
 that every agent working on a project reads and writes.
 It holds what agents learned about the project
 that the code does not tell:
@@ -24,33 +24,31 @@ the user asks for.
 
 ## Find it
 
-Run the script from this skill's directory,
-in the folder you are working in:
+The memory is a git repository,
+usually a folder such as `agent-memory/`
+in the workspace that holds the project's repositories.
+The workspace's `AGENTS.md` names it,
+and the harness loads that file into your context
+from the folders above the one you work in.
+Take the path from there.
 
-```sh
-scripts/project-memory.sh
-```
-
-It prints the config it used,
-the memory root,
-the entry point,
-whether the root is a git repository,
-and then the entry point's contents.
-Exit code 1 means no memory is configured here:
-work without one,
-and do not create one unless the user asks
+When no path is in your context,
+ask the user where the memory is,
+or whether the project has one,
+and work without one until they answer.
+Do not create one unless they ask
 (see [references/setup.md](references/setup.md)).
 
-The entry point says how this particular memory is organized
+The memory's `README.md` is the entry point.
+It says how this particular memory is organized
 and any rules of its own.
 They win over the defaults in this skill.
 
 ## Read
 
-1. If the root is a git repository,
-   `git -C <root> pull --ff-only` before reading.
-2. Read the entry point
-   (the script already printed it).
+1. `git -C <root> pull --ff-only`,
+   when the repository has a remote.
+2. Read `<root>/README.md`.
 3. Read the direction notes
    and the notes on the areas your work touches.
    Find more by searching:
@@ -100,7 +98,8 @@ How:
   and tell the user.
 - When a new note starts a new area,
   link it from the entry point.
-- In a git root, commit each change on `main` and push:
+- Commit each change on `main`,
+  and push when the repository has a remote:
 
   ```sh
   git -C <root> add <files>
@@ -136,6 +135,7 @@ Load only what the step needs:
   and propose direction; when the user asks to dream on the memory
 - [references/distill.md](references/distill.md) - turning memory into docs for people,
   when the user asks
-- [references/setup.md](references/setup.md) - creating a memory and its config,
+- [references/setup.md](references/setup.md) - creating a memory
+  and naming it in the workspace's `AGENTS.md`,
   when the user asks
 - `templates/README.md` - the entry point skeleton for a new memory
