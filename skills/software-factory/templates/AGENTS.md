@@ -119,12 +119,11 @@ The agent memory is `board/notes/` in this factory
 and its entry point is `board/notes/README.md`.
 Read it there,
 and follow the `agent-memory` skill
-for how to read and write notes,
-but do not look for the memory with that skill's script:
-the config it finds,
-`.agents/project-memory.json` in `{{repos_root}}`,
-is for sessions outside the factory
-and may be missing.
+for how to read and write notes.
+The `AGENTS.md` in `{{repos_root}}` names the memory
+for sessions outside the factory.
+It may be missing or name another memory;
+in the factory, `board/notes/` is the memory.
 
 ## Write rules
 

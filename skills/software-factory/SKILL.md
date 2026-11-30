@@ -24,7 +24,7 @@ It has three parts:
 
 ```
 ~/acme-project/
-  .agents/project-memory.json   points sessions outside the factory at factory/board/notes
+  AGENTS.md                     names factory/board/notes as the agent memory for sessions outside the factory
   repo1/ ... repo30/            the user's checkouts, never edited by agents
   .factory-work/task-17/repo1/  worktrees on factory/task-17
   factory/
@@ -56,16 +56,17 @@ Read it before changing a factory.
   The exceptions are notes in `board/notes/`
   and a task's `STATUS.md`.
 - **The factory's agents find the memory at `board/notes/`,**
-  as the factory's `AGENTS.md` says,
-  never through the `agent-memory` script.
-  `.agents/project-memory.json` in the repositories' folder
-  is only for sessions outside the factory,
+  as the factory's `AGENTS.md` says.
+  The lines `init` adds to the `AGENTS.md` in the repositories' folder
+  are for sessions outside the factory,
   such as the user working in one of the repositories,
-  so a factory works without it.
+  so a factory works without them.
 - **Ask before you write outside the factory folder.**
-  `init` writes `.agents/project-memory.json` into the repositories' folder;
+  `init` adds a section naming the agent memory
+  to the `AGENTS.md` in the repositories' folder,
+  creating the file if it is missing;
   check with the user first,
-  or pass `--no-memory-config`.
+  or pass `--no-workspace-agents-md`.
 
 ## Create a factory
 
@@ -85,7 +86,8 @@ Read it before changing a factory.
    It creates the layout,
    the role folders with their `AGENTS.md`,
    the agent memory in `board/notes/`,
-   and the memory config for sessions outside the factory,
+   and the section in the repositories' folder's `AGENTS.md`
+   that names it for sessions outside the factory,
    then commits.
 3. Give workers the commands the repositories need to build and test.
    Look at the repositories for them
@@ -229,6 +231,24 @@ with the supervisor stopped:
    `git add -A && git commit -m "upgrade: design and human-review roles"`.
    `bin/factory commit` would leave the role folders and `factory.env` out,
    since it commits only `board/`.
+
+A factory made before the `agent-memory` skill
+has `.agents/project-memory.json` in the repositories' folder,
+and its `AGENTS.md` files name the `project-memory` skill.
+The engine still runs it,
+but sessions outside the factory no longer find the memory.
+After checking with the user:
+
+1. Add the section `init` writes
+   to the `AGENTS.md` in the repositories' folder
+   (see `init` in `scripts/factory`),
+   and remove `.agents/project-memory.json`.
+2. In the factory's `AGENTS.md` files and `board/notes/README.md`,
+   replace `project-memory` with `agent-memory`,
+   and the mentions of `.agents/project-memory.json`
+   with the wording of the current templates.
+3. Commit with git in the factory folder:
+   `git add -A && git commit -m "upgrade: agent-memory"`.
 
 ## Change the engine
 

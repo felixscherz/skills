@@ -13,7 +13,6 @@ import unittest
 from pathlib import Path
 
 FACTORY = Path(__file__).resolve().parent.parent / "scripts" / "factory"
-PROJECT_MEMORY = Path(__file__).resolve().parents[2] / "project-memory" / "scripts" / "project-memory.sh"
 
 
 class FactoryTest(unittest.TestCase):
@@ -101,19 +100,33 @@ class FactoryTest(unittest.TestCase):
 
 
 class InitTest(FactoryTest):
-    def test_creates_roles_board_and_memory_config(self):
+    def test_creates_roles_and_board(self):
         for role in ("orchestrator", "design", "human-review", "worker"):
             self.assertTrue((self.root / role / "AGENTS.md").is_file())
         for d in ("draft", "open", "claimed", "blocked", "review", "done"):
             self.assertTrue((self.root / "board" / "tasks" / d).is_dir())
         self.assertEqual(self.commits(), ["factory init factory factory"])
 
-    def test_sessions_in_the_project_find_the_factorys_memory(self):
-        repo = self.project / "repo1"
-        repo.mkdir()
-        proc = subprocess.run([str(PROJECT_MEMORY)], cwd=repo, capture_output=True, text=True)
-        self.assertEqual(proc.returncode, 0, proc.stderr)
-        self.assertIn(f"root: {self.root / 'board' / 'notes'}\n", proc.stdout)
+    def test_the_workspace_agents_md_names_the_factorys_memory(self):
+        agents = (self.project / "AGENTS.md").read_text()
+        self.assertIn(f"agent memory at {self.root / 'board' / 'notes'}", agents)
+        self.assertIn("Load the `agent-memory` skill", agents)
+
+    def test_keeps_what_the_workspace_agents_md_already_says(self):
+        project = Path(self.tmp.name).resolve() / "other"
+        project.mkdir()
+        (project / "AGENTS.md").write_text("# Other\n\nUse uv.\n")
+        subprocess.run(["python3", str(FACTORY), "init", str(project / "factory")], check=True, capture_output=True)
+        agents = (project / "AGENTS.md").read_text()
+        self.assertTrue(agents.startswith("# Other\n\nUse uv.\n"))
+        self.assertIn(f"agent memory at {project / 'factory' / 'board' / 'notes'}", agents)
+
+    def test_leaves_the_workspace_alone_when_asked(self):
+        project = Path(self.tmp.name).resolve() / "other"
+        project.mkdir()
+        subprocess.run(["python3", str(FACTORY), "init", str(project / "factory"), "--no-workspace-agents-md"],
+                       check=True, capture_output=True)
+        self.assertFalse((project / "AGENTS.md").exists())
 
     def test_refuses_a_folder_that_is_not_empty(self):
         proc = subprocess.run(["python3", str(FACTORY), "init", str(self.root)], capture_output=True, text=True)

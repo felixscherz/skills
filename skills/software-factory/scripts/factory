@@ -775,7 +775,7 @@ def fill(template: str, values: dict) -> str:
     return template
 
 
-def init(path: Path, repos_root: str, work_root: str, harness: str, memory_config: bool) -> list[str]:
+def init(path: Path, repos_root: str, work_root: str, harness: str, workspace_agents_md: bool) -> list[str]:
     path = path.resolve()
     if path.exists() and any(path.iterdir()):
         raise FactoryError(f"{path} exists and is not empty.")
@@ -811,16 +811,19 @@ def init(path: Path, repos_root: str, work_root: str, harness: str, memory_confi
         (path / "board" / d / ".gitkeep").touch()
 
     messages = []
-    if memory_config:
-        repos = (path / repos_root).resolve()
-        cfg = repos / ".agents" / "project-memory.json"
-        if cfg.exists():
-            messages.append(f"kept existing {cfg}; point its root at {path / 'board' / 'notes'} if it should be this factory's")
+    if workspace_agents_md:
+        agents = (path / repos_root).resolve() / "AGENTS.md"
+        existing = agents.read_text() if agents.exists() else ""
+        if "`agent-memory` skill" in existing:
+            messages.append(f"kept {agents}, which already names an agent memory; "
+                            f"point it at {path / 'board' / 'notes'} if it should be this factory's")
         else:
-            cfg.parent.mkdir(parents=True, exist_ok=True)
-            rel = os.path.relpath(path / "board" / "notes", cfg.parent)
-            cfg.write_text(f'{{ "root": "{rel}", "entrypoint": "README.md" }}\n')
-            messages.append(f"wrote {cfg}")
+            section = (f"## Agent memory\n\n"
+                       f"This project has an agent memory at {path / 'board' / 'notes'}.\n"
+                       f"Load the `agent-memory` skill at the start of work.\n")
+            separator = "" if not existing else ("\n" if existing.endswith("\n") else "\n\n")
+            agents.write_text(existing + separator + section)
+            messages.append(f"named the agent memory in {agents}")
 
     subprocess.run(["git", "init", "-q", str(path)], check=True)
     f = Factory(path, load_config(path))
@@ -883,7 +886,7 @@ def read_body(args) -> str:
 
 
 def cmd_init(args) -> None:
-    for m in init(Path(args.path), args.repos_root, args.work_root, args.harness, not args.no_memory_config):
+    for m in init(Path(args.path), args.repos_root, args.work_root, args.harness, not args.no_workspace_agents_md):
         print(m)
     print(f"Factory created at {Path(args.path).resolve()}.")
     print("Start the orchestrator with a session in orchestrator/, and `bin/factory supervise` for workers.")
@@ -1188,8 +1191,8 @@ def parser() -> argparse.ArgumentParser:
     s.add_argument("--repos-root", default="..", help="folder holding the repositories, relative to the factory")
     s.add_argument("--work-root", default="../.factory-work", help="where task workspaces go, relative to the factory")
     s.add_argument("--harness", choices=("claude", "opencode"), default="claude")
-    s.add_argument("--no-memory-config", action="store_true",
-                   help="do not write <repos-root>/.agents/project-memory.json")
+    s.add_argument("--no-workspace-agents-md", action="store_true",
+                   help="do not name the agent memory in <repos-root>/AGENTS.md")
     s.set_defaults(func=cmd_init)
 
     s = sub.add_parser("status", help="what is waiting for you, open, held, blocked, in review")

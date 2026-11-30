@@ -13,7 +13,7 @@ This README is for you;
 
 ```
 ~/acme-project/
-  .agents/project-memory.json   lets your own sessions in the repositories find the memory
+  AGENTS.md                     lets your own sessions in the repositories find the memory
   repo1/ ... repo30/            your checkouts, never edited by agents
   .factory-work/task-17/        worktrees for one task, removed when it lands
   factory/
@@ -40,7 +40,7 @@ on the branch `factory/task-<id>`.
    and tell the agent:
    "Set up a software factory here."
    It creates `factory/`,
-   writes the memory config,
+   names the agent memory in the project folder's `AGENTS.md`,
    and gives the workers the build and test commands your repositories need.
 3. Start a session in `factory/orchestrator/`.
    On a new factory,
