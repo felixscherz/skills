@@ -10,7 +10,6 @@ a script does the same thing every time.
 Good candidates:
 
 - Finding something:
-  a file in the ancestor chain,
   the repository for a name,
   the forge behind a remote.
 - Starting and stopping things:

@@ -189,7 +189,57 @@ Consumers load whichever skill of that shape the repository has.
   the repository's `verify-*` skill
   without knowing how the app runs.
 
+### Workspace instructions file
+
+The binding is a line in an `AGENTS.md`
+in the developer's workspace folder,
+above the repositories it describes.
+Harnesses load the instruction files
+of every folder from the working folder up,
+so every session below the workspace
+starts with the binding in its context.
+The consumer skill takes the value from its context
+and asks the user when it is not there.
+It ships no lookup script.
+
+```md
+<!-- ~/workspaces/acme/AGENTS.md -->
+This project has a project memory
+at ~/workspaces/acme/agent-memory.
+Load the `project-memory` skill at the start of work.
+```
+
+- **Fits:** locations,
+  and other short facts that vary per machine or developer
+  and that every session in the workspace needs.
+- **Binding lives:** the developer's workspace,
+  outside any repository.
+- **Missing:** the value is not in the context.
+  Ask the user for it
+  and name the file it belongs in.
+- **Watch for:**
+  Claude Code and opencode load every `AGENTS.md`
+  from the working folder up to the home directory;
+  opencode falls back to `CLAUDE.md` in a folder without one.
+  Check any other harness before relying on it.
+  Write absolute paths,
+  because the agent sees the text
+  but not always which folder it came from.
+  The line can also tell the agent to load the consumer skill,
+  which the skill's description alone cannot do reliably.
+  It costs context in every session below the folder,
+  so keep it to a few lines.
+  A session outside the workspace,
+  such as a worktree elsewhere,
+  does not see it.
+- **Example:** `project-memory` finds the memory folder this way.
+
 ### Ancestor-walk lookup script
+
+Prefer the workspace instructions file
+when the harnesses load parent folders.
+A script is for a binding too long to keep in every session's context,
+or for a harness that does not load parent folders.
 
 The consumer skill ships a script
 that walks from the current directory up to `/`
