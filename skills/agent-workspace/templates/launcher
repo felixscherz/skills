@@ -1,0 +1,10 @@
+#!/bin/sh
+# Starts {{harness}} at the workspace root with .envrc loaded,
+# so the workspace's AGENTS.md, harness configuration, owner, and credentials apply.
+bin=$(cd "$(dirname "$0")" && pwd)
+cd "$bin/.." || exit 1
+[ -f .envrc ] && . ./.envrc
+# .envrc puts bin/ on PATH; drop it so the real {{harness}} runs, not this script.
+PATH=$(printf '%s' "$PATH" | tr ':' '\n' | grep -vxF "$bin" | paste -sd: -)
+export PATH
+exec {{harness}} "$@"

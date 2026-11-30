@@ -1,0 +1,17 @@
+# Copy to .envrc and fill in. .envrc is git-ignored: never commit it.
+# Plain export lines, so both direnv and the launchers in bin/ can load it.
+
+# Who works in this workspace: a person or an agent. Prefixes branch names.
+export WORKSPACE_OWNER=
+
+# Git identity for every commit made in this workspace.
+export GIT_AUTHOR_NAME=
+export GIT_AUTHOR_EMAIL=
+export GIT_COMMITTER_NAME="$GIT_AUTHOR_NAME"
+export GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
+
+# Credentials. An agent's workspace gets its own, scoped to what it may do.
+export GH_TOKEN=
+
+# The launchers, so `claude` or `opencode` in this folder starts them.
+export PATH="$PWD/bin:$PATH"
