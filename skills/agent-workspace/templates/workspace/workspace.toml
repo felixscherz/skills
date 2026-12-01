@@ -1,7 +1,7 @@
 [project]
 name = "{{project}}"
 
-# The project's agent memory. Leave the table out when there is none.
+# The project's agent memory. Leave the table out until it has a remote.
 [memory]
 url = "{{memory clone URL}}"
 

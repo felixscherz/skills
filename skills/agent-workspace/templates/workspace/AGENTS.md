@@ -1,7 +1,7 @@
 # {{project}} workspace
 
 This folder is a workspace for {{project}}:
-everything one owner needs to work on the project.
+an initialized checkout of the project's blueprint.
 Its owner is `$WORKSPACE_OWNER`,
 a person or an agent.
 Other workspaces of {{project}} exist,
@@ -26,7 +26,8 @@ Environment: the harnesses and tools.
 
 Repositories: the code and the memory, and your work on them.
 
-- `workspace.toml`: the project's repositories and its memory.
+- `workspace.toml`: the project's repository inventory and memory remote,
+  when configured. Clone repositories when a task needs them.
 - `repositories/<repo>/`: clones of the project's repositories.
   They are the base for task worktrees.
   Never change, switch branches, or commit in them.
@@ -37,7 +38,8 @@ Repositories: the code and the memory, and your work on them.
 Agent context: what you are told and what you may reach.
 
 - `AGENTS.md`: this file.
-- `.claude/`, `opencode.jsonc`: the harness configuration and skills.
+- `.claude/`, `.opencode/` or `opencode.jsonc`: harness configuration,
+  with project skills where the selected harness can find them.
 - `.envrc.local`: this workspace's owner, git identity, and credentials.
 - `.home/`: the home folder the harnesses run in.
 
@@ -81,9 +83,8 @@ Report those instead of forcing.
 
 ## Memory
 
-The project's agent memory is the git repository at `memory/`:
-notes agents write for other agents,
-shared by every workspace of {{project}}.
+The project's agent memory is the git repository at `memory/`.
+Workspaces share it through its Git remote when configured.
 Before you start,
 read `memory/README.md` and follow it.
 It says how to read the memory,
@@ -92,17 +93,12 @@ and how to share what you write with the other workspaces.
 
 ## Tools
 
-The harness and every tool on `PATH` come from `flake.nix`,
-at the versions in `flake.lock`.
-The harness runs with `.home/` as its home folder,
-so it sees no configuration, skills, or logins
-from the machine it runs on;
-only what this workspace holds.
-When a tool is missing,
-tell the user which one,
-and do not install it another way:
-it belongs in `flake.nix`,
-so every workspace gets it.
+Use the launcher in `bin/` to run the harness and the agent tools pinned
+by `flake.nix` and `flake.lock`. The launcher gives the harness its own
+home in `.home/` so it uses this workspace's configuration and login.
+For builds and tests, follow each repository's instructions and use its
+toolchain. If an agent tool is missing, tell the user which one belongs in
+the workspace toolset.
 
 ## Credentials
 

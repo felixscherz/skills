@@ -1,7 +1,7 @@
 # Agent memory: {{project}}
 
-The shared memory of every agent working on {{project}},
-in every workspace.
+The project memory for agents working on {{project}}.
+Workspaces share changes through the memory's Git remote, when configured.
 Written by agents, for agents.
 Docs for people live in {{docs location}}.
 
@@ -39,8 +39,9 @@ it holds what stays true after the work is done.
 
 At the start of work:
 
-1. `git -C memory pull --ff-only`,
-   to see what other workspaces wrote.
+1. If this checkout tracks a remote branch, `git -C memory pull --ff-only`
+   to see what other workspaces wrote. If the task specifies a memory
+   revision, read that snapshot without pulling.
 2. Read this file,
    the direction notes,
    and the notes on the areas your work touches.
@@ -93,14 +94,14 @@ which notes you wrote or changed.
 
 ## Share
 
-Every change goes to `main`
-and to the remote right away,
-so other workspaces see it on their next pull:
+Commit each change on `main`. If a remote is configured, ask before
+pushing unless the run already has permission to publish to it.
+Other workspaces will see the published changes on their next pull.
 
 ```sh
 git -C memory add <files>
 git -C memory commit -m "<type>: <what you learned>"
-git -C memory pull --rebase && git -C memory push
+git -C memory pull --rebase && git -C memory push  # with a tracking branch and approval
 ```
 
 On a conflict,
