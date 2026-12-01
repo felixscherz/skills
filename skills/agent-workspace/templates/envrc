@@ -1,0 +1,6 @@
+# Loaded by direnv when you enter the workspace.
+# Tracked: the same for every workspace. The owner's variables go in .envrc.local.
+use flake
+source_env_if_exists .envrc.local
+# The launchers, so `claude` or `opencode` in this folder starts them.
+PATH_add bin

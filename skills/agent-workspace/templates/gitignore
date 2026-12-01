@@ -1,5 +1,7 @@
 # Owned by this workspace, never shared through the blueprint.
-.envrc
+.envrc.local
+.home/
+.direnv/
 memory/
 repositories/
 .worktrees/
