@@ -305,6 +305,16 @@ which builds the new toolset first.
   without them, the owner's own configuration
   and instruction files in the folders above the workspace
   reach the harness.
+- **opencode's server port**:
+  opencode runs one background server per home,
+  and every TUI started through `bin/opencode` shares it.
+  Every home defaults to the same port,
+  so `bin/opencode` gives each workspace its own on the first start,
+  derived from the workspace's path,
+  and keeps it in `.home/`.
+  When two workspaces land on one port,
+  the second server fails to start, naming the port;
+  give that workspace another with `bin/opencode service set port <port>`.
 
 ### Repositories
 
