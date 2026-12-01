@@ -157,23 +157,16 @@ For a project that has no blueprint yet.
      or none yet
    - the harnesses to launch: `claude`, `opencode`, or both
 2. Create the folder, `git init` it,
-   and fill in the templates from `templates/`:
-
-   | Template | Becomes |
-   | --- | --- |
-   | `workspace.toml` | `workspace.toml` |
-   | `AGENTS.md` | `AGENTS.md` |
-   | `CLAUDE.md` | `CLAUDE.md` |
-   | `flake.nix` | `flake.nix` |
-   | `envrc` | `.envrc` |
-   | `envrc.local.template` | `.envrc.local.template` |
-   | `gitignore` | `.gitignore` |
-   | `launcher-claude`, `launcher-opencode` | `bin/claude`, `bin/opencode`, for each harness the project uses, executable |
-
+   and copy `templates/workspace/` into it,
+   dotfiles included,
+   keeping the launchers in `bin/` executable:
+   `cp -R templates/workspace/. <path>`.
+   Each file lands where the workspace needs it.
    Replace every `{{...}}`.
+   Drop the launcher in `bin/` of each harness the project does not use,
+   and its package in `flake.nix`.
    Drop the memory section of `AGENTS.md`
-   when the project has no memory,
-   and the harness `flake.nix` packages that no launcher starts.
+   when the project has no memory.
    Add the tools agents need on every task,
    such as a cloud CLI,
    to `flake.nix`.
@@ -257,7 +250,7 @@ the rest are cloned when a task needs them.
 
 1. Create it in `memory/`:
    `git init`,
-   `templates/memory-README.md` as `README.md`
+   `templates/memory/README.md` as `README.md`
    with its `{{...}}` filled in with the user,
    and the folders
    `direction/`, `areas/`, `decisions/`, `explorations/`, `questions/`,
