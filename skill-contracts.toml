@@ -19,6 +19,10 @@ ignore = [
   "skill-design -> engineering",  # an example path in shared-material.md
 ]
 
+# An agent memory can live inside an agent workspace,
+# but it can just as well stand on its own,
+# so a workspace imposes no constraints on the memory,
+# and the memory assumes no workspace around it.
 [[contract]]
 name = "agent memory and agent workspace stay independent"
 type = "independence"
