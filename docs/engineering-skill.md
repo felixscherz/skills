@@ -75,8 +75,10 @@ Each playbook is one file in `playbooks/` with:
   so each playbook says what it contains
   rather than leaving it to the agent.
 
-An agent that skips a step says
-which and why in its reply.
+An agent says in the chat,
+as it goes,
+which steps it follows and which it skips
+(see Tracing the work below).
 An earlier version had the agent copy the steps into its todo list;
 no session did,
 so the rule is gone.
@@ -106,16 +108,55 @@ under "Changing code".
 ## Tenets
 
 `SKILL.md` opens with "What I care about":
-about fifteen one-line tenets,
+five one-line tenets,
 each naming the reference that holds the detail.
-They exist because agents read the playbook and stopped there.
+They first came about because agents read the playbook and stopped there.
 In the first week of playbooks,
 six sessions opened a playbook
 and none opened a reference its steps named,
 so the principles never reached the work.
-The tenets load with the skill
-and carry the principles into every session;
-the references stay as depth.
+Fifteen tenets carried every principle into every session,
+but most of them repeated what a playbook step already named,
+and the list grew too long to weigh.
+
+Now the tenets hold only the principles
+that apply at any moment of any task,
+which no single step can carry:
+think in the model first,
+ship the smallest change,
+never make the same mistake twice,
+don't break production,
+and scale the rigor.
+The other principles reach the work through the steps that name them,
+and the trace makes it visible when they do not.
+Tenets are referred to by name, not number,
+so that a trace line stays readable when the list changes.
+
+## Tracing the work
+
+I want to follow what an agent does,
+while I watch or later in the transcript,
+and to see where the skill did not fit.
+So the agent says in the chat, as it goes,
+in one line each and in a fixed wording:
+
+- each playbook step that names references,
+  with the references it read;
+- each step it skips, with the reason;
+- each tenet or rule it sets aside, with the reason,
+  including a codebase convention, rigor scaled down,
+  or my own instruction.
+
+A step without references needs no line,
+which keeps the chat readable.
+A missing line is itself a signal:
+a transcript with no step lines
+shows a playbook that was not followed.
+The fixed wording makes the lines easy to find,
+for me and for `reflect-on-engineering` and `session-insights`,
+which take them as evidence about the skill.
+The final reply repeats the trace only for delegated work,
+where it may be the only thing I read.
 
 ## Friction
 

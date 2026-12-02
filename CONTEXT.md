@@ -119,9 +119,14 @@ instead of improvising.
   in the course of the work
   rather than having to know them up front.
 - **Tenets** at the top of `SKILL.md`
-  carry the principles into every session,
-  because agents read the playbook
-  and often stop there.
+  carry the few principles that no playbook step holds,
+  because they apply at any moment of any task.
+- **The trace** in the chat
+  shows which steps the agent followed,
+  which it skipped,
+  and which tenets or rules it set aside,
+  so I can follow the work as it happens
+  and see where the skill needs to change.
 - **Done** is explicit and checkable:
   a PR with green CI
   that a human reviewer can understand

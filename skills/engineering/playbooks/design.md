@@ -3,7 +3,7 @@
 The agent designs on its own.
 It clears up the requirements at the start when they are unclear,
 then investigates the code and works out a design without checking in on each decision.
-Each choice follows the tenets in `../SKILL.md` and the patterns the codebase already uses.
+Each choice follows the tenets in `../SKILL.md`, the references its steps name, and the patterns the codebase already uses.
 The user reviews the finished design,
 and the result is a design both sides agree is valid.
 Design is the process;
@@ -82,7 +82,8 @@ and across components or services
    the ones others depend on first,
    usually the domain model.
    For each,
-   weigh the realistic options against the tenets
+   weigh the realistic options against the tenets,
+   the references from step 5,
    and the codebase's patterns,
    and pick one.
    When reading cannot settle whether an option works,

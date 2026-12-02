@@ -273,7 +273,10 @@ For each target skill:
   Separate a correction from an ordinary design decision,
   new requirement, or authorized change of direction.
 - **Skipped steps and misfires.**
-  Steps the agent skipped, and why;
+  Steps the agent skipped, and why,
+  and rules it set aside,
+  where the skill has the agent say so as it goes,
+  as `engineering` does;
   rules that were ambiguous,
   conflicted with another rule or the codebase,
   or pushed towards a worse result.

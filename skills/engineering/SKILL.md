@@ -10,80 +10,42 @@ metadata:
 ## What I care about
 
 These hold in every task,
-whichever playbook applies.
-Each is one line;
+whichever playbook applies,
+at any moment of the work.
+The rest of my principles live in the references,
+and the playbook steps name them where they apply.
+Each tenet is one line;
 the reference behind it holds the detail.
 Read that reference when you are about to act on the line
 and need more than the line says.
 
-1. Think in the model before the code.
-   Name everything in the domain's words,
-   one name per concept (`references/domain-driven-design.md`).
-2. A requirement that does not fit the model gets a model change,
-   not a special case
-   (`references/redesign-from-first-principles.md`).
-3. The goal is a shipped change.
-   Scope each change to the smallest coherent solution
-   that can ship on its own and safely,
-   and name the fuller design
-   as a follow-up
-   (`references/optimize-for-shipping.md`).
-4. Say how you will verify the work before you build it.
-   Write the test first
-   and see it fail for the intended reason
-   (`references/test-behavior.md`).
-5. Test behavior through the public API.
-   Keep a pure core
-   with side effects at the edges
-   and dependencies passed in,
-   so tests use fakes
-   instead of mocks and patches
-   (`references/test-behavior.md`, `references/program-design.md`).
-6. Friction is a design signal.
-   When a good test will not come together
-   or a simple change touches many files,
-   name the cause before working around it,
-   then fix it or raise it (`references/friction.md`).
-7. Make modules deep:
-   a simple interface that hides a lot,
-   judged from the caller's side
-   (`references/deep-modules.md`).
-8. Let types carry meaning.
-   Question nullable values and make illegal states unrepresentable,
-   and never pass a bare primitive
-   for a domain value
-   (`references/type-system.md`).
-9. Names matter enough to block a change.
-   A reader should understand a name without opening the implementation
-   (`references/code-review.md`).
-10. Fix a defect
-    where the bad state is created,
-    not where it shows up,
-    and do not fix what you have not reproduced
-    (`references/find-the-root-cause.md`).
-11. Every mistake found
-    should make its whole class harder to repeat,
-    with the lightest check that catches it
-    (`references/never-make-the-same-mistake-twice.md`).
-12. Code is judged by how it is used.
-    Changing behavior someone relies on needs sign-off,
-    proof nobody uses it,
-    or the old behavior kept available
-    (`references/dont-break-production.md`).
-13. Keep work reviewable while it happens:
-    a branch before the first change,
-    one purpose per commit,
-    a commit after every verified step
-    (`references/keep-work-reviewable.md`).
-14. A change is done when it is a PR with green CI,
-    ready for a human reviewer
-    who can see what it is for
-    and who you expect to find no blocker
-    (`playbooks/opening-a-pr.md`).
-15. Scale the rigor to blast radius and longevity.
-    Core domain code gets all of the above;
-    a prototype or one-off script gets almost none of it
-    (`playbooks/prototype.md`).
+- **Model first.**
+  Think in the model before the code.
+  Name everything in the domain's words,
+  one name per concept (`references/domain-driven-design.md`).
+- **Ship the smallest change.**
+  The goal is a shipped change.
+  Scope each change to the smallest coherent solution
+  that can ship on its own and safely,
+  and name the fuller design
+  as a follow-up
+  (`references/optimize-for-shipping.md`).
+- **Never the same mistake twice.**
+  Every mistake found
+  should make its whole class harder to repeat,
+  with the lightest check that catches it
+  (`references/never-make-the-same-mistake-twice.md`).
+- **Don't break production.**
+  Code is judged by how it is used.
+  Changing behavior someone relies on needs sign-off,
+  proof nobody uses it,
+  or the old behavior kept available
+  (`references/dont-break-production.md`).
+- **Scale the rigor.**
+  Match the rigor to blast radius and longevity.
+  Core domain code gets every rule of this skill;
+  a prototype or one-off script gets almost none of it
+  (`playbooks/prototype.md`).
 
 ## Know when rules do not apply
 
@@ -151,6 +113,40 @@ when a global one is available.
   it is committed with the project
   (see `references/spec.md`).
 
+## Show how you follow the playbook
+
+Someone reviewing the work,
+live or later from the transcript,
+should be able to follow what was done
+and where it departed from this skill.
+So say it in the chat as it happens,
+in one line each,
+not only in the final reply:
+
+- When you start a playbook step
+  that names references,
+  name the step and the references you read for it,
+  such as "Step 3, settle the design:
+  read `type-system.md` and `program-design.md`."
+  Steps without references need no line.
+- When you skip a step,
+  say so when you skip it:
+  "Skipping step 7: <reason>."
+- When you set aside a tenet
+  or a rule from a reference,
+  say so when you do,
+  with what you do instead and why:
+  "Setting aside <tenet or rule>: <reason>."
+  This holds for each reason in "Know when rules do not apply",
+  for rigor scaled down,
+  and for a user's instruction.
+  Rules a playbook suspends by design,
+  such as the production rules in Prototype,
+  need no line.
+
+Use these wordings,
+so the lines are easy to find in a transcript.
+
 ## Delegated work
 
 Sometimes the user hands a task over
@@ -204,7 +200,10 @@ delegated work follows this section instead.
   the question, what you chose, the evidence,
   and the main alternative,
   so the user can reverse it.
-  Then it lists the decisions still waiting for the user.
+  Then it lists the decisions still waiting for the user,
+  and recaps how the playbook was followed:
+  the steps skipped and the tenets or rules set aside,
+  each with its reason.
   When the work ends in a PR,
   its description surfaces the same decisions
   (`references/pull-request-description/pull-request-description.md`).
@@ -286,8 +285,8 @@ and read it in full.
 A reference named in a step is part of that step:
 open it and read it in full when you reach the step,
 before doing what the step says.
-When you skip a step,
-say which and why in your reply.
+Say as you go which steps you follow and skip
+(see "Show how you follow the playbook").
 
 - **Build a feature**
   (`playbooks/feature.md`).
@@ -424,8 +423,6 @@ the index is for work no playbook covers.
 Read a reference when you reach the step that names it or when its trigger fires,
 and read it in full before applying it.
 Do not read references for steps you have not reached.
-Do not list the references you applied in your reply
-unless the user asks.
 
 ### Context
 

@@ -66,9 +66,17 @@ Then walk through the work and note:
   or one read without applying,
   points at its "when" text in the index
   or at the step that should name it.
-- **Skipped steps.** Steps the agent said it skipped, and why.
+- **Trace.** The lines the agent wrote as it went,
+  as "Show how you follow the playbook" in `../engineering/SKILL.md` asks:
+  the steps it followed with the references it read,
+  the steps it skipped,
+  and the tenets or rules it set aside, each with its reason.
   A step skipped for the same reason more than once
   does not fit the work it is written for.
+  A rule set aside for the same reason more than once
+  is too strict or misses a situation.
+  No trace at all means the playbook was not followed,
+  which is a routing finding.
 - **Rules that misfired.** A rule that was ambiguous,
   contradicted another rule or the codebase,
   or pushed toward a worse result.
@@ -143,8 +151,11 @@ propose changes and ask before editing.
   Remind the user to commit changes there.
 - `../engineering/SKILL.md` opens with the tenets
   under "What I care about":
-  one line each, at most fifteen,
+  named, one line each, and few,
   each naming the reference that holds the detail.
+  A tenet holds only a principle that applies at any moment of any task;
+  one that a playbook step already names
+  belongs in that step instead.
   When a reference changes what it stands for,
   update its tenet.
   A new tenet replaces a weaker one.
