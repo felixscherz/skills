@@ -1,6 +1,6 @@
 ---
 name: agent-memory
-description: Use at the start of work on a project that has an agent memory - a git repository of notes that agents write for other agents, named in an AGENTS.md above the working folder - before work where earlier findings, decisions, dead ends, or the project's direction might apply, and whenever you learn something about the project that cost effort to find and the code does not show. Also to set up an agent memory, for dreaming sessions on one ("dream on the agent memory", "prune the agent memory"), and to distill memory into a project's docs. Not for the user's personal notes and preferences (second-brain), docs written for people, or the state of the current session.
+description: Use at the start of work on a project that has an agent memory - a git repository of notes that agents write for other agents, whose folder your instructions name, such as an AGENTS.md - before work where earlier findings, decisions, dead ends, or the project's direction might apply, and whenever you learn something about the project that cost effort to find and the code does not show. Also to set up an agent memory in a given folder, for dreaming sessions on one ("dream on the agent memory", "prune the agent memory"), and to distill memory into a project's docs. Not for the user's personal notes and preferences (second-brain), docs written for people, or the state of the current session.
 ---
 
 # Agent memory
@@ -22,40 +22,39 @@ that would make docs worse.
 Distilling memory into docs is a separate step
 the user asks for.
 
-## Find it
+## Start from its root
 
-The memory is a git repository,
-usually a folder such as `agent-memory/`
-in the workspace that holds the project's repositories.
-The workspace's `AGENTS.md` names it,
-and the harness loads that file into your context
-from the folders above the one you work in.
-Take the path from there.
+You start from the memory's root folder,
+which the instructions you were given name,
+usually an `AGENTS.md` the harness loaded into your context.
+Where the memory lives,
+how it gets there,
+and how changes reach other agents
+are decided by whoever named it, not by this skill.
 
-When no path is in your context,
-ask the user where the memory is,
-or whether the project has one,
+When no root is named,
+ask the user whether the project has a memory and where,
 and work without one until they answer.
-Do not create one unless they ask
+Do not search for one,
+and do not create one unless they ask
 (see [references/setup.md](references/setup.md)).
 
 The memory's `README.md` is the entry point.
 It says how this particular memory is organized
 and any rules of its own.
-They win over the defaults in this skill.
+They win over the defaults in this skill,
+and so do the instructions that named the memory.
 
 ## Read
 
-1. `git -C <root> pull --ff-only`,
-   when the repository has a remote.
-2. Read `<root>/README.md`.
-3. Read the direction notes
+1. Read `<root>/README.md`.
+2. Read the direction notes
    and the notes on the areas your work touches.
    Find more by searching:
    `grep -ril <term> <root>`,
    or by frontmatter,
    such as `grep -rl 'concerns:.*performance' <root>`.
-4. Before you rely on a note,
+3. Before you rely on a note,
    check its claims against the code.
    The code is the truth;
    a note is what someone believed on its `last_verified` date.
@@ -98,16 +97,19 @@ How:
   and tell the user.
 - When a new note starts a new area,
   link it from the entry point.
-- Commit each change on `main`,
-  and push when the repository has a remote:
+- Commit each change in the memory,
+  with a message that says what you learned:
 
   ```sh
   git -C <root> add <files>
   git -C <root> commit -m "<type>: <what you learned>"
-  git -C <root> pull --rebase && git -C <root> push
   ```
 
-  On a conflict,
+  When to pull and push
+  comes from the instructions that named the memory;
+  when they say nothing,
+  do not push.
+- When two agents' changes to a note conflict,
   keep both sides' facts
   and resolve it in the note;
   never force-push.
@@ -136,6 +138,6 @@ Load only what the step needs:
 - [references/distill.md](references/distill.md) - turning memory into docs for people,
   when the user asks
 - [references/setup.md](references/setup.md) - creating a memory
-  and naming it in the workspace's `AGENTS.md`,
+  in a folder the user gives,
   when the user asks
 - `templates/README.md` - the entry point skeleton for a new memory

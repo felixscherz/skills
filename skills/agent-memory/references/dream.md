@@ -68,10 +68,9 @@ and where notes overlap or disagree.
 Present the proposals grouped by move,
 one line each,
 with the notes they touch.
-Apply what the user approves,
-commit with a message per move
-(`dream: merge cache notes`),
-and push.
+Apply what the user approves
+and commit with a message per move
+(`dream: merge cache notes`).
 
 ## 5. Record the session
 

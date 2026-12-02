@@ -1,31 +1,15 @@
 # Setting up an agent memory
 
-Only when the user asks.
-An agent memory has two parts:
-the memory itself, a git repository of notes,
-and a line in the workspace's `AGENTS.md`
-that tells agents where it is.
+Only when the user asks,
+and in a folder the user names.
+This skill creates the notes;
+where the folder lives,
+how it is shared,
+and how agents are told about it
+are decided outside this skill.
 
-## 1. Decide with the user
-
-- **The workspace.**
-  The folder that holds every repository of the project,
-  such as `~/workspaces/acme/`.
-  Sessions find the memory
-  through the `AGENTS.md` in this folder,
-  so they have to run somewhere below it.
-- **Where the memory lives.**
-  By default `<workspace>/agent-memory/`.
-  Keep it separate from the project's docs.
-- **Whether it has a remote.**
-  With one, agents push to `main`
-  and every machine sees the same notes.
-  Without one, it serves this machine only.
-
-## 2. Create the memory
-
-1. Create the folder and `git init` it,
-   or clone the remote into it.
+1. `git init` the folder,
+   or clone the remote the user gives into it.
 2. Fill `templates/README.md` into `<root>/README.md`
    with the user:
    what the project is,
@@ -37,29 +21,15 @@ that tells agents where it is.
    and write it as the first `direction` note.
    Skip it if they have none yet,
    and leave the entry point's direction link empty.
-5. Commit,
-   and push if the repository has a remote.
+5. Commit.
+6. Tell the user that agents find the memory
+   only when the instructions they load name its root,
+   such as a line in an `AGENTS.md`:
 
-## 3. Name it in the workspace's AGENTS.md
+   ```md
+   This project has an agent memory at <root>.
+   Load the `agent-memory` skill at the start of work.
+   ```
 
-Add these lines to `<workspace>/AGENTS.md`,
-creating the file if it is missing,
-with the absolute path:
-
-```md
-This project has an agent memory at <root>.
-Load the `agent-memory` skill at the start of work.
-```
-
-Show the user the lines before writing them.
-Claude Code and opencode load this file
-in every session below the workspace.
-For another harness,
-check that it loads `AGENTS.md` from parent folders,
-and tell the user if it does not.
-
-## 4. Check it
-
-Start a session in one of the project's repositories
-and ask it where the agent memory is.
-It must name the root without searching.
+   Those instructions are also where to say
+   when agents pull and push.
