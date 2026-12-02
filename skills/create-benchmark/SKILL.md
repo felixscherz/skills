@@ -3,6 +3,7 @@ name: create-benchmark
 description: Capture a piece of real engineering work (a finished task, merged PR, or agent session) as a new Harbor benchmark task for the benchmarking-the-harness framework, or convert an old benchmark-<slug> skill into one. Use when the user wants to create, write, or add a benchmark, or turn something they just worked on into one.
 disable-model-invocation: true
 metadata:
+  depends-on: benchmarking-the-harness
   opencode/autoinvoke: false
 ---
 

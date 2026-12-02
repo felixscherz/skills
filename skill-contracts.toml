@@ -11,7 +11,13 @@
 # Every reference from source to target is then ignored,
 # so keep the list short and say why for each entry.
 
-ignore = []
+ignore = [
+  "benchmarking-the-harness -> engineering",  # an example instruction line a benchmark layer removes
+  "create-benchmark -> engineering",  # an example trace expectation
+  "engineering -> show-me",  # credit for the visuals in the PR description reference
+  "skill-design -> agent-memory",  # an example AGENTS.md snippet in interfaces.md
+  "skill-design -> engineering",  # an example path in shared-material.md
+]
 
 [[contract]]
 name = "agent memory and agent workspace stay independent"

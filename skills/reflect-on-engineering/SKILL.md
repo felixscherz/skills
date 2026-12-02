@@ -3,6 +3,7 @@ name: reflect-on-engineering
 description: User-invoked review of how the engineering skill served a piece of work. Use when the user asks to reflect on engineering, review the engineering skill based on this work, or decide what it should learn from an implementation. Not for applying engineering rules during a task, and not for reviewing many past sessions (use session-insights).
 disable-model-invocation: true
 metadata:
+  depends-on: engineering
   opencode/autoinvoke: false
 ---
 

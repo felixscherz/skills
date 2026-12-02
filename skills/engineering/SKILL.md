@@ -1,6 +1,8 @@
 ---
 name: engineering
 description: Use for software engineering work in a codebase - building features, fixing and debugging bugs, refactoring, writing tests, designing modules or APIs, prototyping, explaining how a system works, opening, reviewing, or addressing feedback on pull requests, and cleaning up stale branches and worktrees. Also when the user asks to follow my engineering principles.
+metadata:
+  depends-on: reflect-on-engineering unslop
 ---
 
 # Engineering

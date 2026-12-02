@@ -1,6 +1,8 @@
 ---
 name: agent-memory
 description: Use at the start of work on a project that has an agent memory - a git repository of notes that agents write for other agents, whose folder your instructions name, such as an AGENTS.md - before work where earlier findings, decisions, dead ends, or the project's direction might apply, and whenever you learn something about the project that cost effort to find and the code does not show. Also to set up an agent memory in a given folder, for dreaming sessions on one ("dream on the agent memory", "prune the agent memory"), and to distill memory into a project's docs. Not for the user's personal notes and preferences (second-brain), docs written for people, or the state of the current session.
+metadata:
+  depends-on: unslop
 ---
 
 # Agent memory

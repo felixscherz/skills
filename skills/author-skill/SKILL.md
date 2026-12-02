@@ -1,6 +1,8 @@
 ---
 name: author-skill
 description: How to author, edit, or move an Agent Skill (a SKILL.md) for broad agent compatibility. Use whenever creating or changing a skill, including fixing or updating an installed global skill under ~/.claude/skills or ~/.agents/skills. Covers where global and project-local skills live, the shared SKILL.md format, and harness-specific settings such as disabling auto-invocation.
+metadata:
+  depends-on: skill-design
 ---
 
 # Authoring portable agent skills

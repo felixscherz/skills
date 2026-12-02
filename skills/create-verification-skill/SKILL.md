@@ -3,6 +3,7 @@ name: create-verification-skill
 description: Generate a project-local verify-<app> skill in .agents/skills/ that launches the real app, drives its features the way a user does, and captures proof that they work. Use when the user runs /create-verification-skill, asks to "make a verify skill" or "a way for agents to drive this app", or a repository has no scripted way to see a change working in the running app. Not for writing tests, and not for a repository that already has a verify-* skill (use maintain-verification-skill).
 disable-model-invocation: true
 metadata:
+  depends-on: engineering maintain-verification-skill
   opencode/autoinvoke: false
 ---
 

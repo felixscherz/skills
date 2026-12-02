@@ -3,6 +3,7 @@ name: benchmarking-the-harness
 description: Framework for testing how a change to an agent's environment (a skill, instruction file, settings) affects its behavior, by running Harbor tasks with opencode in containers and grading them blind. Use when the user wants to benchmark or compare skill variants, run an arena over their benchmark tasks, set up the opencode base image, or asks whether a skill change is actually better.
 disable-model-invocation: true
 metadata:
+  depends-on: create-benchmark
   opencode/autoinvoke: false
 ---
 

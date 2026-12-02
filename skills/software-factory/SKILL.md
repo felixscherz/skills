@@ -2,6 +2,8 @@
 name: software-factory
 description: Use when the user wants to set up, run, or change a software factory - an orchestrator, workers, and the human coordinating through a board/ folder of tasks and an agent memory, with code worked on in task workspaces outside the factory - or asks to create a factory, start or pause its supervisor, add a role, write a hook, or change its review policy. Also when a session starts at the root of a folder whose AGENTS.md says it is a software factory. Not needed inside a role folder (orchestrator/, design/, human-review/, worker/), whose AGENTS.md explains everything; not for one-off delegation to subagents (engineering's Orchestrate playbook) or short-lived cross-repo work.
 argument-hint: "[init <path> | supervise | add-role <name>]"
+metadata:
+  depends-on: agent-memory author-skill
 ---
 
 # Software factory

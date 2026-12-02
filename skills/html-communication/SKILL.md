@@ -4,6 +4,8 @@ description: |-
   Produce a self-contained HTML document for communicating with humans, a write-up, summary, or review doc the user
   reads themselves or sends to other developers. Use when the user mentions "as HTML", "as a document".
   Not for designing frontend UIs or HTML that ships as part of a product.
+metadata:
+  depends-on: unslop
 ---
 
 Produce a single self-contained HTML file

@@ -1,6 +1,8 @@
 ---
 name: groove
 description: Use before changing code in a Python repository whose AGENTS.md or CLAUDE.md says it follows Groove, and when the user asks to apply or adopt Groove, convert a module to Groove, structure a Python codebase so coding agents make the right decisions on their own, or turn one of its conventions into a CI check. Not for Python repositories that do not follow Groove, unless the user asks to apply it.
+metadata:
+  depends-on: engineering
 ---
 
 # Groove
