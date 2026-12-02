@@ -49,7 +49,7 @@ and need more than the line says.
    judged from the caller's side
    (`references/deep-modules.md`).
 8. Let types carry meaning.
-   Make illegal states unrepresentable,
+   Question nullable values and make illegal states unrepresentable,
    and never pass a bare primitive
    for a domain value
    (`references/type-system.md`).
@@ -451,11 +451,13 @@ in any language.
   The work resists:
   a good test will not come together,
   a simple change touches many files,
+  callers repeatedly handle unclear nullable values,
   or you are about to write a patch, copied code,
   or a special case to get past it.
 - **Type system**
   (`references/type-system.md`).
   Designing types, signatures, or data shapes,
+  making a value nullable or handling absence,
   or reaching for a plain string,
   dict, or bool that carries meaning.
 - **Lifecycle hygiene**

@@ -13,6 +13,19 @@ instead of cramming everything into primitives.
   Prefer a union of explicit variants
   over a record of optional fields and flags
   that only some combinations make valid.
+- Treat nullability as a design signal, not a ban.
+  For each nullable parameter, return, or field, ask what absence means,
+  when it can occur, who handles it, and which combinations are valid.
+  Trace actual producers and consumers before deciding:
+  absence may be normal domain data,
+  a lifecycle or configuration error,
+  a failure, or an artifact of the interface.
+  Prefer a required value, a meaningful default, a separate lifecycle operation,
+  an explicit result variant, or an error when that better expresses the contract.
+  Do not hide real absence with a placeholder,
+  turn an expected domain state into an exception,
+  or remove existing behavior without checking compatibility.
+  Keep nullable values when absence is real and the caller can act on it.
 - Replace primitives that carry meaning.
   An enum or literal over a magic string,
   a dedicated type over a bare `str` or `int`

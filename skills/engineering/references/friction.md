@@ -51,6 +51,11 @@ and points to the reference that holds the cure.
 - The same check on a string,
   dict, or flag appears in several places.
   A type is missing (`type-system.md`).
+- You add repeated null checks or have to guess
+  what a missing value means and what to do about it.
+  The interface may expose lifecycle, defaults, or invalid states to callers
+  instead of modeling a meaningful absence
+  (`type-system.md`, `deep-modules.md`).
 - A name sends you into the implementation,
   or one concept goes by two names
   (`domain-driven-design.md`).
