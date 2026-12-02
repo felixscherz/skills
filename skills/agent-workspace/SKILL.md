@@ -40,9 +40,8 @@ The other terms belong to one of the three layers below.
     which packages them as they are released.
   - **Launcher**: a script in `bin/`
     that starts a harness at the workspace root,
-    with `.envrc.local` loaded,
-    the toolset on `PATH`,
-    and the harness home as `HOME`.
+    with `.envrc.local` loaded
+    and the toolset on `PATH`.
 - Repositories:
   - **Repository**: a git repository of the project's code,
     listed in `workspace.toml`
@@ -51,10 +50,11 @@ The other terms belong to one of the three layers below.
     at `.worktrees/<task>/<repository>/`,
     on the branch `<owner>/<task>`.
 - Agent context:
-  - **Harness home**: `.home/`,
-    the home folder a launcher gives the harness.
-    The harness reads its global configuration, skills, and logins there,
-    so nothing from the owner's own home folder reaches it.
+  - **Owner's setup**: what the harness finds outside the blueprint:
+    the owner's home folder (global configuration, skills, logins),
+    their environment,
+    and instruction files in the folders above the workspace.
+    It adds to the blueprint's agent context.
 
 ## Three layers
 
@@ -70,12 +70,18 @@ that tells you what to edit and how to apply it.
 | --- | --- | --- | --- | --- |
 | **Environment** | the harnesses and tools, and how a harness starts inside them | `flake.nix`, `flake.lock`, `.envrc`, `bin/` | none | rarely, for the whole project |
 | **Repositories** | the repository inventory and per-task checkouts | `workspace.toml` | `repositories/`, `.worktrees/` | per task; checkouts are disposable |
-| **Agent context** | what agents are told and what they may reach: instructions, harness configuration, skills, MCP servers, identity, credentials | `AGENTS.md`, `CLAUDE.md`, `.claude/`, `.opencode/` or `opencode.jsonc`, `.envrc.local.template` | `.envrc.local`, `.home/` | as the project's way of working changes |
+| **Agent context** | what agents are told and what they may reach: instructions, harness configuration, skills, MCP servers, identity, credentials | `AGENTS.md`, `CLAUDE.md`, `.claude/`, `.opencode/` or `opencode.jsonc`, `.envrc.local.template` | `.envrc.local` | as the project's way of working changes |
 
-The launchers belong to the environment,
-but they also hold the agent context's boundary:
-by pointing `HOME` into `.home/`,
-they keep the owner's own configuration away from the harness.
+The agent context comes in two layers.
+The blueprint is the baseline every workspace gets;
+the owner's setup adds to it,
+the way global git config sits under a repository's.
+Launchers do not hide the owner's setup:
+harnesses read configuration from the home folder
+and from every folder above the workspace,
+so hiding it cannot be made complete without a sandbox.
+A server or CI runner has no owner's setup,
+so an agent there starts from exactly the blueprint.
 
 ## Layout
 
@@ -99,12 +105,11 @@ acme/                        a workspace
   .claude/, .opencode/      blueprint: harness configuration, when needed
   .envrc.local.template      blueprint: the variables a workspace needs
   .envrc.local               own: owner, git identity, credentials
-  .home/                     own: the harness home, with the harnesses' logins
 ```
 
 What is shared is in the blueprint;
 what belongs to one owner is git-ignored.
-The paths `repositories/`, `.worktrees/`, and `.home/` are fixed.
+The paths `repositories/` and `.worktrees/` are fixed.
 Skills, plugins, and MCP configuration can rely on these paths across
 workspaces. A repository map in the blueprint can explain what each repo
 does, so agents can choose what to clone from the inventory.
@@ -125,8 +130,14 @@ does not have this skill.
 
 - **Ask before writing outside the workspace folder**,
   and before pushing the blueprint.
-- **Never read, print, or commit `.envrc.local` or `.home/`.**
+- **Never read, print, or commit `.envrc.local`.**
   Tell the user which variables to fill in.
+- **The blueprint must work on its own.**
+  Put everything the project's agents need in it:
+  skills, MCP servers, settings, instructions.
+  Never rely on something from the owner's setup,
+  which a teammate or a server does not have,
+  and never rely on its absence either.
 - **The owner is not in the blueprint.**
   Everything in a tracked file is the same for every workspace.
 - **A blueprint change reaches other workspaces
@@ -200,12 +211,11 @@ or a second workspace of my own.
    `bin/claude` or `bin/opencode` from anywhere,
    or the launcher on `PATH` in the workspace after `direnv allow`.
    The first start fetches or builds the toolset.
-   Each workspace logs in to its harnesses once,
-   because the harness home holds no login:
-   `/login` in `bin/claude`, `bin/opencode auth login`,
-   or a token in `.envrc.local`.
-   Always through the launcher:
-   a harness started any other way logs in to the owner's home, not the workspace's.
+   The harnesses use the owner's own logins.
+   An agent's workspace, or a machine without them,
+   logs in with a token in `.envrc.local`.
+   Always start through the launcher:
+   a harness started any other way misses the pinned toolset.
 
 Never point two workspaces at one clone
 of a repository.
@@ -275,21 +285,20 @@ which builds the new toolset first.
   such as default flags:
   in `bin/<harness>`,
   on the line that starts the harness.
-  Keep `HOME` and the `XDG_*` variables pointing into `.home/`,
-  and, for Claude Code, the `claudeMdExcludes` setting:
-  without them, the owner's own configuration
-  and instruction files in the folders above the workspace
-  reach the harness.
-- **opencode's server port**:
-  opencode runs one background server per home,
-  and every TUI started through `bin/opencode` shares it.
-  Every home defaults to the same port,
-  so `bin/opencode` gives each workspace its own on the first start,
-  derived from the workspace's path,
-  and keeps it in `.home/`.
-  When two workspaces land on one port,
-  the second server fails to start, naming the port;
-  give that workspace another with `bin/opencode service set port <port>`.
+  Keep a launcher to what the environment needs:
+  the toolset on `PATH`, `.envrc.local` loaded,
+  and the workspace root as the working folder.
+  Do not override `HOME` or the `XDG_*` variables.
+- **opencode's server**:
+  opencode normally attaches every client to one background server per home,
+  whose binary and environment are fixed by whichever client started it first,
+  such as the desktop app or another workspace.
+  `bin/opencode` passes `--standalone`,
+  so each start runs a private server with the workspace's toolset and `.envrc.local`
+  that ends with the client.
+  Keep it:
+  the pinned environment must apply to every process that runs an agent's tools.
+  The cost is that no second client can attach to a running session.
 
 ### Repositories
 
@@ -322,7 +331,8 @@ Takes effect on the next harness start.
   `.opencode/opencode.jsonc` or root `opencode.jsonc` for opencode.
   Start through the launcher at the workspace root so the project
   configuration applies before working in a task worktree.
-  The owner's global configuration does not apply,
+  The owner's global configuration adds to it,
+  but a teammate or a server does not have it,
   so put everything the project needs here.
 - **MCP servers**:
   in `.mcp.json` for Claude Code
@@ -333,7 +343,8 @@ Takes effect on the next harness start.
 - **Skills**:
   in `.claude/skills/<name>/`,
   which both Claude Code and opencode read.
-  The owner's global skills do not reach the harness,
+  The owner's global skills reach the harness too,
+  but only on the owner's machine,
   so track the skills the project's agents need. Use one tracked copy when
   several harnesses can discover it, and keep any links inside the blueprint.
 - **Identity and credentials**
@@ -342,5 +353,5 @@ Takes effect on the next harness start.
   add it to `.envrc.local.template`,
   commit that,
   and tell the user which workspaces must fill it in.
-  Logins live in `.home/`;
-  the owner renews them through the launcher.
+  Harness logins are the owner's own;
+  an agent's workspace or a server gets a token in `.envrc.local`.

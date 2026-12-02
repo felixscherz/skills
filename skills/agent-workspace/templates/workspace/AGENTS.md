@@ -41,9 +41,8 @@ Agent context: what you are told and what you may reach.
 - `.claude/`, `.opencode/` or `opencode.jsonc`: harness configuration,
   with project skills where the selected harness can find them.
 - `.envrc.local`: this workspace's owner, git identity, and credentials.
-- `.home/`: the home folder the harnesses run in.
 
-`.envrc.local`, `.home/`, `repositories/`, and `.worktrees/`
+`.envrc.local`, `repositories/`, and `.worktrees/`
 belong to this workspace and are git-ignored.
 Everything else is the blueprint,
 shared by every workspace of the project:
@@ -84,8 +83,11 @@ Report those instead of forcing.
 ## Tools
 
 Use the launcher in `bin/` to run the harness and the agent tools pinned
-by `flake.nix` and `flake.lock`. The launcher gives the harness its own
-home in `.home/` so it uses this workspace's configuration and login.
+by `flake.nix` and `flake.lock`.
+This workspace's configuration is the baseline;
+the owner's own skills and instructions may add to it.
+When they conflict with this file on how to work in this workspace,
+this file wins.
 For builds and tests, follow each repository's instructions and use its
 toolchain. If an agent tool is missing, tell the user which one belongs in
 the workspace toolset.
