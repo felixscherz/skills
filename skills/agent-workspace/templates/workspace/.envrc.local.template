@@ -1,5 +1,5 @@
 # Copy to .envrc.local and fill in. .envrc.local is git-ignored: never commit it.
-# Plain export lines, so both direnv and the launchers in bin/ can load it.
+# Plain export lines, so both direnv and the launcher bin/pi can load it.
 
 # Who works in this workspace: a person or an agent. Prefixes branch names.
 export WORKSPACE_OWNER=
@@ -13,5 +13,5 @@ export GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
 # Credentials. An agent's workspace gets its own, scoped to what it may do.
 export GH_TOKEN=
 
-# The harnesses do not see the owner's logins: log in once inside the workspace,
-# or set a token here, such as CLAUDE_CODE_OAUTH_TOKEN from `claude setup-token`.
+# pi does not see the owner's logins: log in once with `bin/pi auth login <provider>`,
+# or set a provider's API key here, such as ANTHROPIC_API_KEY.

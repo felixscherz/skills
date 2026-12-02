@@ -1,6 +1,6 @@
 # Owned by this workspace, never shared through the blueprint.
 .envrc.local
-.home/
+.pi-agent/
 .direnv/
 repositories/
 .worktrees/

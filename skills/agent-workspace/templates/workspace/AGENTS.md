@@ -19,11 +19,10 @@ goes there.
 
 The workspace has three layers.
 
-Environment: the harnesses and tools.
+Environment: how pi starts.
 
-- `flake.nix`, `flake.lock`: the harnesses and tools every workspace runs,
-  pinned to the same versions.
-- `bin/`: launchers that start a harness in this workspace.
+- `bin/pi`: the launcher that starts pi in this workspace.
+- `.envrc`: loads `.envrc.local` and puts `bin/` on `PATH` when direnv is on.
 
 Repositories: the project's repositories, and your work on them.
 
@@ -34,16 +33,18 @@ Repositories: the project's repositories, and your work on them.
   Never change, switch branches, or commit in them.
 - `.worktrees/<task>/<repo>/`: task worktrees.
   All code changes happen here.
+  Read a repository's own `AGENTS.md` or `CLAUDE.md` before changing it:
+  only this file is loaded for you.
 
 Agent context: what you are told and what you may reach.
 
 - `AGENTS.md`: this file.
-- `.claude/`, `.opencode/` or `opencode.jsonc`: harness configuration,
-  with project skills where the selected harness can find them.
+- `.pi/`: pi's project settings, MCP servers, extensions, and prompt templates.
+- `.agents/skills/`: the project's skills.
 - `.envrc.local`: this workspace's owner, git identity, and credentials.
-- `.home/`: the home folder the harnesses run in.
+- `.pi-agent/`: pi's agent directory for this workspace, with its logins and sessions.
 
-`.envrc.local`, `.home/`, `repositories/`, and `.worktrees/`
+`.envrc.local`, `.pi-agent/`, `repositories/`, and `.worktrees/`
 belong to this workspace and are git-ignored.
 Everything else is the blueprint,
 shared by every workspace of the project:
@@ -83,12 +84,11 @@ Report those instead of forcing.
 
 ## Tools
 
-Use the launcher in `bin/` to run the harness and the agent tools pinned
-by `flake.nix` and `flake.lock`. The launcher gives the harness its own
-home in `.home/` so it uses this workspace's configuration and login.
+Run pi through `bin/pi`, which uses this workspace's agent directory,
+configuration, skills, and login.
+Tools come from the machine.
 For builds and tests, follow each repository's instructions and use its
-toolchain. If an agent tool is missing, tell the user which one belongs in
-the workspace toolset.
+toolchain. If a tool is missing, tell the user which one to install.
 
 ## Credentials
 
