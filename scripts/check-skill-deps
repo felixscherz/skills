@@ -1,4 +1,8 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["pyyaml>=6"]
+# ///
 """Check how the skills in this repository depend on each other.
 
 Each skill declares the skills it depends on in its SKILL.md frontmatter:
@@ -37,6 +41,8 @@ import sys
 import tomllib
 from dataclasses import dataclass
 from pathlib import Path
+
+import yaml
 
 REPO = Path(__file__).resolve().parent.parent
 SKILLS_DIR = REPO / "skills"
@@ -79,59 +85,40 @@ class Problem:
 # Frontmatter
 
 
-def read_frontmatter(skill_md: Path) -> tuple[list[str], int]:
-    """Return the frontmatter lines and the line number the body starts on."""
+def read_frontmatter(skill_md: Path) -> tuple[dict, int]:
+    """Return the parsed frontmatter and the line number the body starts on."""
     lines = skill_md.read_text().splitlines()
     if not lines or lines[0].strip() != "---":
-        return [], 1
+        return {}, 1
     for i, line in enumerate(lines[1:], 1):
         if line.strip() == "---":
-            return lines[1:i], i + 2
-    return [], 1
+            try:
+                frontmatter = yaml.safe_load("\n".join(lines[1:i])) or {}
+            except yaml.YAMLError as error:
+                sys.exit(f"{skill_md.relative_to(REPO)}: invalid frontmatter: {error}")
+            return frontmatter, i + 2
+    return {}, 1
 
 
-def field(lines: list[str], key: str, indent: str = "") -> str | None:
-    """Read a scalar or block scalar `key:` at the given indent."""
-    for i, line in enumerate(lines):
-        match = re.fullmatch(rf"{indent}{re.escape(key)}:\s*(.*)", line)
-        if not match:
-            continue
-        value = match.group(1).strip()
-        if value in ("|", "|-", ">", ">-", ""):
-            block = []
-            for nxt in lines[i + 1 :]:
-                if nxt.strip() and not nxt.startswith(indent + " "):
-                    break
-                block.append(nxt.strip())
-            return " ".join(part for part in block if part)
-        return value.strip("\"'")
-    return None
-
-
-def metadata_block(lines: list[str]) -> list[str]:
-    for i, line in enumerate(lines):
-        if line.rstrip() == "metadata:":
-            block = []
-            for nxt in lines[i + 1 :]:
-                if nxt.strip() and not nxt.startswith(" "):
-                    break
-                block.append(nxt)
-            return block
-    return []
+def declared_dependencies(frontmatter: dict) -> frozenset[str]:
+    """Read metadata.depends-on: a space-separated string, as the spec
+    allows only string values in metadata, or a list."""
+    declared = (frontmatter.get("metadata") or {}).get("depends-on") or ""
+    if isinstance(declared, str):
+        declared = declared.replace(",", " ").split()
+    return frozenset(str(name) for name in declared)
 
 
 def load_skills() -> dict[str, Skill]:
     skills = {}
     for skill_md in sorted(SKILLS_DIR.rglob("SKILL.md")):
-        lines, _ = read_frontmatter(skill_md)
-        name = field(lines, "name") or skill_md.parent.name
-        meta = metadata_block(lines)
-        declared = field(meta, "depends-on", indent="  ") or ""
+        frontmatter, _ = read_frontmatter(skill_md)
+        name = str(frontmatter.get("name") or skill_md.parent.name)
         skills[name] = Skill(
             name=name,
             root=skill_md.parent,
-            depends_on=frozenset(declared.replace(",", " ").split()),
-            description=field(lines, "description") or "",
+            depends_on=declared_dependencies(frontmatter),
+            description=str(frontmatter.get("description") or ""),
         )
     return skills
 
