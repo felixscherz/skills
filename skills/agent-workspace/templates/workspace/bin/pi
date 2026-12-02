@@ -8,13 +8,21 @@
 #   --no-context-files,
 #   --append-system-prompt AGENTS.md only this workspace's AGENTS.md,
 #                                    not the instruction files in the folders above it
-#   --approve                        trust the blueprint's .pi/ settings, MCP servers, and extensions
-root=$(cd "$(dirname "$0")/.." && pwd) || exit 1
+# On the first start it trusts the workspace in .pi-agent/trust.json,
+# so pi and its subcommands load the blueprint's .pi/ settings, MCP servers, and extensions.
+root=$(cd "$(dirname "$0")/.." && pwd -P) || exit 1
 cd "$root" || exit 1
 [ -f .envrc.local ] && . ./.envrc.local
 
-# direnv puts bin/ on PATH: take it off so `pi` below is the installed pi, not this script.
-PATH=$(printf '%s' "$PATH" | tr ':' '\n' | grep -vxF "$root/bin" | paste -sd: -)
+if [ ! -f .pi-agent/trust.json ]; then
+  mkdir -p .pi-agent
+  printf '{"%s": true}\n' "$root" > .pi-agent/trust.json
+fi
+
+# direnv puts bin/ on PATH: take it off, under its resolved and its symlinked path,
+# so `pi` below is the installed pi, not this script.
+bin=$(cd "$(dirname "$0")" && pwd)
+PATH=$(printf '%s' "$PATH" | tr ':' '\n' | grep -vxF -e "$root/bin" -e "$bin" | paste -sd: -)
 export PATH
 command -v pi >/dev/null || {
   echo "pi is not installed: curl -fsSL https://pi.dev/install.sh | sh" >&2
@@ -31,5 +39,4 @@ exec pi \
   --agent-dir "$root/.pi-agent" \
   --no-skills --skill "$root/.agents/skills" \
   --no-context-files --append-system-prompt "$root/AGENTS.md" \
-  --approve \
   "$@"

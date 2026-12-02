@@ -79,8 +79,11 @@ and `bin/pi` closes each with a documented flag:
 | `~/.agents/skills` | `--no-skills --skill .agents/skills` |
 | `AGENTS.md` and `CLAUDE.md` in every folder above the workspace | `--no-context-files --append-system-prompt AGENTS.md` |
 
-`--approve` trusts the blueprint's `.pi/`,
-which pi otherwise asks about on the first start.
+On the first start, `bin/pi` trusts the workspace in `.pi-agent/trust.json`,
+so pi and its subcommands load the blueprint's `.pi/`
+without asking.
+`--approve` would trust only one session,
+and subcommands such as `pi mcp` reject it.
 This was checked with pi 1.7.0.
 The boundary covers configuration and logins;
 it is not a filesystem or network sandbox.
@@ -261,8 +264,10 @@ or when direnv reloads.
   in `bin/pi`,
   on the line that starts a session.
   Keep the flags that hold the boundary
-  (`--agent-dir`, `--no-skills`, `--skill`, `--no-context-files`, `--append-system-prompt`, `--approve`):
+  (`--agent-dir`, `--no-skills`, `--skill`, `--no-context-files`, `--append-system-prompt`):
   without them, the owner's own configuration reaches pi.
+  Keep the trust it saves:
+  without it, pi asks on the first start and `bin/pi mcp` ignores `.pi/mcp.json`.
   pi's subcommands (`auth`, `mcp`, `install`, `update`, and the like)
   reject session flags,
   so `bin/pi` passes them only `--agent-dir`.
