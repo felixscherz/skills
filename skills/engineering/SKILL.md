@@ -151,6 +151,64 @@ when a global one is available.
   it is committed with the project
   (see `references/spec.md`).
 
+## Delegated work
+
+Sometimes the user hands a task over
+and will not be there to answer,
+with words such as "I delegate this to you"
+or "I'm going to let you handle this on your own".
+The task is then delegated
+until the user says otherwise.
+Say in your first message
+that you are treating it as delegated.
+Where a playbook waits for the user,
+delegated work follows this section instead.
+
+- Settle every question yourself
+  before treating it as the user's.
+  Look in what is available or retrievable:
+  the code and its history,
+  `CONTEXT.md`, `AGENTS.md`, specs, and docs,
+  linked tickets, issues, and PR discussions,
+  notes or memory you have access to,
+  the documentation of the libraries in use,
+  and what running the code
+  or a throwaway experiment shows.
+  A question the material answers
+  is not a question for the user.
+- When the material does not settle a decision
+  a playbook gives to the user,
+  and the choice stays inside the task's scope
+  and is easy to undo,
+  such as a design choice within the change
+  or an unclear requirement with a most likely reading,
+  take the option you would recommend,
+  record it as an assumption with the evidence behind it,
+  and go on.
+- Delegation does not widen the scope
+  or the authority you were given.
+  A broad change (see "Know when rules do not apply"),
+  growth beyond the scope,
+  a change to behavior others rely on,
+  and anything outward-facing or hard to undo,
+  such as pushing, merging, posting,
+  or changing a shared environment,
+  still wait for the user,
+  unless the delegation includes them in so many words.
+  Park the part that depends on such a decision,
+  finish the rest,
+  and bring the decision back with its options
+  and a recommendation.
+- The reply opens with the outcome,
+  then lists every decision you made in the user's place:
+  the question, what you chose, the evidence,
+  and the main alternative,
+  so the user can reverse it.
+  Then it lists the decisions still waiting for the user.
+  When the work ends in a PR,
+  its description surfaces the same decisions
+  (`references/pull-request-description/pull-request-description.md`).
+
 ## Changing code
 
 The playbooks that change product code share these steps

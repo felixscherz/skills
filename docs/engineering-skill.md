@@ -182,6 +182,41 @@ moved to `references/optimize-for-shipping.md`.
 A spec too large for one agent goes through Orchestrate,
 which splits the build into slices for subagents.
 
+## Delegated work
+
+The playbooks assume I am there to answer:
+"Who decides" names the decisions that wait for me.
+Sometimes I hand a task over instead
+and want it handled without me,
+and then every one of those waits stalls the work.
+Saying "I delegate this to you"
+switches the agent into delegated work,
+a section in `SKILL.md`
+that changes how every playbook treats a decision of mine:
+
+- The agent settles questions from what it can read or retrieve
+  before it treats one as mine.
+- A decision the material does not settle,
+  inside the scope and easy to undo,
+  the agent makes as I most likely would,
+  and records as an assumption.
+- Scope, broad changes,
+  behavior others rely on,
+  and outward-facing actions such as pushing
+  stay mine unless I delegate them by name.
+  Delegation hands over judgment,
+  not authority.
+
+Trust comes from the record, not from being asked.
+The reply lists every decision the agent made in my place
+with its evidence and the alternative it beat,
+so I can review them after the fact
+and reverse the ones I disagree with.
+It is a section in `SKILL.md`
+rather than a playbook,
+because it changes how any playbook runs,
+not which steps it has.
+
 ## Playbooks
 
 The list of playbooks, with when each applies,
