@@ -24,6 +24,12 @@ and keep the change in line with the idea behind it.
   or changing how skills depend on each other or share material:
   the `skill-design` skill
   (`skills/skill-design/SKILL.md`)
+- Adding or removing a reference from one skill to another,
+  or changing which skills may depend on which:
+  declare it in the skill's `metadata.depends-on`,
+  keep the contracts in `skill-contracts.toml`,
+  and run `scripts/check-skill-deps`
+  (`--graph` prints the graph as Mermaid)
 - Authoring or changing any skill:
   the `author-skill` skill
   (`skills/author-skill/SKILL.md`)

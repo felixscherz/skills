@@ -1,0 +1,25 @@
+# Contracts on how skills may depend on each other,
+# checked by scripts/check-skill-deps.
+# Each contract holds transitively:
+# a chain through other skills breaks it too.
+#
+# independence: no skill in the list depends on another in it.
+# forbidden: the source depends on none of the forbidden skills.
+#
+# ignore lists references the check misreads as a dependency,
+# as "source -> target", such as a credit written as "the `x` skill".
+# Every reference from source to target is then ignored,
+# so keep the list short and say why for each entry.
+
+ignore = []
+
+[[contract]]
+name = "agent memory and agent workspace stay independent"
+type = "independence"
+skills = ["agent-memory", "agent-workspace"]
+
+[[contract]]
+name = "engineering never depends on groove"
+type = "forbidden"
+source = "engineering"
+forbidden = ["groove"]

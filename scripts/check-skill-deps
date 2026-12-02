@@ -1,0 +1,354 @@
+#!/usr/bin/env python3
+"""Check how the skills in this repository depend on each other.
+
+Each skill declares the skills it depends on in its SKILL.md frontmatter:
+
+    metadata:
+      depends-on: engineering unslop
+
+The check finds where a skill's files reference another skill,
+fails on a reference that needs a declaration and has none,
+and checks the contracts in skill-contracts.toml
+against the declared and found dependencies, transitively.
+
+A reference is one of:
+
+  reach-in  a path into another skill's files: ../x/, skills/x/, <x>/
+  use       "the `x` skill", "the x skill", or the command /x
+  boundary  the name in the description, such as "not for X (x)"
+  mention   any other occurrence of the name
+
+Reach-ins and uses are dependencies and must be declared.
+Boundaries and mentions are not, and are listed only with --mentions.
+A reference the patterns misread, such as a credit written as
+"the `x` skill", goes in the contracts file's ignore list as "a -> b".
+
+Usage:
+  scripts/check-skill-deps             check, exit 1 on any error
+  scripts/check-skill-deps --mentions  also list boundaries and mentions
+  scripts/check-skill-deps --graph     print the dependency graph as Mermaid
+"""
+
+from __future__ import annotations
+
+import argparse
+import re
+import sys
+import tomllib
+from dataclasses import dataclass
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+SKILLS_DIR = REPO / "skills"
+CONTRACTS_FILE = REPO / "skill-contracts.toml"
+
+DEPENDENCY_KINDS = ("reach-in", "use")
+
+
+@dataclass(frozen=True)
+class Skill:
+    name: str
+    root: Path
+    depends_on: frozenset[str]
+    description: str
+
+
+@dataclass(frozen=True)
+class Reference:
+    source: str
+    target: str
+    kind: str
+    path: Path
+    line: int
+    text: str
+
+    def where(self) -> str:
+        return f"{self.path.relative_to(REPO)}:{self.line}"
+
+
+@dataclass(frozen=True)
+class Problem:
+    where: str
+    message: str
+    severity: str = "error"
+
+    def __str__(self) -> str:
+        return f"{self.where}: {self.severity}: {self.message}"
+
+
+# Frontmatter
+
+
+def read_frontmatter(skill_md: Path) -> tuple[list[str], int]:
+    """Return the frontmatter lines and the line number the body starts on."""
+    lines = skill_md.read_text().splitlines()
+    if not lines or lines[0].strip() != "---":
+        return [], 1
+    for i, line in enumerate(lines[1:], 1):
+        if line.strip() == "---":
+            return lines[1:i], i + 2
+    return [], 1
+
+
+def field(lines: list[str], key: str, indent: str = "") -> str | None:
+    """Read a scalar or block scalar `key:` at the given indent."""
+    for i, line in enumerate(lines):
+        match = re.fullmatch(rf"{indent}{re.escape(key)}:\s*(.*)", line)
+        if not match:
+            continue
+        value = match.group(1).strip()
+        if value in ("|", "|-", ">", ">-", ""):
+            block = []
+            for nxt in lines[i + 1 :]:
+                if nxt.strip() and not nxt.startswith(indent + " "):
+                    break
+                block.append(nxt.strip())
+            return " ".join(part for part in block if part)
+        return value.strip("\"'")
+    return None
+
+
+def metadata_block(lines: list[str]) -> list[str]:
+    for i, line in enumerate(lines):
+        if line.rstrip() == "metadata:":
+            block = []
+            for nxt in lines[i + 1 :]:
+                if nxt.strip() and not nxt.startswith(" "):
+                    break
+                block.append(nxt)
+            return block
+    return []
+
+
+def load_skills() -> dict[str, Skill]:
+    skills = {}
+    for skill_md in sorted(SKILLS_DIR.rglob("SKILL.md")):
+        lines, _ = read_frontmatter(skill_md)
+        name = field(lines, "name") or skill_md.parent.name
+        meta = metadata_block(lines)
+        declared = field(meta, "depends-on", indent="  ") or ""
+        skills[name] = Skill(
+            name=name,
+            root=skill_md.parent,
+            depends_on=frozenset(declared.replace(",", " ").split()),
+            description=field(lines, "description") or "",
+        )
+    return skills
+
+
+# Finding references
+
+
+def name_pattern(name: str) -> str:
+    # Hyphens belong to skill names, so `engineering-v2` is not `engineering`.
+    return rf"(?<![\w-]){re.escape(name)}(?![\w-])"
+
+
+def classify(line: str, start: int, end: int, name: str) -> str:
+    before, after = line[:start], line[end:]
+    if re.search(r"(?:\.\./|skills/|<)$", before) and re.match(r">?/", after):
+        return "reach-in"
+    if re.search(r"(?<![\w.])/$", before):
+        return "use"
+    if re.search(r"\bthe `?$", before, re.IGNORECASE) and re.match(r"`? skill\b", after):
+        return "use"
+    if before.endswith("`") and re.match(r"` skill\b", after):
+        return "use"
+    return "mention"
+
+
+def owner_of(path: Path, skills: dict[str, Skill]) -> str | None:
+    best = None
+    for skill in skills.values():
+        if path.is_relative_to(skill.root):
+            if best is None or len(skill.root.parts) > len(skills[best].root.parts):
+                best = skill.name
+    return best
+
+
+def find_references(
+    skills: dict[str, Skill], ignored: set[tuple[str, str]]
+) -> list[Reference]:
+    patterns = {name: re.compile(name_pattern(name)) for name in skills}
+    references = []
+    for path in sorted(SKILLS_DIR.rglob("*")):
+        if not path.is_file():
+            continue
+        source = owner_of(path, skills)
+        if source is None:
+            continue
+        try:
+            text = path.read_text()
+        except (UnicodeDecodeError, OSError):
+            continue
+        body_starts = read_frontmatter(path)[1] if path.name == "SKILL.md" else 1
+        for number, line in enumerate(text.splitlines(), 1):
+            in_frontmatter = number < body_starts
+            for target, pattern in patterns.items():
+                if target == source:
+                    continue
+                for match in pattern.finditer(line):
+                    if in_frontmatter:
+                        kind = "boundary"
+                    elif (source, target) in ignored:
+                        kind = "ignored"
+                    else:
+                        kind = classify(line, match.start(), match.end(), target)
+                    references.append(
+                        Reference(source, target, kind, path, number, line.strip())
+                    )
+    return references
+
+
+# Checks
+
+
+def check_declarations(
+    skills: dict[str, Skill], references: list[Reference]
+) -> list[Problem]:
+    problems = []
+    found: dict[tuple[str, str], Reference] = {}
+    for ref in references:
+        if ref.kind not in DEPENDENCY_KINDS:
+            continue
+        found.setdefault((ref.source, ref.target), ref)
+        if ref.target not in skills[ref.source].depends_on:
+            problems.append(
+                Problem(
+                    ref.where(),
+                    f"{ref.source} {ref.kind}s {ref.target} without declaring it; "
+                    f"add it to metadata.depends-on in "
+                    f"{(skills[ref.source].root / 'SKILL.md').relative_to(REPO)}",
+                )
+            )
+    for skill in skills.values():
+        where = str((skill.root / "SKILL.md").relative_to(REPO))
+        for target in sorted(skill.depends_on):
+            if target not in skills:
+                problems.append(
+                    Problem(where, f"depends-on names {target}, which is not a skill")
+                )
+            elif (skill.name, target) not in found:
+                problems.append(
+                    Problem(
+                        where,
+                        f"declares {target} but never reaches into or uses it",
+                        "warning",
+                    )
+                )
+    return problems
+
+
+def dependency_graph(
+    skills: dict[str, Skill], references: list[Reference]
+) -> dict[str, set[str]]:
+    graph = {name: set(skill.depends_on) & skills.keys() for name, skill in skills.items()}
+    for ref in references:
+        if ref.kind in DEPENDENCY_KINDS:
+            graph[ref.source].add(ref.target)
+    return graph
+
+
+def path_between(graph: dict[str, set[str]], start: str, goal: str) -> list[str] | None:
+    queue, seen = [[start]], {start}
+    while queue:
+        chain = queue.pop(0)
+        for nxt in sorted(graph.get(chain[-1], ())):
+            if nxt == goal:
+                return chain + [nxt]
+            if nxt not in seen:
+                seen.add(nxt)
+                queue.append(chain + [nxt])
+    return None
+
+
+def check_contracts(
+    skills: dict[str, Skill], graph: dict[str, set[str]], contracts: list[dict]
+) -> list[Problem]:
+    problems = []
+    where = CONTRACTS_FILE.name
+    for contract in contracts:
+        name, kind = contract.get("name", "unnamed"), contract.get("type")
+        named = set(contract.get("skills", [])) | {contract.get("source")} | set(
+            contract.get("forbidden", [])
+        )
+        for unknown in sorted(named - skills.keys() - {None}):
+            problems.append(Problem(where, f'"{name}": {unknown} is not a skill'))
+        if kind == "independence":
+            members = contract["skills"]
+            pairs = [(a, b) for a in members for b in members if a != b]
+        elif kind == "forbidden":
+            pairs = [(contract["source"], target) for target in contract["forbidden"]]
+        else:
+            problems.append(Problem(where, f'"{name}": unknown contract type {kind}'))
+            continue
+        for a, b in pairs:
+            chain = path_between(graph, a, b)
+            if chain:
+                problems.append(
+                    Problem(where, f'contract "{name}" broken: {" -> ".join(chain)}')
+                )
+    return problems
+
+
+# Output
+
+
+def mermaid(skills: dict[str, Skill], references: list[Reference]) -> str:
+    edges: dict[tuple[str, str], set[str]] = {}
+    for ref in references:
+        if ref.kind in DEPENDENCY_KINDS:
+            edges.setdefault((ref.source, ref.target), set()).add(ref.kind)
+    for skill in skills.values():
+        for target in skill.depends_on & skills.keys():
+            edges.setdefault((skill.name, target), set())
+    lines = ["graph LR"]
+    def node(name: str) -> str:
+        return f'{name.replace("-", "_")}["{name}"]'
+
+    for (source, target), kinds in sorted(edges.items()):
+        arrow = "-. reach-in .->" if "reach-in" in kinds else "-->"
+        lines.append(f"  {node(source)} {arrow} {node(target)}")
+    return "\n".join(lines)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("--mentions", action="store_true", help="list boundaries and mentions too")
+    parser.add_argument("--graph", action="store_true", help="print the graph as Mermaid")
+    args = parser.parse_args()
+
+    config = tomllib.loads(CONTRACTS_FILE.read_text()) if CONTRACTS_FILE.exists() else {}
+    contracts = config.get("contract", [])
+    ignored = set()
+    for edge in config.get("ignore", []):
+        source, _, target = (part.strip() for part in edge.partition("->"))
+        ignored.add((source, target))
+
+    skills = load_skills()
+    references = find_references(skills, ignored)
+
+    if args.graph:
+        print(mermaid(skills, references))
+        return 0
+
+    problems = check_declarations(skills, references)
+    problems += check_contracts(skills, dependency_graph(skills, references), contracts)
+
+    if args.mentions:
+        for ref in references:
+            if ref.kind not in DEPENDENCY_KINDS:
+                print(f"{ref.where()}: {ref.kind}: {ref.source} -> {ref.target}: {ref.text}")
+    for problem in problems:
+        print(problem)
+    errors = sum(p.severity == "error" for p in problems)
+    print(
+        f"{len(skills)} skills, {len(contracts)} contracts, "
+        f"{errors} errors, {len(problems) - errors} warnings",
+        file=sys.stderr,
+    )
+    return 1 if errors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
