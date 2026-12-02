@@ -32,15 +32,30 @@ or be owned by an HTTP framework.
   Do not start or stop the same resource from both owners.
 - **Supervise the job.** Start prerequisites before accepting work.
   When readiness is exposed,
-  keep it down until the service can accept work
-  and withdraw it on shutdown.
-  Unexpected startup or server failure must reach the process owner;
-  choose an explicit restart or exit policy for background tasks.
+  it reports whether the service can do its actual job,
+  including the dependencies and tasks that job needs;
+  a listening port is not proof of that.
+  Keep liveness distinct from readiness.
+  Withdraw readiness as soon as shutdown begins,
+  and do not let an in-flight startup mark it ready again.
+  Unexpected startup or server failure must reach the process owner.
+  A background task never dies silently:
+  for each task, choose whether it restarts with backoff
+  or takes the service down.
   A startup flag does not establish ongoing health.
-  Track partial acquisition, stop accepting work before dependencies,
-  and bound and report shutdown.
-  See `../../engineering/references/lifecycle-hygiene.md`
-  when the engineering skill is available.
+- **Outlive dependency outages.** When a dependency goes away,
+  pause the work that needs it with backoff,
+  and resume on your own once it is back,
+  without a manual restart.
+- **Shut down completely.** Track partial acquisition,
+  so resources acquired before startup fails or is cancelled
+  are still released.
+  Stop accepting work before its dependencies.
+  Make shutdown idempotent:
+  it releases every task, consumer, client, and connection
+  within a bounded overall budget,
+  and reports incomplete cleanup instead of claiming success.
+  A cancellation or cleanup failure must not hide the original failure.
 - **Process boundaries are real.** A cached object is shared only within its process.
   Decide which processes or workers should run consumers,
   create process-local clients and telemetry where required,

@@ -17,6 +17,12 @@ and architectural decisions separate homes.
   Keep it an index,
   not a second copy of those documents
   or an exhaustive inventory of the code.
+- A bounded context with its own language
+  gets its own `CONTEXT.md` at the root of its directory,
+  with its own `docs/` and glossary beside it.
+  The parent `CONTEXT.md` lists the bounded contexts,
+  says how they relate,
+  and links to each one's `CONTEXT.md`.
 - `docs/adrs/` holds numbered architecture decision records.
   Each records its status, context, decision, and consequences.
   Explain why the approach was chosen

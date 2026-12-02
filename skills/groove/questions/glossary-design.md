@@ -33,7 +33,8 @@ in different modules (DDD bounded contexts).
 in fulfilment it is a set of parcels.
 A single global entry with one definition
 and a global banned list cannot express that.
-The `engineering` skill's `references/context.md` answers it for documentation:
+For documentation it is answered
+(see `references/project-context.md`):
 each bounded context with its own language
 gets its own `CONTEXT.md` and glossary.
 Within one context,
