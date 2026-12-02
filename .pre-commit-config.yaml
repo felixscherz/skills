@@ -1,0 +1,12 @@
+# See https://pre-commit.com for details.
+# Install hooks locally with: prek install
+repos:
+  - repo: local
+    hooks:
+      - id: check-skill-deps
+        name: check skill dependencies
+        description: Check declared skill dependencies and the contracts in skill-contracts.toml
+        entry: scripts/check-skill-deps
+        language: system
+        files: ^(skills/|skill-contracts\.toml$|scripts/check-skill-deps$)
+        pass_filenames: false
