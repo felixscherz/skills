@@ -1,20 +1,21 @@
 ---
 name: agent-workspace
-description: Use when the user wants to create, join, or change an agent workspace - one folder per owner (a person or an agent) that holds a project's repositories, a shared agent memory, harness configuration, launchers, and its tools pinned in a Nix flake, versioned as a blueprint repository with a workspace.toml - or asks to set one up for a teammate or an agent, clone the repositories a workspace is missing, set up its memory, add a repository, or change its AGENTS.md, launchers, or harness configuration. Not needed for ordinary work inside a workspace, whose AGENTS.md and memory/README.md explain everything; not for a software factory (software-factory).
+description: Use when the user wants to create, join, or change an agent workspace - one folder per owner (a person or an agent) that holds a project's repositories, harness configuration, launchers, and its tools pinned in a Nix flake, versioned as a blueprint repository with a workspace.toml - or asks to set one up for a teammate or an agent, clone the repositories a workspace is missing, add a repository, or change its AGENTS.md, launchers, or harness configuration. Not needed for ordinary work inside a workspace, whose AGENTS.md explains everything; not for a software factory (software-factory).
 ---
 
 # Agent workspace
 
 An agent workspace is an initialized checkout of a project blueprint.
-The blueprint pins the harness and its tools, gives project instructions
-and integrations a predictable layout, and connects the workspace to
-project memory. A person can keep a workspace; an agent or a CI job can
-create one for a single task and discard it after publishing its work.
+The blueprint pins the harness and its tools,
+lists the project's repositories,
+and gives the agent context a predictable layout.
+A person can keep a workspace;
+an agent or a CI job can create one for a single task
+and discard it after publishing its work.
 
-Separate what agents act on; share what they know.
-Each workspace has its own checkouts and credentials. If workspaces
-need to learn from each other, connect their memory clones to a shared
-remote and tell agents how to publish useful findings there.
+Each workspace has its own checkouts and credentials.
+Workspaces never share files;
+they meet at the remotes of the repositories.
 
 ## Terms
 
@@ -46,10 +47,6 @@ The other terms belong to one of the three layers below.
   - **Repository**: a git repository of the project's code,
     listed in `workspace.toml`
     and cloned into `repositories/`.
-  - **Memory**: the project's agent memory,
-    a git repository of notes agents write for each other,
-    named in `workspace.toml`
-    and cloned into `memory/`.
   - **Task worktree**: a git worktree of one repository for one task,
     at `.worktrees/<task>/<repository>/`,
     on the branch `<owner>/<task>`.
@@ -72,7 +69,7 @@ that tells you what to edit and how to apply it.
 | Layer | Holds | Blueprint | Own, git-ignored | Changes |
 | --- | --- | --- | --- | --- |
 | **Environment** | the harnesses and tools, and how a harness starts inside them | `flake.nix`, `flake.lock`, `.envrc`, `bin/` | none | rarely, for the whole project |
-| **Repositories** | the repository inventory, memory location, and per-task checkouts | `workspace.toml` | `memory/`, `repositories/`, `.worktrees/` | per task; checkouts are disposable |
+| **Repositories** | the repository inventory and per-task checkouts | `workspace.toml` | `repositories/`, `.worktrees/` | per task; checkouts are disposable |
 | **Agent context** | what agents are told and what they may reach: instructions, harness configuration, skills, MCP servers, identity, credentials | `AGENTS.md`, `CLAUDE.md`, `.claude/`, `.opencode/` or `opencode.jsonc`, `.envrc.local.template` | `.envrc.local`, `.home/` | as the project's way of working changes |
 
 The launchers belong to the environment,
@@ -92,8 +89,7 @@ acme/                        a workspace
   bin/claude, bin/opencode   blueprint: launchers
 
   # Repositories
-  workspace.toml             blueprint: project name, memory, repositories
-  memory/                    own clone of the memory
+  workspace.toml             blueprint: project name, repositories
   repositories/<repo>/       own clones of the repositories
   .worktrees/<task>/<repo>/  own task worktrees
 
@@ -108,28 +104,27 @@ acme/                        a workspace
 
 What is shared is in the blueprint;
 what belongs to one owner is git-ignored.
-The paths `memory/`, `repositories/`, `.worktrees/`, and `.home/` are fixed.
+The paths `repositories/`, `.worktrees/`, and `.home/` are fixed.
 Skills, plugins, and MCP configuration can rely on these paths across
 workspaces. A repository map in the blueprint can explain what each repo
 does, so agents can choose what to clone from the inventory.
 
 The blueprint commit gives you the pinned toolset for the target platform
 and the tracked agent context. To recreate a task's checked-out inputs,
-record the blueprint commit, platform, source commits, and memory commit.
+record the blueprint commit, platform, and the commit of each repository.
 `workspace.toml` lists repositories without pinning their refs. Credentials,
 model behavior, and live services are external inputs.
 
 The workspace explains itself.
-Its `AGENTS.md` tells agents how to work in it,
-and `memory/README.md` tells them how to use the memory.
-Keep those files complete:
+Its `AGENTS.md` tells agents how to work in it.
+Keep it complete:
 an agent working in the workspace
 does not have this skill.
 
 ## Rules
 
 - **Ask before writing outside the workspace folder**,
-  and before pushing the blueprint or the memory.
+  and before pushing the blueprint.
 - **Never read, print, or commit `.envrc.local` or `.home/`.**
   Tell the user which variables to fill in.
 - **The owner is not in the blueprint.**
@@ -149,9 +144,6 @@ For a project that has no blueprint yet.
      usually `~/workspaces/<project>`
    - the project's name
    - its repositories: name and clone URL
-   - which memory to connect, or whether to initialize one;
-     start with a local memory if a shared remote is not ready,
-     or leave it out if the user opts out
    - the harnesses to launch: `claude`, `opencode`, or both
 2. Create the folder, `git init` it,
    and copy `templates/workspace/` into it,
@@ -162,9 +154,6 @@ For a project that has no blueprint yet.
    Replace every `{{...}}`.
    Drop the launcher in `bin/` of each harness the project does not use,
    and its package in `flake.nix`.
-   Leave `[memory]` out of `workspace.toml` until there is a remote URL.
-   Drop the memory section of `AGENTS.md`
-   when the project opts out of memory.
    Add tools that support the agent environment,
    such as a cloud CLI,
    to `flake.nix`.
@@ -173,11 +162,9 @@ For a project that has no blueprint yet.
 3. `git add -A`, then `nix flake lock`:
    Nix sees only the files git tracks.
    Commit the blueprint with `flake.lock`.
-4. Set up the memory when the user wants one
-   (see Set up the memory).
-5. Join it as its first owner:
+4. Join it as its first owner:
    continue at step 2 of Join a workspace.
-6. Tell the user to add a remote for the blueprint and push it,
+5. Tell the user to add a remote for the blueprint and push it,
    so others can join.
 
 ## Join a workspace
@@ -208,7 +195,7 @@ or a second workspace of my own.
    An agent's workspace gets its own git identity
    and a token scoped to what it may do,
    so its commits and pull requests show who made them.
-3. Sync the memory and the repositories needed for the task (see Sync).
+3. Sync the repositories needed for the task (see Sync).
 4. Tell the user how to start:
    `bin/claude` or `bin/opencode` from anywhere,
    or the launcher on `PATH` in the workspace after `direnv allow`.
@@ -220,8 +207,8 @@ or a second workspace of my own.
    Always through the launcher:
    a harness started any other way logs in to the owner's home, not the workspace's.
 
-Never point two workspaces at one clone,
-of the memory or of a repository.
+Never point two workspaces at one clone
+of a repository.
 Each workspace has its own;
 they meet at the remotes.
 
@@ -231,57 +218,30 @@ they meet at the remotes.
   enabled and configure a trusted binary cache for its platform. Use the
   launcher so the job does not need direnv or a developer's harness login.
 - Supply the owner, git identity, and scoped credentials noninteractively.
-  Clone the configured memory and only the repositories the task needs.
+  Clone only the repositories the task needs.
   Use explicit refs when replaying a task, and record the revisions the run used.
-- Keep code changes and useful memory changes in their respective repos.
+- Keep each change in the repository it belongs to.
   In a one-off run, publish them with the required approval or export them
   as recoverable artifacts before disposing of the workspace.
 
 ## Sync
 
-Clone the configured memory and the selected repositories from
-`workspace.toml` that are missing. Clone the full inventory when the user
-asks for it. If no task or repository is specified and a full sync was not
-requested, sync only the configured memory.
+Clone the repositories from `workspace.toml`
+that the task needs and that are missing.
+Clone the full inventory when the user asks for it.
+When neither a task nor the repositories are named,
+ask which to clone.
 Leave every existing clone as it is:
 it may hold someone's work.
 
 ```sh
-git clone <memory url> memory                    # when [memory] is set and memory/ is missing
-git clone <url> repositories/<name>              # for each selected [[repository]] that is missing
+git clone <url> repositories/<name>   # for each selected [[repository]] that is missing
 ```
 
 Name the folders in `repositories/`
 that `workspace.toml` does not list,
 and leave them.
 Clone other repositories when a task needs them.
-
-## Set up the memory
-
-1. Create it in `memory/`:
-   `git init -b main`,
-   `templates/memory/README.md` as `README.md`
-   with its `{{...}}` filled in with the user,
-   and any folders the project needs. The starter README uses
-   `direction/`, `areas/`, `decisions/`, `explorations/`, and `questions/`;
-   add a `.gitkeep` for each empty folder you want Git to track.
-2. Ask the user for the project's direction,
-   and write it as the first `direction` note,
-   following the README.
-   Skip it when they have none yet.
-3. Commit in `memory/`.
-4. Tell the user to create a remote,
-   push to it,
-   and set its URL in `[memory]` of `workspace.toml`.
-   Without a remote the memory serves this workspace only.
-   Several workspaces on one machine
-   can share a local bare repository as the remote
-   (`git init --bare ~/memories/<project>.git`).
-5. Once the remote is configured, check from a separate workspace that
-   the memory can be opened from `AGENTS.md` and that an approved change
-   made in one workspace can be read by the other. The blueprint's skills
-   and memory entry point define what to capture, how to verify it, and how
-   to keep notes useful.
 
 ## Change a workspace
 
@@ -343,10 +303,6 @@ and never point two workspaces at one clone.
   clone it into `repositories/`,
   and commit `workspace.toml`.
   Other workspaces clone it with Sync after they pull.
-- **Add or move the memory**:
-  set `[memory]` in `workspace.toml`
-  and commit it
-  (see Set up the memory).
 - **Clone what is missing**: see Sync.
 - **Task worktrees** need no change here:
   the workspace's `AGENTS.md` tells agents how to create and remove them.

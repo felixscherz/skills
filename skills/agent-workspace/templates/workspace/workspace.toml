@@ -1,10 +1,6 @@
 [project]
 name = "{{project}}"
 
-# The project's agent memory. Leave the table out until it has a remote.
-[memory]
-url = "{{memory clone URL}}"
-
 # One table per repository. `name` is its folder in repositories/ and .worktrees/<task>/.
 [[repository]]
 name = "{{repo}}"

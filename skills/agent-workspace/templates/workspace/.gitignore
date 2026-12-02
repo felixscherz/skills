@@ -2,6 +2,5 @@
 .envrc.local
 .home/
 .direnv/
-memory/
 repositories/
 .worktrees/

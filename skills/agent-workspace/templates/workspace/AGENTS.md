@@ -9,10 +9,11 @@ owned by other people and agents,
 each a clone of the same blueprint,
 this folder's own git repository.
 You never see their files.
-They see your work only through the memory
-and through the branches and pull requests you push.
+They see your work only through what you push
+to the repositories' remotes,
+such as branches and pull requests.
 Whatever another workspace needs to know
-goes into one of those.
+goes there.
 
 ## Layout
 
@@ -24,16 +25,15 @@ Environment: the harnesses and tools.
   pinned to the same versions.
 - `bin/`: launchers that start a harness in this workspace.
 
-Repositories: the code and the memory, and your work on them.
+Repositories: the project's repositories, and your work on them.
 
-- `workspace.toml`: the project's repository inventory and memory remote,
-  when configured. Clone repositories when a task needs them.
+- `workspace.toml`: the project's repository inventory.
+  Clone repositories when a task needs them.
 - `repositories/<repo>/`: clones of the project's repositories.
   They are the base for task worktrees.
   Never change, switch branches, or commit in them.
 - `.worktrees/<task>/<repo>/`: task worktrees.
   All code changes happen here.
-- `memory/`: the project's agent memory.
 
 Agent context: what you are told and what you may reach.
 
@@ -43,7 +43,7 @@ Agent context: what you are told and what you may reach.
 - `.envrc.local`: this workspace's owner, git identity, and credentials.
 - `.home/`: the home folder the harnesses run in.
 
-`.envrc.local`, `.home/`, `memory/`, `repositories/`, and `.worktrees/`
+`.envrc.local`, `.home/`, `repositories/`, and `.worktrees/`
 belong to this workspace and are git-ignored.
 Everything else is the blueprint,
 shared by every workspace of the project:
@@ -80,16 +80,6 @@ then `git -C repositories/<repo> worktree remove "$PWD/.worktrees/<task>/<repo>"
 from the workspace root,
 which refuses when there are uncommitted changes.
 Report those instead of forcing.
-
-## Memory
-
-The project's agent memory is the git repository at `memory/`.
-Workspaces share it through its Git remote when configured.
-Before you start,
-read `memory/README.md` and follow it.
-It says how to read the memory,
-what is worth writing,
-and how to share what you write with the other workspaces.
 
 ## Tools
 
