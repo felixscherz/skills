@@ -1,15 +1,27 @@
 #!/bin/sh
 # Starts opencode at the workspace root with .envrc.local loaded,
 # using the tools pinned in flake.lock.
-# The harness keeps the owner's own home, configuration, and logins,
-# which add to the blueprint's configuration in this workspace.
+# Its home is the workspace's .home/, so it reads only this workspace's configuration,
+# never the owner's ~/.config/opencode, ~/.claude, or ~/.agents.
+# opencode reads no instruction files above the git root, which is the workspace root.
 root=$(cd "$(dirname "$0")/.." && pwd) || exit 1
 cd "$root" || exit 1
 [ -f .envrc.local ] && . ./.envrc.local
 
-# opencode normally attaches to one background server per home,
-# whose binary and environment are fixed by whichever client started it first,
-# such as the desktop app or another workspace.
-# --standalone runs a private server with this workspace's environment
-# that ends with the client.
-exec nix develop "$root" --command opencode2 --standalone "$@"
+# opencode runs one background server per home, on port 49374 unless its home sets another,
+# so every workspace would contend for the owner's port.
+# On the first start, give this workspace its own port, derived from its path,
+# and keep it in .home/ from then on.
+# On a clash, set another with `bin/opencode service set port <port>`.
+port=$((50000 + $(printf '%s' "$root" | cksum | cut -d' ' -f1) % 10000))
+
+exec nix develop "$root" --command env \
+  HOME="$root/.home" \
+  XDG_CONFIG_HOME="$root/.home/.config" \
+  XDG_DATA_HOME="$root/.home/.local/share" \
+  XDG_STATE_HOME="$root/.home/.local/state" \
+  XDG_CACHE_HOME="$root/.home/.cache" \
+  sh -c '
+    [ -n "$(opencode2 service get port)" ] || opencode2 service set port "$0" || exit 1
+    exec opencode2 "$@"
+  ' "$port" "$@"

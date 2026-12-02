@@ -13,5 +13,5 @@ export GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
 # Credentials. An agent's workspace gets its own, scoped to what it may do.
 export GH_TOKEN=
 
-# The harnesses use the owner's own logins. Where there are none, such as an agent's
-# workspace or a server, set a token here, such as CLAUDE_CODE_OAUTH_TOKEN from `claude setup-token`.
+# The harnesses do not see the owner's logins: log in once inside the workspace,
+# or set a token here, such as CLAUDE_CODE_OAUTH_TOKEN from `claude setup-token`.
