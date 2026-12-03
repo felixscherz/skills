@@ -1,6 +1,6 @@
 # Friction
 
-Friction is the moment code resists the work:
+Friction is the moment code or tooling resists the work:
 a good test will not come together,
 or a simple change spreads across many files.
 It is the cheapest design signal there is,
@@ -27,6 +27,14 @@ and points to the reference that holds the cure.
   or mixes logic with side effects,
   so the logic cannot be reached on its own
   (`program-design.md`).
+- Test, CI, or tool output buries the result or failures in noise,
+  making you sift through long logs to find the signal.
+  The tool should surface a concise, actionable summary
+  while keeping full diagnostics available,
+  without hiding failures or changing exit status.
+  Record the output and where it came from,
+  and raise cleanup or refactoring as a follow-up
+  under "When code resists" in `../SKILL.md`.
 - The behavior is only reachable through a private function,
   or the test has to reach into internals.
   A step is hidden behind the wrong interface,
