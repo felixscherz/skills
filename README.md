@@ -4,7 +4,7 @@ My Agent Skills,
 written to work across harnesses:
 Claude Code, Codex, and opencode.
 Each skill is a directory with a `SKILL.md` under `skills/`,
-such as `skills/engineering/`.
+such as `skills/bug/`.
 Skills can be grouped,
 such as vendored skills
 under `skills/<group>/<skill>/`,

@@ -8,7 +8,7 @@
 Each skill declares the skills it depends on in its SKILL.md frontmatter:
 
     metadata:
-      depends-on: engineering unslop
+      depends-on: deepen unslop
 
 The check finds where a skill's files reference another skill,
 fails on a reference that needs a declaration and has none,
@@ -127,7 +127,7 @@ def load_skills() -> dict[str, Skill]:
 
 
 def name_pattern(name: str) -> str:
-    # Hyphens belong to skill names, so `engineering-v2` is not `engineering`.
+    # Hyphens belong to skill names, so `bug-v2` is not `bug`.
     return rf"(?<![\w-]){re.escape(name)}(?![\w-])"
 
 

@@ -8,18 +8,18 @@ This repository is the source of truth;
 the installed copies are overwritten on every update.
 
 Most skills here are tools.
-Three carry what I think and care about,
+Three groups carry what I think and care about,
 and they matter more than the rest:
-`skill-design`, `engineering`, and `groove`.
+`skill-design`, my way-of-working skills, and `groove`.
 When a change touches one of them,
 read its section below first,
 and keep the change in line with the idea behind it.
 
 ## Read when
 
-- Changing how the `engineering` skill is organized,
-  or adding a playbook or reference to it:
-  `docs/engineering-skill.md`
+- Deciding what a skill should say,
+  or adding a preference to a way-of-working skill:
+  `skills/skill-design/references/durability.md`
 - Designing a skill,
   or changing how skills depend on each other or share material:
   the `skill-design` skill
@@ -42,8 +42,9 @@ All three answer one question from different sides:
 how do I get good work out of agents
 that do most of the work
 while I am not looking?
-`engineering` shapes the agent:
-it tells the agent how I want the work done.
+The way-of-working skills shape the agent:
+they tell it what I want to see
+and where it waits for me.
 `groove` shapes the codebase,
 so the right decision is the easy one to make there.
 `skill-design` is how I build skills like these,
@@ -73,6 +74,11 @@ where the tools and paths differ.
   Its description is that situation written down,
   with its boundaries against neighbouring skills
   (`references/triggers.md`).
+- A skill holds what a much better model
+  would still need to be told:
+  what is about me,
+  not the craft, and not one codebase's conventions
+  (`references/durability.md`).
 - A skill says what it needs in domain verbs,
   such as "open a merge request",
   and a binding outside the skill says how that is done here
@@ -96,50 +102,47 @@ and what it may assume.
 New ideas about skills in general go here
 as a new reference.
 
-### engineering: quality when I am not looking
+### My way of working: what I want from agents
 
-`skills/engineering/`
+`skills/bug/`, `skills/review/`, `skills/design/`, `skills/delegate/`,
+`skills/deepen/`, `skills/find-friction/`, `skills/cleanup-worktrees/`
 
-My distilled taste in software engineering,
-in the spirit of Lauren Tan's pstack.
-It is the main lever I have
-on the quality of what agents build for me.
-When an agent runs into a situation I have already thought through,
-it follows a playbook I have approved
-instead of improvising.
+Small skills,
+each with its own trigger,
+that hold only what I want to see from agents
+and what a better model would still need to be told:
+where the agent stops and waits for me,
+who decides what,
+the shape of what I read at the end,
+and the workflows I start by name.
+How to engineer well is left to the model,
+and the conventions of a codebase are left to that codebase.
+They replace `engineering`,
+one large package of playbooks and principles,
+split along the durability test
+in `skills/skill-design/references/durability.md`.
 
-- **Playbooks** (`playbooks/`) say what to do
-  for one kind of task:
-  who decides what,
-  the steps,
-  and what done looks like.
-- **References** (`references/`) say what good looks like.
-  A playbook names them at the step where they apply,
-  so the agent finds my principles
-  in the course of the work
-  rather than having to know them up front.
-- **Tenets** at the top of `SKILL.md`
-  carry the few principles that no playbook step holds,
-  because they apply at any moment of any task.
-- **The trace** in the chat
-  shows which steps the agent followed,
-  which it skipped,
-  and which tenets or rules it set aside,
-  so I can follow the work as it happens
-  and see where the skill needs to change.
-- **Done** is explicit and checkable:
-  a PR with green CI
-  that a human reviewer can understand
-  and should find no blocker in.
+- `bug`: a diagnosis proven by a reproduction before any fix,
+  then a failing test first,
+  and a check against the whole class of mistake.
+- `review`: a review that states the intent first,
+  treats unclear names, bent tests, and weakened checks as blockers,
+  and comes in a fixed shape;
+  and acting on feedback as claims to check.
+- `design`: I settle requirements, the agent designs,
+  and I accept it;
+  a spec with `NORMATIVE` parts is the hand-off to whoever builds it.
+- `delegate`: which decisions an agent takes in my place
+  when I hand a task over,
+  and how it reports them so I can reverse them.
+- `deepen`, `find-friction`, `cleanup-worktrees`:
+  workflows I start by name.
 
-Unlike pstack,
-it keeps me in the loop for design
-and keeps the agent inside the scope it was given.
-It is a living draft:
-agents point out where a rule gets in the way,
-and changes go through `reflect-on-engineering`.
-`docs/engineering-skill.md` explains its structure
-and the history behind it.
+When a new preference comes up,
+apply the durability test before adding it:
+it belongs in one of these skills only
+when it is about me,
+not about the craft or one codebase.
 
 ### groove: a codebase where the right thing is the easy thing
 
@@ -163,16 +166,12 @@ the shortcut should be the only correct path.
 
 Groove stands on its own.
 A project can adopt it
-without the `engineering` skill,
+without any of my workflow skills,
 and an agent working there
 gets everything Groove asks for from Groove alone.
-So Groove and `engineering` do not depend on each other,
+So Groove depends on none of them,
 not even through an optional pointer,
 and `skill-contracts.toml` checks that.
-Some guidance appears in both:
-`engineering` says what good looks like in any codebase,
-and Groove restates the parts it builds on
-in the stricter form it checks.
 
 Agents take feedback differently from people,
 and Groove is built around that:

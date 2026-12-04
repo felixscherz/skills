@@ -14,7 +14,6 @@
 ignore = [
   "benchmarking-the-harness -> bug",  # an example instruction line a benchmark layer removes
   "create-benchmark -> bug",  # an example trace expectation
-  "engineering -> show-me",  # credit for the visuals in the PR description reference
   "software-factory -> design",  # the factory's own design/ role folder, not the design skill
   "skill-design -> agent-memory",  # an example AGENTS.md snippet in interfaces.md
   "skill-design -> agent-readiness",  # an example path in shared-material.md
@@ -29,7 +28,11 @@ name = "agent memory and agent workspace stay independent"
 type = "independence"
 skills = ["agent-memory", "agent-workspace"]
 
+# Groove stands on its own:
+# a project adopts it without any of my workflow skills,
+# and gets everything Groove asks for from Groove alone.
 [[contract]]
-name = "engineering and groove stay independent"
-type = "independence"
-skills = ["engineering", "groove"]
+name = "groove stands on its own"
+type = "forbidden"
+source = "groove"
+forbidden = ["bug", "review", "design", "delegate", "deepen", "find-friction", "cleanup-worktrees"]
