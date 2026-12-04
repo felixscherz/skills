@@ -59,7 +59,7 @@ when designing, running, and reporting benchmarks.
   a named snapshot of environment pieces:
   `layers/<name>/{skills/,AGENTS.md}`, e.g.
   `global` (the user's real setup)
-  or `engineering-v2`.
+  or `bug-v2`.
 - **Variant** - one environment under test:
   a job config with one agent entry
   that names its layer.
@@ -182,7 +182,7 @@ and edit the copy.
 
 When a layer removes a skill,
 also remove instruction lines that point to it
-(e.g. "load the `engineering` skill"
+(e.g. "load the `bug` skill"
 in `AGENTS.md`),
 so the control is the environment without that skill,
 not one with a dangling reference.

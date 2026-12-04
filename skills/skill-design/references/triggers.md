@@ -20,14 +20,17 @@ It is a reference inside that skill's package.
 
 This gives two shapes that work well together:
 
-- **A package behind a router.** One skill whose `SKILL.md` routes to `references/`
-  and `playbooks/` files,
+- **A package behind a router.** One skill whose `SKILL.md` routes to `references/` files,
   each with a line saying when to read it.
   Many topics, one trigger, one description in context.
-  `engineering` is this shape:
-  feature work, debugging, refactoring,
-  and PR review all start from "software engineering work in a codebase",
-  and the router picks the playbook.
+  `agent-readiness` is this shape:
+  feedback loops, navigation, and intent
+  all start from "how well can agents work in this repository",
+  and the router says which reference to read for each area.
+  Keep such a package to what one trigger really holds together:
+  a router over many unrelated situations
+  is several skills that share a description
+  (see `durability.md`).
 - **Several skills on one concept.** One concept seen from different situations,
   each with its own trigger,
   all pointing to the same reference material.

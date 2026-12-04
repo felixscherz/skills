@@ -258,8 +258,8 @@ never the candidate.
 - **Trace expectations** (optional)
   are facts about the environment
   the coordinator checks in the trace,
-  e.g. "loaded the engineering skill
-  before editing code".
+  e.g. "loaded the bug skill
+  before changing code".
   They name skills or instruction files,
   which the judge must not see,
   so they go in `README.md`, never in `tests/`.

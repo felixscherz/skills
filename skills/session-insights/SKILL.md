@@ -1,9 +1,8 @@
 ---
 name: session-insights
-description: User-invoked review of many past agent sessions, from Claude Code or opencode, that ends in a report with recommendations. Use when the user asks for insights from their sessions, to review past sessions or transcripts for a skill or a question, or to find the problems agents keep running into. Not for reflecting on the work of the current session (use reflect-on-engineering), and not for editing a skill (use author-skill).
+description: User-invoked review of many past agent sessions, from Claude Code or opencode, that ends in a report with recommendations. Use when the user asks for insights from their sessions, to review past sessions or transcripts for a skill or a question, or to find the problems agents keep running into. Not for editing a skill (use author-skill).
 disable-model-invocation: true
 metadata:
-  depends-on: engineering reflect-on-engineering
   opencode/autoinvoke: false
 ---
 
@@ -34,7 +33,7 @@ and ask about what the request leaves open:
 
 - **Question.**
   What the review should answer,
-  such as "how well does `engineering` work",
+  such as "how well does `bug` work",
   and which skills, if any, it targets.
 - **Harness.**
   Claude Code, opencode, or both.
@@ -275,8 +274,7 @@ For each target skill:
 - **Skipped steps and misfires.**
   Steps the agent skipped, and why,
   and rules it set aside,
-  where the skill has the agent say so as it goes,
-  as `engineering` does;
+  where the skill has the agent say so as it goes;
   rules that were ambiguous,
   conflicted with another rule or the codebase,
   or pushed towards a worse result.
@@ -284,10 +282,6 @@ For each target skill:
   Problems with a rule
   that the agent itself raised.
   Verify each before reporting it.
-
-For the `engineering` skill,
-judge with the criteria in `../reflect-on-engineering/SKILL.md`
-under "Gather evidence" and "Judge each finding".
 
 Across all sessions,
 whatever the target:
@@ -410,5 +404,4 @@ and the three findings that matter most,
 along with any material limits on coverage.
 Do not edit any skill:
 when the user wants a change applied,
-it goes through `author-skill`,
-and for `engineering`, through `reflect-on-engineering`.
+it goes through `author-skill`.
