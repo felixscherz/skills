@@ -1,6 +1,8 @@
 ---
 name: agent-readiness
-description: Use when the user asks to make a repository ready for coding agents, or to find out how well agents can work in it - what trips them up there (noisy test or tool output, flaky tests, tests that need network, secrets, or shared services, a warning backlog, no single command to set up, test, or run, no way to see a change working, old patterns agents keep copying, code that is hard to search or navigate, a vision, goals, non-goals, or invariants that are not written down), or which trust-ladder level its health supports - and when asked to fix such findings, turn repeated review comments into checks, or write or change a CONTEXT.md. Not for finding design friction in the code itself (find-friction), and not for adopting Groove in a Python codebase (groove).
+description: Use when the user asks to make a repository ready for coding agents, or to find out how well agents can work in it - what trips them up there (noisy test or tool output, flaky tests, tests that need network, secrets, or shared services, a warning backlog, no single command to set up, test, or run, no way to see a change working, old patterns agents keep copying, code that is hard to search or navigate, a vision, goals, non-goals, or invariants that are not written down), or which trust-ladder level its health supports - and when asked to fix such findings, turn repeated review comments into checks, or write or change a CONTEXT.md. Not for finding design friction in the code itself (find-friction), not for adopting Groove in a Python codebase (groove), and not for writing or changing only a project's vision (vision).
+metadata:
+  depends-on: vision
 ---
 
 # Agent readiness

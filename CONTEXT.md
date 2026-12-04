@@ -106,7 +106,7 @@ as a new reference.
 
 `skills/bug/`, `skills/review/`, `skills/design/`, `skills/delegate/`,
 `skills/deepen/`, `skills/find-friction/`, `skills/cleanup-worktrees/`,
-`skills/catch-me-up/`, `skills/reflect/`
+`skills/catch-me-up/`, `skills/reflect/`, `skills/vision/`
 
 Small skills,
 each with its own trigger,
@@ -143,6 +143,10 @@ in `skills/skill-design/references/durability.md`.
   as edits I approve,
   each at the layer where it holds:
   the project, a workspace around it, or my global skills.
+- `vision`: I own a project's intent;
+  the agent drafts it from evidence,
+  asks me what only I can answer, non-goals first,
+  and checks the draft against decisions I already made.
 - `deepen`, `find-friction`, `cleanup-worktrees`:
   workflows I start by name.
 

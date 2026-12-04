@@ -15,14 +15,18 @@ or in an agent's memory.
 
 ## What should be written down
 
-- **Vision and goals.**
+- **Vision, goals, non-goals, and scope.**
   What the software is for,
   who uses it,
-  and where it is going.
-- **Non-goals.**
-  What it deliberately does not do.
+  where it is going,
+  and what it deliberately does not do.
   Agents add features eagerly;
   a non-goal is often the most useful line in the document.
+  How to draft one with the owner,
+  what it holds,
+  and how to check it
+  is in the `vision` skill;
+  use it for the vision instead of the rest of this section.
 - **Invariants.**
   The rules that must always hold,
   such as "every invoice has exactly one currency"
