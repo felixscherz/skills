@@ -35,7 +35,8 @@ not to the workspace.
   Isolation belongs to the sandbox above.
   Commits that close leaks from my setup,
   such as running a single harness with flags that shut out my configuration,
-  were experiments, not part of the idea.
+  were experiments, not part of the idea,
+  and were taken out again.
 - **An agent memory.**
   A workspace is environment, repositories, and agent context;
   a blueprint that wants a memory
@@ -59,3 +60,15 @@ not to the workspace.
 - **Workspaces never share files.**
   They meet at the remotes of the repositories,
   so a workspace can be made for one task and thrown away.
+- **Harness-neutral.**
+  The blueprint holds the agent context
+  for every harness the team uses,
+  and each owner runs their own.
+  pi as the only harness was an experiment (`4bbd309`).
+  Skills live once in `.agents/skills/`,
+  and each harness's MCP configuration carries the same servers,
+  so workspace-level skills can rely on them whichever harness runs.
+- **No launcher.**
+  Without isolation,
+  a launcher would only load `.envrc.local`,
+  which direnv already does.

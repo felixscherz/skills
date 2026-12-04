@@ -19,10 +19,9 @@ goes there.
 
 The workspace has three layers.
 
-Environment: how pi starts.
+Environment: what a shell in the workspace gets.
 
-- `bin/pi`: the launcher that starts pi in this workspace.
-- `.envrc`: loads `.envrc.local` and puts `bin/` on `PATH` when direnv is on.
+- `.envrc`: loads `.envrc.local` when direnv is on.
 
 Repositories: the project's repositories, and your work on them.
 
@@ -33,18 +32,17 @@ Repositories: the project's repositories, and your work on them.
   Never change, switch branches, or commit in them.
 - `.worktrees/<task>/<repo>/`: task worktrees.
   All code changes happen here.
-  Read a repository's own `AGENTS.md` or `CLAUDE.md` before changing it:
-  only this file is loaded for you.
+  Read a repository's own `AGENTS.md` or `CLAUDE.md` before changing it.
 
 Agent context: what you are told and what you may reach.
 
 - `AGENTS.md`: this file.
-- `.pi/`: pi's project settings, MCP servers, extensions, and prompt templates.
 - `.agents/skills/`: the project's skills.
+- Each supported harness's project configuration,
+  such as `.mcp.json`: the project's MCP servers and settings.
 - `.envrc.local`: this workspace's owner, git identity, and credentials.
-- `.pi-agent/`: pi's agent directory for this workspace, with its logins and sessions.
 
-`.envrc.local`, `.pi-agent/`, `repositories/`, and `.worktrees/`
+`.envrc.local`, `repositories/`, and `.worktrees/`
 belong to this workspace and are git-ignored.
 Everything else is the blueprint,
 shared by every workspace of the project:
@@ -84,8 +82,6 @@ Report those instead of forcing.
 
 ## Tools
 
-Run pi through `bin/pi`, which uses this workspace's agent directory,
-configuration, skills, and login.
 Tools come from the machine.
 For builds and tests, follow each repository's instructions and use its
 toolchain. If a tool is missing, tell the user which one to install.
