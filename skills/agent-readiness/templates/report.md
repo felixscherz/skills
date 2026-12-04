@@ -10,8 +10,8 @@ Previous assessment: <link or "none">.
 what holds agents back most in this repository,
 and the first three fixes.>
 
-Ladder level: <L0-L4, or "not measured">.
-Task horizon: <the largest task finished without a human, or "not measured">.
+Estimated ladder level: <L0-L4>, because <reasons>.
+Blocking the next level: <finding numbers>.
 
 ## Commands
 
@@ -29,7 +29,7 @@ Ranked by how much each costs agents on everyday tasks.
 
 ### 1. <Finding in one line>
 
-- **Area**: feedback loops | intent | baseline
+- **Area**: feedback loops | intent
 - **Evidence**: <the command and an excerpt of its output, file and line, or the doc and the code that contradicts it>
 - **Cost to agents**: <what an agent does wrong or wastes because of it>
 - **Fix**: <what to change>, rung <1 check | 2 written down | 3 one-off>
@@ -45,5 +45,4 @@ Suspicions that could not be proved.>
 ## Follow-ups
 
 <Work outside this assessment,
-such as design friction in the code
-or a baseline not yet run.>
+such as design friction in the code.>

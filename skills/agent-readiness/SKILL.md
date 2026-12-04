@@ -1,6 +1,6 @@
 ---
 name: agent-readiness
-description: Use when the user asks to make a repository ready for coding agents, or to find out how well agents can work in it - what trips them up there (noisy test or tool output, flaky tests, a warning backlog, no single command to set up, test, or run, errors that do not say how to fix them, a vision, goals, non-goals, or invariants that are not written down), which trust-ladder level the repository has earned, or how agents perform on its past tasks - and when asked to fix such findings. Not for finding design friction in the code itself (engineering's survey), and not for adopting Groove in a Python codebase (groove).
+description: Use when the user asks to make a repository ready for coding agents, or to find out how well agents can work in it - what trips them up there (noisy test or tool output, flaky tests, a warning backlog, no single command to set up, test, or run, errors that do not say how to fix them, a vision, goals, non-goals, or invariants that are not written down), or which trust-ladder level its health supports - and when asked to fix such findings. Not for finding design friction in the code itself (engineering's survey), and not for adopting Groove in a Python codebase (groove).
 ---
 
 # Agent readiness
@@ -17,17 +17,15 @@ it needs fixing at the source.
 This skill sets an agent up
 to find what in a repository holds agents back,
 and, when asked, to fix it.
-It covers the first two phases
-of bringing agents into a repository:
-a baseline of how agents do there today (phase 0),
-and the repository health
-that every later level of trust rests on (phase 1).
+It covers the repository health
+that every level of trust in agents rests on:
+fast, quiet, deterministic feedback,
+and intent that is written down.
 
 ## The trust ladder
 
-A repository holds the level it has earned
-on its baseline tasks.
-A level is earned when agents finish those tasks
+A repository holds the level
+at which agents finish its tasks
 with the human role in the table, and no more.
 
 | Level | Agents may | Human role |
@@ -38,12 +36,14 @@ with the human role in the table, and no more.
 | L3 | do maintenance in the background, as PRs | reviews |
 | L4 | merge low-risk change classes on evidence | spot checks, rollback |
 
-The task horizon is the largest task
-agents finish in the repository
-without a human stepping in.
-Phase 1 is done
-when the repository climbs a level
-on the same baseline tasks.
+An assessment estimates the level
+the repository's health supports,
+and names the findings that block the next one.
+Say it is an estimate, with the reasons.
+The team's experience with agents in the repository
+outweighs it:
+ask the user how agents have done there,
+and let that correct the estimate.
 
 ## Modes
 
@@ -66,11 +66,6 @@ and how to fix it.
 Read a reference when you reach its area,
 not up front.
 
-- **Baseline** (`references/baseline.md`).
-  Measuring how agents do on the repository's real past tasks,
-  and placing it on the ladder.
-  Read when the user asks for a baseline or a level,
-  or before claiming a fix raised one.
 - **Feedback loops** (`references/feedback-loops.md`).
   Setup, test, and run commands,
   check output, warnings, flaky tests,
@@ -82,11 +77,6 @@ not up front.
   decisions, and the agent instructions that point to them.
   Read for every assessment,
   and before writing or changing any of these documents.
-
-A full assessment covers feedback loops and intent.
-A baseline costs more,
-so run it when asked,
-or offer it at the end of an assessment.
 
 ## Who decides
 
@@ -186,9 +176,6 @@ whenever a tool can express the rule.
   Run it once in full,
   and repeat only the tests that failed or are suspected of flaking.
   Say so in the report.
-- **No closed PRs or issues to build a baseline from.**
-  Ask the user for a handful of representative tasks,
-  or skip the baseline and say so.
 - **No forge access** (`gh` or `glab` missing or not logged in).
   Use `git log` for the history,
   and ask the user to log in when PR review data is needed.
