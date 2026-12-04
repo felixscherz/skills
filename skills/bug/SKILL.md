@@ -1,18 +1,18 @@
 ---
 name: bug
-description: Use when the user brings a bug, an error, a failing test, a production incident, or a regression - an error message, a stack trace, a ticket, logs, or a description of what users saw - and asks what is wrong, why it happened, or to fix it. Covers finding the cause, proving it with a reproduction, and fixing it once the user accepts the diagnosis. Not for questions about code that works as intended.
+description: Use when the user brings a bug, an error, a failing test, a production incident, or a regression - an error message, a stack trace, a ticket, logs, or a description of what users saw - and asks what is wrong, why it happened, or to fix it. Covers finding the cause, proving it with a reproduction, and fixing it once the cause is proven. Not for questions about code that works as intended.
 ---
 
 # Bug
 
-I want to understand a bug before anyone fixes it.
+I want to understand why something broke
+before anyone fixes it.
 A fix without a known cause
 patches over the symptom,
 and the defect keeps producing failures somewhere else.
-So the work has two phases with a stop between them:
+So the work has two phases:
 first a diagnosis proven by a reproduction,
-then, once I accept it,
-the fix.
+then the fix.
 
 This holds even when I ask for a fix straight away.
 When I already say what the cause is,
@@ -46,7 +46,18 @@ not only the main branch.
 - When the expected behavior is unclear,
   ask me.
 
-Then stop and give me the diagnosis:
+Go on to the fix without stopping
+when the cause is proven:
+a reproducing test fails for the cause you name,
+one cause explains all the evidence,
+and nothing is left unexplained.
+The diagnosis then goes in the final reply.
+
+Stop and give me the diagnosis instead,
+and wait for me to accept it,
+when any of that does not hold,
+or when I asked only what is wrong or why it happened.
+The diagnosis holds:
 
 - the symptom,
   and the cause:
@@ -69,7 +80,8 @@ and what would settle it.
 
 ## Phase 2: fix
 
-Only once I accept the diagnosis.
+Once the cause is proven,
+or I have accepted the diagnosis.
 
 1. The reproduction becomes the failing test.
    Run it and show that it fails for the stated cause.
@@ -106,7 +118,8 @@ Only once I accept the diagnosis.
    When no check can catch it,
    propose a line for the repository's `AGENTS.md`.
 
-The reply states the bug, the cause,
+The reply states the bug,
+the diagnosis above,
 the fix and where it sits,
 the test output before and after the fix,
 and the follow-ups:
