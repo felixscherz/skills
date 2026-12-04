@@ -82,8 +82,9 @@ What survives usually takes one of three forms:
 - When a skill mostly explains the craft,
   ask whether it should exist at all.
 
-The `engineering` skill was split along this line:
+`engineering` was split along this line:
 one large package of playbooks and principles
-became a few small skills
-that hold only what I want from agents,
+became `bug`, `review`, `design`, `delegate`,
+`deepen`, `find-friction`, and `cleanup-worktrees`,
+which hold only what I want from agents,
 and the principles went away.

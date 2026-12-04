@@ -21,4 +21,4 @@ How this version differs:
 - It looks for the skill in `.agents/skills/verify-*/`,
   where `create-verification-skill` puts it.
 - It ships
-  through the engineering skill's Opening a PR playbook.
+  as a pull request in the repository's own way.

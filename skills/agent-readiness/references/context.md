@@ -36,7 +36,7 @@ and `AGENTS.md` points to it.
   with its own language its own `CONTEXT.md` at the root of its directory,
   with its own `docs/` and glossary beside it.
   The parent `CONTEXT.md` lists its bounded contexts, how they relate,
-  and links to each one's `CONTEXT.md` (see `domain-driven-design.md`).
+  and links to each one's `CONTEXT.md`.
 - Build it together.
   Propose the summary, features, and terms,
   and let the user correct them.

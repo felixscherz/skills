@@ -45,7 +45,7 @@ The options:
 
 - **One skill owns the reference,
   the others point to it by path**,
-  such as `../engineering/references/context.md`. Simple,
+  such as `../agent-readiness/references/context.md`. Simple,
   and it works while both skills are installed together,
   as everything from one repository is.
   The pointing skill should say what to do

@@ -17,7 +17,7 @@ ignore = [
   "engineering -> show-me",  # credit for the visuals in the PR description reference
   "software-factory -> design",  # the factory's own design/ role folder, not the design skill
   "skill-design -> agent-memory",  # an example AGENTS.md snippet in interfaces.md
-  "skill-design -> engineering",  # an example path in shared-material.md
+  "skill-design -> agent-readiness",  # an example path in shared-material.md
 ]
 
 # An agent memory can live inside an agent workspace,

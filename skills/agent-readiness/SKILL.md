@@ -1,6 +1,6 @@
 ---
 name: agent-readiness
-description: Use when the user asks to make a repository ready for coding agents, or to find out how well agents can work in it - what trips them up there (noisy test or tool output, flaky tests, tests that need network, secrets, or shared services, a warning backlog, no single command to set up, test, or run, no way to see a change working, old patterns agents keep copying, code that is hard to search or navigate, a vision, goals, non-goals, or invariants that are not written down), or which trust-ladder level its health supports - and when asked to fix such findings or turn repeated review comments into checks. Not for finding design friction in the code itself (engineering's survey), and not for adopting Groove in a Python codebase (groove).
+description: Use when the user asks to make a repository ready for coding agents, or to find out how well agents can work in it - what trips them up there (noisy test or tool output, flaky tests, tests that need network, secrets, or shared services, a warning backlog, no single command to set up, test, or run, no way to see a change working, old patterns agents keep copying, code that is hard to search or navigate, a vision, goals, non-goals, or invariants that are not written down), or which trust-ladder level its health supports - and when asked to fix such findings, turn repeated review comments into checks, or write or change a CONTEXT.md. Not for finding design friction in the code itself (find-friction), and not for adopting Groove in a Python codebase (groove).
 ---
 
 # Agent readiness
@@ -91,6 +91,11 @@ A full assessment covers all three.
   generated and vendored files in the way of search,
   very large files,
   and code paths a search cannot follow.
+  The shape of a `CONTEXT.md`,
+  the entry point that takes an agent to the right code
+  without searching,
+  is in `references/context.md`;
+  read it before writing or changing one.
 - **Intent** (`references/intent.md`).
   Vision, goals, non-goals, invariants, primitives,
   decisions, areas agents must not touch,
