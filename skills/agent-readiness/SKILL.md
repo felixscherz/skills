@@ -1,6 +1,6 @@
 ---
 name: agent-readiness
-description: Use when the user asks to make a repository ready for coding agents, or to find out how well agents can work in it - what trips them up there (noisy test or tool output, flaky tests, a warning backlog, no single command to set up, test, or run, errors that do not say how to fix them, a vision, goals, non-goals, or invariants that are not written down), or which trust-ladder level its health supports - and when asked to fix such findings. Not for finding design friction in the code itself (engineering's survey), and not for adopting Groove in a Python codebase (groove).
+description: Use when the user asks to make a repository ready for coding agents, or to find out how well agents can work in it - what trips them up there (noisy test or tool output, flaky tests, tests that need network, secrets, or shared services, a warning backlog, no single command to set up, test, or run, no way to see a change working, old patterns agents keep copying, code that is hard to search or navigate, a vision, goals, non-goals, or invariants that are not written down), or which trust-ladder level its health supports - and when asked to fix such findings or turn repeated review comments into checks. Not for finding design friction in the code itself (engineering's survey), and not for adopting Groove in a Python codebase (groove).
 ---
 
 # Agent readiness
@@ -10,7 +10,8 @@ not by the prose they are given.
 The checks, the test output, the types,
 and the patterns already in the code
 do most of the steering.
-A codebase that is noisy, flaky, or unclear about its direction
+A codebase that is noisy, flaky, hard to navigate,
+or unclear about its direction
 cannot be made up for with better prompts or skills:
 it needs fixing at the source.
 
@@ -19,7 +20,8 @@ to find what in a repository holds agents back,
 and, when asked, to fix it.
 It covers the repository health
 that every level of trust in agents rests on:
-fast, quiet, deterministic feedback,
+feedback an agent can get and trust on its own,
+code it can find its way around,
 and intent that is written down.
 
 ## The trust ladder
@@ -37,13 +39,21 @@ with the human role in the table, and no more.
 | L4 | merge low-risk change classes on evidence | spot checks, rollback |
 
 An assessment estimates the level
-the repository's health supports,
+the repository's health supports, up to L2,
 and names the findings that block the next one.
 Say it is an estimate, with the reasons.
 The team's experience with agents in the repository
 outweighs it:
 ask the user how agents have done there,
 and let that correct the estimate.
+
+L3 and L4 are not a health result.
+They depend on a risk policy,
+how reviews and rollbacks work,
+and how the team decides which changes may merge on evidence,
+none of which an assessment of the repository can see.
+Say that the repository's health allows them, or what blocks them,
+and leave the decision to the team.
 
 ## Modes
 
@@ -53,7 +63,8 @@ and let that correct the estimate.
   Ends in a report (`templates/report.md`).
 - **Address**.
   Only when the user asks to fix findings,
-  named or from an earlier report.
+  named or from an earlier report,
+  or to turn repeated review comments into checks.
   Fix one finding per change,
   and show the before and after.
 
@@ -65,18 +76,26 @@ how to prove a finding,
 and how to fix it.
 Read a reference when you reach its area,
 not up front.
+A full assessment covers all three.
 
 - **Feedback loops** (`references/feedback-loops.md`).
   Setup, test, and run commands,
-  check output, warnings, flaky tests,
-  error messages, types, and architecture checks.
-  Read for every assessment:
-  this is where most findings are.
+  tests that run without outside access,
+  flaky and untrustworthy tests,
+  check output, warnings,
+  seeing a change working,
+  types and architecture checks.
+  Most findings are here.
+- **Navigation** (`references/navigation.md`).
+  Old patterns next to new ones,
+  generated and vendored files in the way of search,
+  very large files,
+  and code paths a search cannot follow.
 - **Intent** (`references/intent.md`).
   Vision, goals, non-goals, invariants, primitives,
-  decisions, and the agent instructions that point to them.
-  Read for every assessment,
-  and before writing or changing any of these documents.
+  decisions, areas agents must not touch,
+  and the agent instructions that point to them.
+  Also read before writing or changing any of these documents.
 
 ## Who decides
 
@@ -104,6 +123,18 @@ not up front.
   no lowered thresholds,
   unless the user agrees to that specific change.
 
+## Rank findings
+
+Rank by how often agents hit a finding
+times what each hit costs.
+Noisy test output is hit on every task;
+a missing architecture check on a few.
+Tests that cannot run in a sandbox
+cost the whole verification step each time;
+a large file costs some context.
+Record both in each finding,
+so the user can see why the top three are on top.
+
 ## Fix at the source
 
 For each finding,
@@ -116,7 +147,7 @@ The higher rungs age better.
    A lint rule, an architecture test, a type,
    a deterministic test,
    quieter output,
-   an error message that says how to fix it.
+   an ignore file that keeps generated code out of search.
 2. **Written down in the repository.**
    Vision, invariants, decisions, a project playbook with its reasons,
    committed and reviewed like code.
@@ -140,7 +171,8 @@ whenever a tool can express the rule.
   the noisy command's output before and after,
   a planted violation the new check catches,
   a flaky test passing a repeated run
-  that failed before.
+  that failed before,
+  the test suite passing with the network turned off.
 - Make each change traceable to its reason.
   Name the finding in the commit message,
   with a `Prompted-by:` trailer
@@ -151,13 +183,26 @@ whenever a tool can express the rule.
   over adding new ones.
   Propose a new tool before adding it.
 
+### Turning review comments into checks
+
+When the user asks for it,
+read the review comments on recent merged PRs
+(`gh pr list --state merged`, then `gh api` for each PR's comments)
+and group them by the rule behind them.
+A group of three or more
+that a tool could check
+is a rung 1 fix;
+the rest are candidates for rung 2.
+This reads many threads,
+so it is not part of an assessment.
+
 ## When it is done
 
 - **Assess**:
   the report is delivered,
-  each finding has its evidence, its rung, and a rough size,
-  and the findings are ranked
-  by how much they cost agents on everyday tasks.
+  each finding has its evidence, how often agents hit it,
+  what it costs, its rung, and a rough size,
+  and the findings are ranked by frequency and cost.
   Offer to commit the report
   (default `docs/agent-readiness.md`)
   so the next assessment can compare against it.
@@ -172,10 +217,15 @@ whenever a tool can express the rule.
   That is the first finding, and the most important one.
   Record what you tried and where it failed,
   and assess what you can read without running it.
+- **The tests need a service, secret, or network you do not have.**
+  That is a finding, not a blocker.
+  Record which tests and what they need,
+  run the rest,
+  and do not ask the user for credentials to get past it.
 - **The test suite takes too long to run repeatedly.**
   Run it once in full,
   and repeat only the tests that failed or are suspected of flaking.
   Say so in the report.
 - **No forge access** (`gh` or `glab` missing or not logged in).
   Use `git log` for the history,
-  and ask the user to log in when PR review data is needed.
+  and ask the user to log in when PR or CI data is needed.

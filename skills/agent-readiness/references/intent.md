@@ -43,13 +43,27 @@ or in an agent's memory.
   Write the why, not only the steps:
   the reasons stay useful
   after the steps are outgrown.
+- **Areas agents must not touch.**
+  Production config, migrations that have already run,
+  published API contracts, generated files,
+  anything whose change needs a specific person.
+  Write the list down once,
+  and back it with a check where one fits:
+  CODEOWNERS for review,
+  a check that fails when a protected path changes without a label or approval.
+  This matters before any move towards background agents.
 - **Agent instructions.**
   A short root `AGENTS.md` (or the existing `CLAUDE.md`)
   with the commands,
   the non-obvious rules,
-  and pointers to the documents above,
+  and a pointer to `CONTEXT.md`.
+  `CONTEXT.md` is the index to the documents above,
   stating when to read each.
-  Per-directory files for areas with their own rules.
+  Harnesses read per-directory instruction files differently,
+  while an index works in all of them,
+  so prefer the index,
+  and add a per-directory file only for an area
+  whose rules apply to every edit there.
 
 Facts an agent discovered while working,
 such as a quirk of a dependency,
@@ -89,6 +103,9 @@ Then look for each of these:
   two names for one concept.
   Usually a primitive nobody wrote down.
   Show the instances.
+- **No list of protected areas.**
+  Ask what must not change without a specific person,
+  and check whether CODEOWNERS or a check already says so.
 - **Too much.**
   An `AGENTS.md` so long it restates the README,
   explains general best practice,

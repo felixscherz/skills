@@ -10,28 +10,31 @@ Previous assessment: <link or "none">.
 what holds agents back most in this repository,
 and the first three fixes.>
 
-Estimated ladder level: <L0-L4>, because <reasons>.
+Estimated ladder level: <L0-L2>, because <reasons>.
 Blocking the next level: <finding numbers>.
+L3 and L4: <what in the repository's health allows or blocks them; the decision is the team's>.
 
 ## Commands
 
-| Purpose | Command | Works from a fresh clone | Time | Lines on success |
+| Purpose | Command | Works in a fresh sandbox | Time | Lines on success |
 | --- | --- | --- | --- | --- |
 | Set up | | | | |
 | Check (all) | | | | |
 | Check (changed files) | | | | |
 | Test (one) | | | | |
-| Run | | | | |
+| Run, with seeded data | | | | |
+| Read a failed CI log | | | | |
 
 ## Findings
 
-Ranked by how much each costs agents on everyday tasks.
+Ranked by how often agents hit each, times what each hit costs.
 
 ### 1. <Finding in one line>
 
-- **Area**: feedback loops | intent
+- **Area**: feedback loops | navigation | intent
 - **Evidence**: <the command and an excerpt of its output, file and line, or the doc and the code that contradicts it>
-- **Cost to agents**: <what an agent does wrong or wastes because of it>
+- **Hit by**: every task | most tasks | some tasks | rare tasks
+- **Cost per hit**: <what an agent does wrong or wastes because of it>
 - **Fix**: <what to change>, rung <1 check | 2 written down | 3 one-off>
 - **Size**: small | medium | large
 - **Status**: open | fixed in <commit or PR>
