@@ -1,6 +1,6 @@
 ---
 name: session-insights
-description: User-invoked review of many past agent sessions, from Claude Code or opencode, that ends in a report with recommendations. Use when the user asks for insights from their sessions, to review past sessions or transcripts for a skill or a question, or to find the problems agents keep running into. Not for editing a skill (use author-skill).
+description: User-invoked review of many past agent sessions, from Claude Code or opencode, that ends in a report with recommendations. Use when the user asks for insights from their sessions, to review past sessions or transcripts for a skill or a question, or to find the problems agents keep running into. Not for the current session (reflect), and not for editing a skill (use author-skill).
 disable-model-invocation: true
 metadata:
   opencode/autoinvoke: false
