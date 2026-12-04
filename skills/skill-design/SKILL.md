@@ -25,6 +25,13 @@ and this file says when to read it.
   A skill is designed around the situation that should load it;
   the description is that situation written down,
   with its boundaries against neighbouring skills.
+- **Deciding what a skill should say at all,
+  so it stays useful as models get better** -
+  read `references/durability.md`.
+  Keep what is about the user:
+  gates, output shapes, and named workflows.
+  Leave out the craft a better model already knows,
+  and leave codebase conventions to the codebase.
 - **A step has one correct answer** - read `references/scripts.md`. Put it in a script
   with an interface an agent can use without reading the source,
   and keep dependency checks in the failure path.
@@ -46,9 +53,10 @@ and this file says when to read it.
   and resolving the implementation at run time,
   and keeps a catalog of resolution patterns.
 
-For a new skill, `triggers.md` comes first:
-it decides whether the skill should exist
-and what shape it takes.
+For a new skill, `triggers.md` and `durability.md` come first:
+they decide whether the skill should exist,
+what shape it takes,
+and what it should say.
 
 ## Adding a topic
 
