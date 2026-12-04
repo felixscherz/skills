@@ -53,8 +53,11 @@ and where notes overlap or disagree.
 - **Forget**:
   notes about code that no longer exists,
   answered questions,
-  explorations a later decision made pointless.
-  The git history keeps them.
+  explorations a later decision made pointless,
+  and items in `MEMORY.md`'s "Now" that are done.
+  Day notes stay:
+  they are the record of earlier sessions.
+  The git history keeps the rest.
 - **Propose direction**:
   look for patterns across explorations, questions, and dead ends,
   such as the same trap hit three times,

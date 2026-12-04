@@ -15,6 +15,7 @@ Every note has one type in its frontmatter.
 | `decision` | what was decided, why, and what was turned down | never; a new decision supersedes it |
 | `exploration` | what was tried and what came of it, including dead ends | written once, then corrected only |
 | `question` | something nobody has answered yet, or a proposal | until answered, then folded into another note |
+| `day` | the sessions of one day: what was asked, done, decided, and left open | during that day, then only corrected |
 
 A dead end is worth as much as a success:
 it saves the next agent from trying again.
@@ -28,7 +29,8 @@ By default, one folder per type:
 
 ```
 <root>/
-  README.md        entry point
+  MEMORY.md        entry point: now, recent days, the map
+  days/
   direction/
   areas/
   decisions/
@@ -46,6 +48,8 @@ the folder only helps browsing.
   `decisions/2026-11-cache-in-front-of-pricing.md`,
   `explorations/2026-11-batch-imports-with-duckdb.md`.
   Date decisions and explorations by month in the name.
+  A day note is named by its date alone:
+  `days/2026-11-28.md`.
 - One topic per note.
   Start with the fact or the decision,
   then the why.

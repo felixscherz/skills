@@ -54,3 +54,18 @@ that would make a project's docs worse.
   A memory can live inside a workspace
   or entirely on its own,
   so neither assumes the other.
+- **`MEMORY.md` is the entry point, and agents keep it up to date.**
+  It says where things stand now
+  and points to the day notes of recent sessions.
+  It replaced a `README.md`
+  that only mapped the memory,
+  when the memory had no place
+  for what was done and what is open.
+- **One day note per date records earlier conversations.**
+  `MEMORY.md` is the part agents maintain;
+  day notes are for looking back,
+  so they stay when dreaming prunes the rest.
+- **Care rules instead of review.**
+  The memory is not reviewed like code,
+  so the skill itself forbids secrets and personal data
+  and asks for guesses to be marked.

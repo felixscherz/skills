@@ -14,7 +14,7 @@ into docs a person can rely on.
 2. Take only what has settled:
    current area notes
    and decisions that are not superseded.
-   Leave out explorations, dead ends, and open questions,
+   Leave out day notes, explorations, dead ends, and open questions,
    unless the user wants them in.
 3. Check every claim against the code
    before it goes into the docs.

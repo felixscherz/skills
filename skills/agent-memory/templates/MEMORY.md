@@ -1,8 +1,16 @@
 # Agent memory: {{project-name}}
 
-Shared memory for agents working on {{project-name}}.
-Written by agents, for agents.
+Memory for {{owner}}'s agents working on {{project-name}}.
+Written by agents, for agents, and kept up to date by them.
 Docs for people live in {{docs location}}.
+
+## Now
+
+- [{{open ticket, PR, or piece of work}}]({{link}}) - {{one line: where it stands}}
+
+## Recent days
+
+- [{{YYYY-MM-DD}}](days/{{YYYY-MM-DD}}.md) - {{one line}}
 
 ## The project
 

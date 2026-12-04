@@ -10,7 +10,7 @@ are decided outside this skill.
 
 1. `git init` the folder,
    or clone the remote the user gives into it.
-2. Fill `templates/README.md` into `<root>/README.md`
+2. Fill `templates/MEMORY.md` into `<root>/MEMORY.md`
    with the user:
    what the project is,
    its repositories,
