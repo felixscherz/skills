@@ -31,6 +31,27 @@ which fails on an undeclared dependency or a broken contract.
 Install it once per clone with `prek install`,
 and never skip it with `--no-verify`.
 
+## Keep a skill's background in its DESIGN.md
+
+A skill's `SKILL.md` is for the agent that runs it.
+The idea behind the skill,
+what it deliberately leaves out and why,
+and the decisions that shaped it
+go in `DESIGN.md` next to it,
+for the agent that changes it.
+`SKILL.md` never links to `DESIGN.md`,
+so running the skill does not load it.
+
+- Read a skill's `DESIGN.md` before changing the skill,
+  when it has one.
+- When a change goes against the idea,
+  or adds what it says to leave out,
+  say so and ask me.
+- When a change settles a question about the skill's direction,
+  record the decision in `DESIGN.md` in the same commit.
+- A skill whose idea its `SKILL.md` already makes plain
+  needs no `DESIGN.md`.
+
 ## Integrate a finished change
 
 Work on a branch as usual,

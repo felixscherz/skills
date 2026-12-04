@@ -27,6 +27,10 @@ Boundaries and mentions are not, and are listed only with --mentions.
 A reference the patterns misread, such as a credit written as
 "the `x` skill", goes in the contracts file's ignore list as "a -> b".
 
+A skill's DESIGN.md is skipped: it records the background for whoever
+changes the skill, is never loaded when the skill runs,
+and names neighbouring skills to explain decisions, not to use them.
+
 Usage:
   scripts/check-skill-deps             check, exit 1 on any error
   scripts/check-skill-deps --mentions  also list boundaries and mentions
@@ -159,7 +163,7 @@ def find_references(
     patterns = {name: re.compile(name_pattern(name)) for name in skills}
     references = []
     for path in sorted(SKILLS_DIR.rglob("*")):
-        if not path.is_file():
+        if not path.is_file() or path.name == "DESIGN.md":
             continue
         source = owner_of(path, skills)
         if source is None:
