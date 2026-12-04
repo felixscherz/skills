@@ -1,6 +1,6 @@
 ---
 name: agent-workspace
-description: Use when the user wants to create, join, or change an agent workspace - one folder per owner (a person or an agent) that holds a project's repositories, pi harness configuration, and launcher, versioned as a blueprint repository with a workspace.toml - or asks to set one up for a teammate or an agent, clone the repositories a workspace is missing, add a repository, or change its AGENTS.md, launcher, skills, or pi configuration. Not needed for ordinary work inside a workspace, whose AGENTS.md explains everything; not for a software factory (software-factory).
+description: Use when the user wants to create, join, or change an agent workspace - one folder per owner (a person or an agent) that holds a project's repositories, pi harness configuration, and launcher, versioned as a blueprint repository with a workspace.toml - or asks to set one up for a teammate or an agent, clone the repositories a workspace is missing, add a repository, or change its AGENTS.md, launcher, skills, or pi configuration. Not needed for ordinary work inside a workspace, whose AGENTS.md explains everything.
 ---
 
 # Agent workspace

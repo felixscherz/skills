@@ -338,8 +338,6 @@ Do not invent findings to fill the report.
 ## Report
 
 Write the report to the agreed path.
-When the user asks for HTML,
-use `html-communication`.
 Keep session IDs as evidence,
 but do not include sensitive content or private URLs.
 It holds:

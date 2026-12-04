@@ -12,9 +12,6 @@
 # so keep the list short and say why for each entry.
 
 ignore = [
-  "benchmarking-the-harness -> bug",  # an example instruction line a benchmark layer removes
-  "create-benchmark -> bug",  # an example trace expectation
-  "software-factory -> design",  # the factory's own design/ role folder, not the design skill
   "skill-design -> agent-memory",  # an example AGENTS.md snippet in interfaces.md
   "skill-design -> agent-readiness",  # an example path in shared-material.md
 ]

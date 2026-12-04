@@ -1,7 +1,0 @@
-#!/bin/sh
-# The factory command. The engine lives in the software-factory skill;
-# this shim pins which copy this factory uses and where the factory is,
-# so it works from any folder, including task workspaces.
-FACTORY_ROOT="${FACTORY_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
-export FACTORY_ROOT
-exec python3 -I "{{skill_script}}" "$@"
