@@ -17,6 +17,10 @@ and keep the change in line with the idea behind it.
 
 ## Read when
 
+- Designing a new skill,
+  or when a task raises a question of scope
+  (whether a skill, a section, or a dependency belongs here):
+  `docs/vision.md`
 - Deciding what a skill should say,
   or adding a preference to a way-of-working skill:
   `skills/skill-design/references/durability.md`
@@ -38,10 +42,8 @@ and keep the change in line with the idea behind it.
 
 ## The core skills
 
-All three answer one question from different sides:
-how do I get good work out of agents
-that do most of the work
-while I am not looking?
+All three answer the question in `docs/vision.md`
+from different sides.
 The way-of-working skills shape the agent:
 they tell it what I want to see
 and where it waits for me.
