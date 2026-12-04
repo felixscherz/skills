@@ -2,4 +2,5 @@
 .envrc.local
 .direnv/
 repositories/
-.worktrees/
+worktrees/
+cos/memory/

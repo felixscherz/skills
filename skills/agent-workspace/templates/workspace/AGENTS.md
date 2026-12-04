@@ -15,6 +15,18 @@ such as branches and pull requests.
 Whatever another workspace needs to know
 goes there.
 
+## Who works here
+
+- **The Chief of Staff** runs in `cos/`
+  and reads `cos/AGENTS.md` as well as this file.
+  It talks with the owner,
+  keeps the long-term memory,
+  and hands tasks to workers.
+  It does no feature work itself.
+- **A worker** is an agent the Chief of Staff starts for one task.
+  It works only in the task's worktrees,
+  which its brief names.
+
 ## Layout
 
 The workspace has three layers.
@@ -23,62 +35,62 @@ Environment: what a shell in the workspace gets.
 
 - `.envrc`: loads `.envrc.local` when direnv is on.
 
-Repositories: the project's repositories, and your work on them.
+Repositories: the project's repositories, and the work on them.
 
 - `workspace.toml`: the project's repository inventory.
   Clone repositories when a task needs them.
-- `repositories/<repo>/`: clones of the project's repositories.
-  They are the base for task worktrees.
+- `repositories/<repo>/`: clean clones of the project's repositories,
+  on their default branch.
+  They are read-only references and the base for task worktrees.
   Never change, switch branches, or commit in them.
-- `.worktrees/<task>/<repo>/`: task worktrees.
+- `worktrees/<task>/<repo>/`: task worktrees,
+  created for a task and removed when it is done.
   All code changes happen here.
   Read a repository's own `AGENTS.md` or `CLAUDE.md` before changing it.
+- `bin/create-worktree`, `bin/cleanup-worktree`: create and remove them.
 
 Agent context: what you are told and what you may reach.
 
 - `AGENTS.md`: this file.
+- `cos/AGENTS.md`: the Chief of Staff's instructions.
+- `cos/memory/`: the Chief of Staff's memory.
 - `.agents/skills/`: the project's skills.
 - Each supported harness's project configuration,
   such as `.mcp.json`: the project's MCP servers and settings.
 - `.envrc.local`: this workspace's owner, git identity, and credentials.
 
-`.envrc.local`, `repositories/`, and `.worktrees/`
+`.envrc.local`, `repositories/`, `worktrees/`, and `cos/memory/`
 belong to this workspace and are git-ignored.
 Everything else is the blueprint,
 shared by every workspace of the project:
 change it only when asked,
 and keep it true for all of them.
 
-## Work on a task
+## Task worktrees
 
-Give the task a short kebab-case name, such as `fix-login`,
-and create one worktree for each repository it touches,
+A task has a short kebab-case name, such as `fix-login`,
+and one worktree for each repository it touches,
 on the branch `$WORKSPACE_OWNER/<task>`
 from the remote's default branch.
 The owner in the branch name keeps branches from different workspaces apart.
-Run from the workspace root:
 
 ```sh
-repo=<repo>; task=<task>
-[ -d "repositories/$repo" ] || git clone "<url from workspace.toml>" "repositories/$repo"
-git -C "repositories/$repo" fetch origin
-git -C "repositories/$repo" worktree add -b "$WORKSPACE_OWNER/$task" \
-  "$PWD/.worktrees/$task/$repo" \
-  "$(git -C "repositories/$repo" symbolic-ref --short refs/remotes/origin/HEAD)"
+bin/create-worktree <task> <repo>...   # prints each worktree's path
+bin/cleanup-worktree <task> [<repo>...]
 ```
 
-When the branch or the folder already exists,
-it belongs to a task already in progress:
+`create-worktree` clones a missing repository from `workspace.toml`,
+and refuses when the task's branch or folder already exists:
+that task is in progress;
 continue it if it is yours,
 otherwise pick another name.
+`cleanup-worktree` keeps a worktree
+that has uncommitted changes
+or commits on no remote branch,
+and says so.
+Report those instead of forcing.
 This layout is the convention for worktrees in this workspace;
 it replaces any other worktree location you know of.
-
-Leave a task's worktrees in place until the user asks to remove them,
-then `git -C repositories/<repo> worktree remove "$PWD/.worktrees/<task>/<repo>"`
-from the workspace root,
-which refuses when there are uncommitted changes.
-Report those instead of forcing.
 
 ## Tools
 

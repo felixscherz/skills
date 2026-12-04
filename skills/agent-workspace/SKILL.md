@@ -1,6 +1,6 @@
 ---
 name: agent-workspace
-description: Use when the user wants to create, join, or change an agent workspace - one folder per owner (a person or an agent) with a standard layout for a project's repositories, task worktrees, and agent context, versioned as a blueprint repository with a workspace.toml - or asks to set one up for a teammate or an agent, clone the repositories a workspace is missing, add a repository, or change its AGENTS.md, skills, MCP servers, or harness configuration. Not needed for ordinary work inside a workspace, whose AGENTS.md explains everything.
+description: Use when the user wants to create, join, or change an agent workspace - one folder per owner (a person or an agent) with a standard layout for a project's repositories, task worktrees, and agent context, run by a Chief of Staff agent that delegates tasks to workers in their own worktrees, versioned as a blueprint repository with a workspace.toml - or asks to set one up for a teammate or an agent, clone the repositories a workspace is missing, add a repository, or change its AGENTS.md, how its Chief of Staff works, skills, MCP servers, or harness configuration. Not needed for ordinary work inside a workspace, whose AGENTS.md explains everything.
 ---
 
 # Agent workspace
@@ -21,6 +21,11 @@ and discard it after publishing its work.
 Each workspace has its own checkouts and credentials.
 Workspaces never share files;
 they meet at the remotes of the repositories.
+
+Inside a workspace,
+a Chief of Staff agent works with the owner
+and hands each task to a worker
+in its own task worktrees.
 
 A workspace is a place to work, not a sandbox.
 The owner's own harness, configuration, and logins
@@ -43,8 +48,16 @@ apply inside it as anywhere else.
   listed in `workspace.toml`
   and cloned into `repositories/`.
 - **Task worktree**: a git worktree of one repository for one task,
-  at `.worktrees/<task>/<repository>/`,
+  at `worktrees/<task>/<repository>/`,
   on the branch `<owner>/<task>`.
+  Created and removed with `bin/create-worktree` and `bin/cleanup-worktree`.
+- **Chief of Staff**: the agent the owner talks with,
+  started in `cos/`.
+  It keeps the workspace's memory in `cos/memory/`
+  and delegates each task to a worker.
+  It does no feature work itself.
+- **Worker**: a subagent the Chief of Staff starts for one task,
+  working only in that task's worktrees.
 
 ## Three layers
 
@@ -59,8 +72,8 @@ that tells you what to edit and how to apply it.
 | Layer | Holds | Blueprint | Own, git-ignored | Changes |
 | --- | --- | --- | --- | --- |
 | **Environment** | the variables a shell in the workspace gets | `.envrc` | none | rarely, for the whole project |
-| **Repositories** | the repository inventory and per-task checkouts | `workspace.toml` | `repositories/`, `.worktrees/` | per task; checkouts are disposable |
-| **Agent context** | what agents are told and what they may reach: instructions, skills, MCP servers, identity, credentials | `AGENTS.md`, `.agents/skills/`, each harness's project configuration, `.envrc.local.template` | `.envrc.local` | as the project's way of working changes |
+| **Repositories** | the repository inventory and per-task checkouts | `workspace.toml`, `bin/` | `repositories/`, `worktrees/` | per task; checkouts are disposable |
+| **Agent context** | what agents are told, remember, and may reach: instructions, memory, skills, MCP servers, identity, credentials | `AGENTS.md`, `cos/AGENTS.md`, `.agents/skills/`, each harness's project configuration, `.envrc.local.template` | `cos/memory/`, `.envrc.local` | as the project's way of working changes |
 
 ## Layout
 
@@ -73,11 +86,15 @@ acme/                        a workspace
 
   # Repositories
   workspace.toml             blueprint: project name, repositories
-  repositories/<repo>/       own clones of the repositories
-  .worktrees/<task>/<repo>/  own task worktrees
+  bin/create-worktree        blueprint: create a task's worktrees
+  bin/cleanup-worktree       blueprint: remove a finished task's worktrees
+  repositories/<repo>/       own clean clones, read-only references
+  worktrees/<task>/<repo>/   own task worktrees
 
   # Agent context
-  AGENTS.md                  blueprint: how to work here
+  AGENTS.md                  blueprint: how to work here, for every agent
+  cos/AGENTS.md              blueprint: the Chief of Staff's instructions
+  cos/memory/                own: the Chief of Staff's agent memory
   .agents/skills/            blueprint: the project's skills, when needed
   .claude/skills             blueprint: a link to ../.agents/skills, for Claude Code
   .mcp.json, ...             blueprint: each harness's project configuration, when needed
@@ -87,7 +104,7 @@ acme/                        a workspace
 
 What is shared is in the blueprint;
 what belongs to one owner is git-ignored.
-The paths `repositories/`, `.worktrees/`, and `.agents/skills/` are fixed,
+The paths `repositories/`, `worktrees/`, `bin/`, `cos/`, and `.agents/skills/` are fixed,
 and every harness the team uses finds the same agent context,
 so skills, MCP configuration, and instructions
 can rely on them across workspaces.
@@ -134,7 +151,8 @@ For a project that has no blueprint yet.
    - the project's name
    - its repositories: name and clone URL
    - the harnesses the team uses
-2. Create the folder, `git init` it,
+2. Create the folder, or use the one the user names,
+   `git init` it,
    and copy `templates/workspace/` into it,
    dotfiles included:
    `cp -R templates/workspace/. <path>`.
@@ -143,10 +161,17 @@ For a project that has no blueprint yet.
    For Claude Code,
    link its skills folder to the shared one:
    `mkdir -p .claude && ln -s ../.agents/skills .claude/skills`.
-3. Commit the blueprint.
-4. Join it as its first owner:
+3. When the folder already holds git repositories,
+   move each into `repositories/`
+   and add it to `workspace.toml`
+   with its `origin` URL.
+   Move only a clean checkout of its default branch;
+   for one with uncommitted changes, other local branches, or unpushed commits,
+   tell the user and leave it where it is.
+4. Commit the blueprint.
+5. Join it as its first owner:
    continue at step 2 of Join a workspace.
-5. Tell the user to add a remote for the blueprint and push it,
+6. Tell the user to add a remote for the blueprint and push it,
    so others can join.
 
 ## Join a workspace
@@ -166,8 +191,13 @@ or a second workspace of my own.
    and a token scoped to what it may do,
    so its commits and pull requests show who made them.
 3. Sync the repositories needed for the task (see Sync).
-4. Tell the user to run `direnv allow` once,
-   then start their harness at the workspace root.
+4. Set up an agent memory in `cos/memory/`
+   for the Chief of Staff.
+   It is this workspace's own and has no remote unless the owner adds one.
+   `cos/AGENTS.md` already tells the Chief of Staff where it is.
+   Skip this for a disposable workspace.
+5. Tell the user to run `direnv allow` once,
+   then start their harness in `cos/` to work with the Chief of Staff.
    A harness started outside a direnv shell
    does not get the workspace's identity and credentials.
 
@@ -184,7 +214,10 @@ they meet at the remotes.
 - Supply the owner, git identity, and scoped credentials noninteractively,
   and load them without direnv:
   `set -a; . ./.envrc.local; set +a`
-  before starting the harness at the workspace root.
+  before starting the harness.
+  The run's agent works as a worker on one task:
+  it creates the task's worktrees with `bin/create-worktree`
+  and needs no Chief of Staff or memory.
   Clone only the repositories the task needs.
   Use explicit refs when replaying a task, and record the revisions the run used.
 - Keep each change in the repository it belongs to.
@@ -242,7 +275,9 @@ and never point two workspaces at one clone.
   Other workspaces clone it with Sync after they pull.
 - **Clone what is missing**: see Sync.
 - **Task worktrees** need no change here:
-  the workspace's `AGENTS.md` tells agents how to create and remove them.
+  agents create and remove them with the scripts in `bin/`,
+  which the workspace's `AGENTS.md` explains.
+  Change those scripts in the blueprint only when every workspace should get the change.
 
 ### Agent context
 
@@ -252,6 +287,11 @@ Takes effect on the next harness start.
   edit `AGENTS.md`.
   It is read by every agent in every workspace of the project,
   so keep it short and true for all of them.
+- **Change how the Chief of Staff works**,
+  such as how it delegates or what it keeps in memory:
+  edit `cos/AGENTS.md`.
+  What one Chief of Staff remembers
+  is in its own `cos/memory/`, not in the blueprint.
 - **Skills**:
   in `.agents/skills/<name>/`,
   which Claude Code reads through the `.claude/skills` link.
