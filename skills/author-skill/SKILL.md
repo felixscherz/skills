@@ -22,10 +22,7 @@ This skill covers where a skill lives
 and how its file is shaped.
 For what a skill should say and depend on,
 such as tools or paths that differ between users,
-there is the user-invoked `skill-design` skill.
-When a skill you are writing
-depends on such things,
-suggest the user run it.
+load the `skill-design` skill.
 
 ## Global or project-local
 

@@ -1,9 +1,6 @@
 ---
 name: skill-design
 description: How to design what an Agent Skill says and depends on, beyond its file format. Use when planning a new skill or reshaping an existing one - deciding what deserves to be its own skill and what its description should trigger on, moving deterministic steps into scripts, stating what the skill assumes, who decides what, and when it is done, sharing material across skills, or making a skill work when the tools, services, or paths it needs differ between users, machines, repositories, or teams. For where skills live and the SKILL.md format, use author-skill.
-disable-model-invocation: true
-metadata:
-  opencode/autoinvoke: false
 ---
 
 # Designing skills
