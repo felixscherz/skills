@@ -1,6 +1,6 @@
 ---
 name: handoff
-description: Write a handoff prompt that carries the useful context of the current session into a fresh agent session the user starts by pasting it in. Use when the user says "handoff", "hand this off", "write a prompt for a new session", "summarize this for the next agent", or wants to continue the work with a clean context. Not for summaries meant for humans (PR descriptions, status updates).
+description: Write a handoff prompt that carries the useful context of the current session into a fresh agent session the user starts by pasting it in. Use when the user says "handoff", "hand this off", "write a prompt for a new session", "summarize this for the next agent", or wants to continue the work with a clean context. Not for summaries meant for humans (PR descriptions, status updates), or for catching the user up (catch-me-up).
 argument-hint: "[what the next session should do]"
 ---
 
