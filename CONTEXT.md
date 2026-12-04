@@ -12,7 +12,8 @@ Three groups carry what I think and care about,
 and they matter more than the rest:
 `skill-design`, my way-of-working skills, and `groove`.
 When a change touches one of them,
-read its section below first,
+read its section below
+and the skill's `DESIGN.md` first,
 and keep the change in line with the idea behind it.
 
 ## Read when
@@ -56,53 +57,14 @@ so that they hold up as they grow and get shared.
 
 `skills/skill-design/`
 
-A skill is more than a markdown file.
-It is a kind of software,
+A skill is a kind of software,
 and the ideas I use to design code apply to it:
-interfaces and implementations,
-contracts,
-dependencies,
+interfaces, contracts, dependencies,
 and one home for each fact.
-This is where I write down how I want to think about skills,
-and how I want agents to think about them,
-once they stop being single files:
-skills that come as a package,
-reference each other,
-depend on each other,
-or run for people and machines
-where the tools and paths differ.
-
-- A skill is designed around the situation that should load it.
-  Its description is that situation written down,
-  with its boundaries against neighbouring skills
-  (`references/triggers.md`).
-- A skill holds what a much better model
-  would still need to be told:
-  what is about me,
-  not the craft, and not one codebase's conventions
-  (`references/durability.md`).
-- A skill says what it needs in domain verbs,
-  such as "open a merge request",
-  and a binding outside the skill says how that is done here
-  (`references/interfaces.md`).
-- A skill states what it assumes,
-  who decides what,
-  and when it is done
-  (`references/contracts.md`).
-- Guidance lives in one skill or reference,
-  and every other skill that needs it points there
-  instead of keeping a copy
-  (`references/shared-material.md`).
-- A step with one correct answer is a script,
-  with an interface an agent can use without reading the source
-  (`references/scripts.md`).
-
 `author-skill` covers the mechanics:
 where a skill lives and how its file is shaped.
-`skill-design` covers what a skill says
-and what it may assume.
-New ideas about skills in general go here
-as a new reference.
+The idea and the decisions behind it
+are in `skills/skill-design/DESIGN.md`.
 
 ### My way of working: what I want from agents
 
@@ -164,55 +126,12 @@ not about the craft or one codebase.
 
 Experimental.
 A way to design Python applications
-that AI agents build and maintain.
-It starts from a question:
-if agents do 95% of the development work,
-how do I set up the codebase
-so they make the right decisions on their own?
-The answer it tries is to put the right decisions
-into the structure of the codebase:
-one name per concept,
-one obvious home for every piece of code,
-and every dependency on the outside world
-visible in a signature.
-As with Lauren Tan's Dune,
-the shortcut should be the only correct path.
-
-Groove stands on its own.
-A project can adopt it
-without any of my workflow skills,
-and an agent working there
-gets everything Groove asks for from Groove alone.
-So Groove depends on none of them,
-not even through an optional pointer,
+that AI agents build and maintain,
+by putting the right decisions
+into the structure of the codebase.
+It stands on its own:
+a project adopts it without any of my workflow skills,
+so Groove depends on none of them,
 and `skill-contracts.toml` checks that.
-
-Agents take feedback differently from people,
-and Groove is built around that:
-
-- **A rule in CI holds,
-  a rule in prose drifts.**
-  Each agent session reads prose a little differently,
-  so every mechanical rule becomes a check
-  in one command.
-- **Error messages point to the fix.**
-  An agent acts on a message right away,
-  so every check says how to fix what it found,
-  not only what is wrong.
-- **Strictness is cheap.**
-  A rule that would wear a human down,
-  firing again and again,
-  costs an agent nothing.
-  Groove can be stricter than a team of people would put up with,
-  and uses that.
-- **Rules graduate.**
-  A rule starts as a review question
-  and moves into a check
-  once it has proved useful
-  and a tool can express it.
-
-Its principles are still being tested.
-Agents report where a rule was unclear,
-cost more than it gave,
-or could be checked but is not,
-and that feedback shapes the next version.
+The idea and the decisions behind it
+are in `skills/groove/DESIGN.md`.
