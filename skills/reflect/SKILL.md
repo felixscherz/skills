@@ -5,7 +5,7 @@ disable-model-invocation: true
 argument-hint: "[what to focus on]"
 metadata:
   opencode/autoinvoke: false
-  depends-on: author-skill skill-design
+  depends-on: skill-design
 ---
 
 # Reflect
@@ -132,7 +132,6 @@ The `source_type` of each skill says where to edit it:
   at `skill_path` when given.
 - `github` from my own skills repository:
   edit it there,
-  as the `author-skill` skill describes,
   and follow that repository's `AGENTS.md`
   for branching, committing, and installing.
 - `github` from anyone else:
@@ -142,7 +141,7 @@ The `source_type` of each skill says where to edit it:
   that says how to use it here.
 - `unknown`: ask me where its source is.
 
-Use the `author-skill` skill
+Use the `skill-design` skill
 for every edit to a skill.
 
 ## The proposal

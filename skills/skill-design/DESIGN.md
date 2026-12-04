@@ -50,10 +50,12 @@ and `SKILL.md` says when to read each.
 
 ## What it leaves out
 
-- **Where a skill lives and how its file is shaped.**
-  That is `author-skill`.
-  `skill-design` covers what a skill says
-  and what it may assume.
+- **The SKILL.md format.**
+  A model knows it;
+  only the description needs design,
+  and `references/triggers.md` covers it.
+- **How this repository installs skills.**
+  Its `README.md` and `AGENTS.md` say that.
 
 ## Decisions
 
@@ -66,6 +68,21 @@ and `SKILL.md` says when to read each.
   It was user-invoked at first;
   now an agent planning or reshaping a skill
   loads it without being asked.
+- **It took over `author-skill`'s harness settings**
+  when that skill was retired
+  (`references/harnesses.md`).
+  The rest of `author-skill` repeated this repository's
+  `README.md` and `AGENTS.md`,
+  or the SKILL.md format a model already knows.
+  What survived is a fact about my setup:
+  each harness sets behavior such as user-invoked only
+  its own way.
+- **Skills install flat, without namespace folders.**
+  Namespaces were meant to prevent name collisions (`02c8e70`),
+  but `npx skills` installs every skill flat,
+  so namespaced skills would collide anyway.
+  They were dropped the next day (`26b1f2f`),
+  and may come back.
 - **A workspace's instructions file is a binding** (`0d22482`).
   A workspace's `AGENTS.md` can say how a domain verb is done there,
   so a skill does not need to know.

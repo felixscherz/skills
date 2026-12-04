@@ -35,9 +35,9 @@ and keep the change in line with the idea behind it.
   keep the contracts in `skill-contracts.toml`,
   and run `scripts/check-skill-deps`
   (`--graph` prints the graph as Mermaid)
-- Authoring or changing any skill:
-  the `author-skill` skill
-  (`skills/author-skill/SKILL.md`)
+- Deciding where a skill lives,
+  or making it user-invoked only:
+  `skills/skill-design/references/harnesses.md`
 - Picking up an unfinished idea for this repository:
   `docs/ideas/`
 
@@ -61,8 +61,6 @@ A skill is a kind of software,
 and the ideas I use to design code apply to it:
 interfaces, contracts, dependencies,
 and one home for each fact.
-`author-skill` covers the mechanics:
-where a skill lives and how its file is shaped.
 The idea and the decisions behind it
 are in `skills/skill-design/DESIGN.md`.
 

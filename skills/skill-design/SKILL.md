@@ -1,14 +1,13 @@
 ---
 name: skill-design
-description: How to design what an Agent Skill says and depends on, beyond its file format. Use when planning a new skill or reshaping an existing one - deciding what deserves to be its own skill and what its description should trigger on, moving deterministic steps into scripts, stating what the skill assumes, who decides what, and when it is done, sharing material across skills, or making a skill work when the tools, services, or paths it needs differ between users, machines, repositories, or teams. For where skills live and the SKILL.md format, use author-skill.
+description: How to design what an Agent Skill says and depends on, beyond its file format. Use when planning a new skill or reshaping an existing one - deciding what deserves to be its own skill and what its description should trigger on, moving deterministic steps into scripts, stating what the skill assumes, who decides what, and when it is done, sharing material across skills, making a skill work when the tools, services, or paths it needs differ between users, machines, repositories, or teams, or deciding where a skill lives and making it behave the same in every harness, such as making it user-invoked only.
 ---
 
 # Designing skills
 
-`author-skill` covers where a skill lives
-and how its file is shaped.
-This skill covers what the skill should say
-and what it may assume about the world it runs in.
+This skill covers what a skill should say,
+what it may assume about the world it runs in,
+and how it behaves the same in every harness.
 It is a collection of design guidance
 that grows over time:
 each topic lives in its own reference,
@@ -49,6 +48,12 @@ and this file says when to read it.
   It describes writing the skill against an interface
   and resolving the implementation at run time,
   and keeps a catalog of resolution patterns.
+- **Deciding where a skill lives,
+  or making it user-invoked only
+  or setting any other harness-level behavior** -
+  read `references/harnesses.md`.
+  Set it for every harness,
+  or they behave differently.
 
 For a new skill, `triggers.md` and `durability.md` come first:
 they decide whether the skill should exist,

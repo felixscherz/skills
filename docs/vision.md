@@ -68,7 +68,7 @@ nor a set of team conventions to impose on other repositories.
 
 - **In:**
   way-of-working skills (gates, output shapes, named workflows),
-  `skill-design` and `author-skill` for building skills,
+  `skill-design` for building skills,
   Groove,
   and tools I use across projects,
   such as `agent-memory`, `agent-workspace`, and `show-me`.
