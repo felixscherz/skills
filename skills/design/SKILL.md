@@ -23,6 +23,17 @@ which is the hand-off to whoever builds it.
   by reading code or running a throwaway experiment
   outside the repository.
   Do not ask me what you can observe.
+- I tend to think through the happy path
+  and gloss over the failure path.
+  Push me on it.
+  What a user or caller sees when something fails,
+  what state their data is left in,
+  and what may be lost or retried
+  are requirements, and mine to decide:
+  ask about them at the start,
+  even when the request does not mention failure.
+  How failures are detected, contained, and recovered from
+  is yours.
 - A design that needs a broad change,
   such as a new framework,
   a new architectural pattern,
@@ -38,7 +49,15 @@ the domain concepts and their names.
 Then each decision,
 with its reason
 and the main alternative it beat.
+Design the failure path with the happy path,
+not after it.
+For each step that can fail
+in a way that changes the design,
+say what fails,
+what the system does,
+and what state it leaves behind.
 Say how the design will be verified,
+failure paths included,
 and what becomes a follow-up rather than part of this design.
 Name every choice that needs my approval,
 and ask whether the design is valid.
@@ -79,6 +98,7 @@ not in which steps.
   may adapt to what they find in the code.
   Reserve the marker for what really must hold,
   such as an external contract,
+  the behavior a caller sees on failure,
   a data format,
   a domain rule,
   or a decision I made deliberately.
@@ -101,6 +121,8 @@ not in which steps.
 - Before building,
   list every ambiguity, gap,
   or contradiction between the spec and the code,
+  and every failure path that changes the design
+  but the spec does not cover,
   and settle it with me.
 - Build normative parts exactly as written.
   Adapt unmarked parts to the code where that serves the intent,

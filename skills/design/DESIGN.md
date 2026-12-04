@@ -48,6 +48,24 @@ this keeps design decisions with me.
   and facts are never asked.**
   An agent that checks in on each decision
   hands the design back to me.
+- **The failure path is designed with the happy path, not after it.**
+  I tend to think through the happy path and gloss over the failure path,
+  yet that is where design gets hard
+  and where a good one holds up over time.
+  What a user or caller sees on failure,
+  and what state their data is left in,
+  are requirements,
+  so the agent asks me about them
+  even when the request does not mention failure.
+  Designed alongside,
+  failure handling can reshape the model,
+  with a pending state, a compensating action,
+  or an operation that is safe to repeat,
+  instead of being bolted onto a finished one.
+  The skill says what to decide and show,
+  not how to handle failure, which is craft.
+  It covers only the failures that change the design,
+  so the agent does not list every exception.
 - **A broad change is named for my approval**,
   such as a new framework or pattern,
   or a change to behavior others rely on,
