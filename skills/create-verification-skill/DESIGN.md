@@ -1,4 +1,4 @@
-# create-verification-skill
+# Design: create-verification-skill
 
 My version of `create-verification-skill` from [pstack](https://github.com/cursor/plugins/tree/main/pstack)
 by [Lauren Tan (poteto)](https://github.com/poteto),
@@ -11,7 +11,7 @@ plus a map of how to verify each feature.
 Her original:
 [`pstack/skills/create-verification-skill`](https://github.com/cursor/plugins/tree/main/pstack/skills/create-verification-skill).
 Its companion, `maintain-verification-skill`,
-has its own README.
+has its own `DESIGN.md`.
 
 How this version differs:
 

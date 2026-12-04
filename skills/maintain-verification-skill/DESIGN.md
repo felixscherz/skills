@@ -1,4 +1,4 @@
-# maintain-verification-skill
+# Design: maintain-verification-skill
 
 My version of `maintain-verification-skill` from [pstack](https://github.com/cursor/plugins/tree/main/pstack)
 by [Lauren Tan (poteto)](https://github.com/poteto),
