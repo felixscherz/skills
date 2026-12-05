@@ -68,7 +68,8 @@ are in `skills/skill-design/DESIGN.md`.
 
 `skills/bug/`, `skills/review/`, `skills/design/`, `skills/delegate/`,
 `skills/deepen/`, `skills/find-friction/`, `skills/cleanup-worktrees/`,
-`skills/catch-me-up/`, `skills/reflect/`, `skills/vision/`
+`skills/catch-me-up/`, `skills/reflect/`, `skills/vision/`,
+`skills/orchestrate/`
 
 Small skills,
 each with its own trigger,
@@ -109,6 +110,9 @@ in `skills/skill-design/references/durability.md`.
   the agent drafts it from evidence,
   asks me what only I can answer, non-goals first,
   and checks the draft against decisions I already made.
+- `orchestrate`: the orchestration patterns I use by name,
+  when each pays off,
+  and my words passed verbatim to every subagent.
 - `deepen`, `find-friction`, `cleanup-worktrees`:
   workflows I start by name.
 
