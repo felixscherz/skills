@@ -12,7 +12,10 @@ and an agent that decides to spread work across agents on its own
 picks from the same list
 instead of inventing a structure each time.
 
-The inspiration is the video
+The patterns come from a Google Cloud article on X,
+[status 2123428849262248255](https://x.com/googlecloud/status/2123428849262248255),
+which cites further sources,
+and from the video
 [7 agent orchestration patterns backed by research](https://www.youtube.com/watch?v=IA6tr2Vq-3s).
 
 Every pattern has a cost,
