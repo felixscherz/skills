@@ -56,9 +56,12 @@ whose correctness can be checked
 against requirements or tests.
 
 1. Build in the main thread.
-2. Start a verifier with a clean context:
+2. Start a read-only verifier with a clean context:
    my original request, the acceptance criteria, and the diff,
    but none of the builder's reasoning.
+   Self-review in the same thread is enough
+   for a small change,
+   or when tests already give the feedback.
 3. The verifier runs the checks,
    probes the edge cases,
    and reports defects.
@@ -70,13 +73,17 @@ against requirements or tests.
 For work that splits into parts that do not overlap,
 such as frontend, backend, and docs,
 or independent services.
-Never for steps where one needs the output of another.
+Never for steps where one needs the output of another,
+for work that does not split cleanly,
+or for a small bug fix:
+a single thread does better there.
 
 1. Partition the work
    and write down the interface between the lanes
    before any lane starts.
 2. Start one worker per lane,
-   each in its own worktree or area of the code.
+   each editing only the files in its own area,
+   in its own worktree where the harness offers one.
 3. Merge in the main thread
    and run the integration checks there.
 
@@ -84,6 +91,9 @@ Never for steps where one needs the output of another.
 
 For tricky bugs, optimizations, or algorithms
 where an automated check decides which solution is best.
+Without such a check,
+picking by vote or by a judge stops improving early,
+so use a council of models instead.
 
 1. Start N workers in isolation,
    such as separate worktrees,
@@ -103,7 +113,10 @@ architecture, API design, naming, visual or UX choices.
    or else from different framings of the problem.
 2. Anonymize the proposals as A, B, C,
    so no judge knows who wrote which.
-3. Have the agents critique and vote on them.
+3. Have fresh agents, again on different models,
+   score them and vote.
+   Merge the strongest ideas,
+   and run another round when the result is still rough.
 4. Bring me the winner,
    or a synthesis of the best parts,
    with the main dissent,
@@ -115,7 +128,7 @@ For reviewing a pull request,
 auditing a critical module,
 or checking a system before delivery.
 
-1. Start three to five reviewers in parallel,
+1. Start three to five read-only reviewers in parallel,
    each with one narrow lens,
    such as security,
    edge cases and error handling,
@@ -126,6 +139,8 @@ or checking a system before delivery.
 3. Merge the reports in the main thread,
    drop duplicates,
    and act on what remains.
+4. Repeat with fresh reviewers
+   until every lens approves.
 
 ### Super team
 

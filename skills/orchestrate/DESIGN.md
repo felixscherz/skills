@@ -12,11 +12,65 @@ and an agent that decides to spread work across agents on its own
 picks from the same list
 instead of inventing a structure each time.
 
-The patterns come from a Google Cloud article on X,
-[status 2123428849262248255](https://x.com/googlecloud/status/2123428849262248255),
-which cites further sources,
-and from the video
-[7 agent orchestration patterns backed by research](https://www.youtube.com/watch?v=IA6tr2Vq-3s).
+The patterns come from two sources:
+
+- the article
+  [5 agent orchestration patterns backed by research](https://x.com/googlecloud/status/2123428849262248255)
+  by YK Sugi, Google Cloud,
+  with the first five patterns and the studies behind them;
+- the video
+  [7 agent orchestration patterns backed by research](https://www.youtube.com/watch?v=IA6tr2Vq-3s),
+  which counts seven;
+  passing instructions verbatim and the super team
+  are the two this skill has beyond the article.
+
+The article calls the patterns building blocks to mix and match,
+not strict rules;
+the super team is one such mix.
+
+## The evidence behind each pattern's conditions
+
+The article cites studies but does not name them,
+so these are its claims as it states them.
+They are why each pattern says when not to use it;
+keep the conditions when changing a pattern.
+
+- **Builder and verifier.**
+  Models judge their own work poorly,
+  struggle to fix their own reasoning without outside feedback,
+  and favor their own output.
+  Self-review stays fine for small changes
+  or when tests give the feedback.
+- **Parallel lanes.**
+  In a 2026 study of 652 coding tasks,
+  two agents on overlapping code succeeded about 30% less often
+  than one agent doing both.
+  In a Google and MIT study,
+  teams scored up to 80.8% higher on a benchmark with independent parts,
+  and 39% to 70% lower on one where each step depends on the last.
+  Parallel subagents did not help with small bug fixes.
+- **Best of N.**
+  DeepMind's AlphaCode generated many candidates
+  and filtered them by running them.
+  In a 2024 study,
+  pass rates kept climbing across thousands of attempts
+  when an automatic check picked the winner,
+  from 15.9% to 56% of real GitHub issues at 250 attempts for one model;
+  picking by majority vote or a scoring model
+  leveled off around 100 attempts.
+- **Council of models.**
+  Combining answers from several models
+  scored higher than a single frontier model,
+  and a panel of different models
+  matched human judgment better than one large judge.
+- **Specialist reviewers.**
+  In a 1995 study,
+  human review teams whose members each looked for a different kind of mistake
+  found roughly 35% more mistakes
+  than teams sharing one general checklist.
+  For LLM judges,
+  a team with different roles matched human judgment better than one judge,
+  and did worse when all shared one role.
 
 Every pattern has a cost,
 so the skill starts with the choice,
