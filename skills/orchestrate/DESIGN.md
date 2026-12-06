@@ -119,3 +119,8 @@ instead of paraphrasing them.
   since it settles a judgment call,
   and those are mine to accept
   (as in `design`).
+- **A reviewed-stack runs builder and verifier sequentially per PR**,
+  because I often ask for each change to be reviewed
+  before the next is stacked on it.
+  It arranges the agents;
+  it does not change who may approve or publish a change.

@@ -1,6 +1,6 @@
 ---
 name: orchestrate
-description: Use when work is about to be spread across several agents - before spawning subagents to build, verify, review, or design in parallel - and when the user names an orchestration pattern, such as "builder and verifier", "parallel lanes", "best of N", "council of models", "specialist reviewers", or "super team". Says which pattern fits which task, when to stay single-threaded, and how to brief a subagent. Not for handing a task over while the user is away (delegate), and not for setting up a workspace whose Chief of Staff delegates tasks to worktrees (agent-workspace).
+description: Use when work is about to be spread across several agents - before spawning subagents to build, verify, review, or design - and when the user names an orchestration pattern, such as "builder and verifier", "reviewed-stack", "parallel lanes", "best of N", "council of models", "specialist reviewers", or "super team". Says which pattern fits which task, when to stay single-threaded, and how to brief a subagent. Not for handing a task over while the user is away (delegate), and not for setting up a workspace whose Chief of Staff delegates tasks to worktrees (agent-workspace).
 ---
 
 # Orchestrate
@@ -24,6 +24,7 @@ and stay single-threaded when nothing in it fits clearly.
 | :--- | :--- |
 | Simple, linear, or tightly coupled | Single thread, no subagents |
 | Non-trivial change with a checkable outcome | Builder and verifier |
+| Sequential PR stack reviewed before each next change | Reviewed-stack |
 | Independent modules with clear interfaces | Parallel lanes |
 | Hard problem with tests or a benchmark to score it | Best of N |
 | Judgment call: architecture, API, naming, UX | Council of models |
@@ -67,6 +68,24 @@ against requirements or tests.
    and reports defects.
 4. The builder fixes them,
    and the verifier checks again.
+
+### Reviewed-stack
+
+When I ask for a reviewed PR stack:
+
+1. Give each builder one focused change
+   and the preceding PR's head as its base;
+   base the first on the target branch.
+2. After it opens the PR,
+   give a fresh read-only verifier the PR and its immediate base.
+3. Resolve review findings and review the updated head
+   before starting the next PR.
+4. In the final report,
+   list the stack in dependency order,
+   its review and check status,
+   and any findings left open.
+
+Follow the repository's rules for CI, pushes, retargeting, and merging.
 
 ### Parallel lanes
 
