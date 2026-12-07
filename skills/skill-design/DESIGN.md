@@ -39,6 +39,9 @@ where the tools and paths differ.
   and every other skill that needs it points there
   instead of keeping a copy
   (`references/shared-material.md`).
+- A skill is of a kind that research finds pays off,
+  or the user hears why it might not before it is built
+  (`references/evidence.md`).
 - A step with one correct answer is a script,
   with an interface an agent can use without reading the source
   (`references/scripts.md`).
@@ -86,3 +89,19 @@ and `SKILL.md` says when to read each.
 - **A workspace's instructions file is a binding** (`0d22482`).
   A workspace's `AGENTS.md` can say how a domain verb is done there,
   so a skill does not need to know.
+- **The literature informs which skills get built** (2026-12-07).
+  The evaluation of that date gathered research on Agent Skills
+  (`docs/evaluations/2026-12-07/research-papers.md`).
+  `references/evidence.md` restates the findings on which kinds of skills pay off,
+  since the installed skill cannot point into `docs/`.
+  The agent pushes back when a planned skill matches a weak kind,
+  and I decide;
+  it does not drop or reshape the skill on its own.
+  The research measures benchmark pass rates,
+  so it says little about skills that are about me,
+  such as gates and output shapes,
+  and the reference says so,
+  to keep the durability test from being overruled by a null result.
+  Gotchas found in real failures are listed as a kind that pays off;
+  whether they become a fourth form in `durability.md`
+  touches the Direction in `docs/vision.md` and is still open.

@@ -1,6 +1,6 @@
 ---
 name: skill-design
-description: How to design what an Agent Skill says and depends on, beyond its file format. Use when planning a new skill or reshaping an existing one - deciding what deserves to be its own skill and what its description should trigger on, moving deterministic steps into scripts, stating what the skill assumes, who decides what, and when it is done, sharing material across skills, making a skill work when the tools, services, or paths it needs differ between users, machines, repositories, or teams, or deciding where a skill lives and making it behave the same in every harness, such as making it user-invoked only.
+description: How to design what an Agent Skill says and depends on, beyond its file format. Use when planning a new skill or reshaping an existing one - deciding whether it is worth building at all, what deserves to be its own skill and what its description should trigger on, moving deterministic steps into scripts, stating what the skill assumes, who decides what, and when it is done, sharing material across skills, making a skill work when the tools, services, or paths it needs differ between users, machines, repositories, or teams, or deciding where a skill lives and making it behave the same in every harness, such as making it user-invoked only.
 ---
 
 # Designing skills
@@ -28,6 +28,14 @@ and this file says when to read it.
   gates, output shapes, and named workflows.
   Leave out the craft a better model already knows,
   and leave codebase conventions to the codebase.
+- **Checking whether a planned skill,
+  or a section added to one,
+  is of a kind that pays off** -
+  read `references/evidence.md`.
+  Research finds most skills change nothing
+  and some make the agent worse;
+  when a plan matches a weak kind,
+  push back and let the user decide.
 - **A step has one correct answer** - read `references/scripts.md`. Put it in a script
   with an interface an agent can use without reading the source,
   and keep dependency checks in the failure path.
@@ -55,10 +63,13 @@ and this file says when to read it.
   Set it for every harness,
   or they behave differently.
 
-For a new skill, `triggers.md` and `durability.md` come first:
+For a new skill, `triggers.md`, `durability.md`, and `evidence.md` come first:
 they decide whether the skill should exist,
 what shape it takes,
 and what it should say.
+Before building it,
+tell the user what the evidence says about its kind,
+and wait for their answer when it says the kind does not pay off.
 
 ## Adding a topic
 
