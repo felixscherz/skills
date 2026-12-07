@@ -12,18 +12,24 @@
 # so keep the list short and say why for each entry.
 
 ignore = [
-  "skill-design -> agent-memory",  # an example AGENTS.md snippet in interfaces.md
+  "skill-design -> recall",  # an example AGENTS.md snippet in interfaces.md
+  "recall -> setup-memory",  # points the user to the setup skill when sessions are missing
   "skill-design -> agent-readiness",  # an example path in shared-material.md
 ]
 
-# An agent memory can live inside an agent workspace,
+# An agent's memory works inside an agent workspace,
 # but it can just as well stand on its own,
 # so a workspace imposes no constraints on the memory,
 # and the memory assumes no workspace around it.
 [[contract]]
-name = "agent memory and agent workspace stay independent"
+name = "recall and agent workspace stay independent"
 type = "independence"
-skills = ["agent-memory", "agent-workspace"]
+skills = ["recall", "agent-workspace"]
+
+[[contract]]
+name = "memory setup and agent workspace stay independent"
+type = "independence"
+skills = ["setup-memory", "agent-workspace"]
 
 # Groove stands on its own:
 # a project adopts it without any of my workflow skills,

@@ -71,7 +71,7 @@ nor a set of team conventions to impose on other repositories.
   `skill-design` for building skills,
   Groove,
   and tools I use across projects,
-  such as `agent-memory`, `agent-workspace`, and `show-me`.
+  such as `recall`, `agent-workspace`, and `show-me`.
 - **Later:**
   skills that orchestrate agents running on their own,
   once I am confident they are needed

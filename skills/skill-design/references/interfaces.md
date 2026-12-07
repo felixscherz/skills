@@ -204,9 +204,10 @@ It ships no lookup script.
 
 ```md
 <!-- ~/workspaces/acme/AGENTS.md -->
-This project has an agent memory
-at ~/workspaces/acme/agent-memory.
-Load the `agent-memory` skill at the start of work.
+Past agent sessions are this project's memory:
+the sessions, in every harness, whose working directory is under
+~/workspaces/acme.
+Use the `recall` skill to look something up in them.
 ```
 
 - **Fits:** locations,
@@ -232,7 +233,8 @@ Load the `agent-memory` skill at the start of work.
   A session outside the workspace,
   such as a worktree elsewhere,
   does not see it.
-- **Example:** `agent-memory` finds the memory folder this way.
+- **Example:** `recall` finds which sessions belong to a project this way,
+  when git alone cannot tell.
 
 ### Ancestor-walk lookup script
 
