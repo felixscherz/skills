@@ -79,6 +79,15 @@ and only helped weaker ones.
   which suits a rare, deep review;
   `recall` runs often,
   so it starts from known locations.
+- **Stores come from the session's environment.**
+  Each store is found the way the harness itself finds it,
+  such as `opencode debug paths db` or `$CODEX_HOME`,
+  never from a fixed path in the home directory.
+  I sometimes run a harness with a changed environment,
+  such as a project's own opencode database,
+  and then want that store searched, not the global one.
+  So neither the reference nor the `AGENTS.md` line
+  names where a store is.
 - **Only each harness's current format.**
   The reference describes how the current version stores sessions,
   such as opencode's `session_v2` tables,

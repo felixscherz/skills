@@ -25,11 +25,14 @@ or anywhere that is pushed or shared.
 ## 1. Find the session stores
 
 For each harness on this machine,
-find where it keeps its sessions,
-starting from [../recall/references/sessions.md](../recall/references/sessions.md).
-Ask the user whether they run an opencode server
-with its own data directory,
-since that keeps its own sessions.
+find where it keeps its sessions
+in the environment of this session,
+with the commands in [../recall/references/sessions.md](../recall/references/sessions.md).
+A harness run with a changed environment,
+such as a project's own data directory,
+keeps its sessions there,
+and `recall` finds them from that environment;
+set up that store, not the global one.
 
 ## 2. Keep the sessions
 
@@ -40,7 +43,8 @@ from its settings and its current docs.
 Claude Code,
 for one,
 deletes sessions older than `cleanupPeriodDays`
-in `~/.claude/settings.json`,
+in the `settings.json` of its config folder
+(`$CLAUDE_CONFIG_DIR`, or `~/.claude`),
 30 days by default.
 
 Show the user what each harness keeps now,
@@ -69,9 +73,6 @@ the sessions, in every harness, whose working directory is under
 Use the `recall` skill to look something up in them.
 ```
 
-Add the session stores from step 1
-that are not where the reference says,
-such as an opencode server's data directory.
 Write absolute paths.
 Show the line to the user before you write it.
 

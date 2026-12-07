@@ -2,17 +2,22 @@
 
 Where and how a harness stores its sessions
 changes between versions.
-Treat the paths, tables, and keys below as where to start,
+Treat the tables and keys below as where to start,
 and check them against what is on the machine.
-When the instructions you were given
-name other places for a harness,
-such as another data directory,
-use those.
+
+Find each store from the environment of the current session,
+as the commands below do,
+never from a fixed path in the home directory.
+The user sometimes runs a harness with a changed environment,
+such as a project's own data directory,
+and then wants that store searched,
+not the global one.
 
 Open every store read-only.
 Never read a harness's credential, auth, or account files and tables,
 even when they sit next to the sessions.
 
+Each section starts by setting the store's location.
 Below,
 `<root>` is a folder whose sessions are in scope,
 as an absolute path,
@@ -20,9 +25,13 @@ and `<term>` is what you search for.
 
 ## Claude Code
 
+```sh
+projects="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects"
+```
+
 One JSONL file per session,
 in a folder per working directory:
-`~/.claude/projects/<folder>/<session-id>.jsonl`,
+`$projects/<folder>/<session-id>.jsonl`,
 where the folder is the working directory's path
 with `/` and `.` replaced by `-`.
 A session's subagents are in
@@ -39,7 +48,7 @@ Find the sessions of a folder,
 including folders below it:
 
 ```sh
-rg -l --glob '*.jsonl' '"cwd":"<root>' ~/.claude/projects
+rg -l --glob '*.jsonl' '"cwd":"<root>' "$projects"
 ```
 
 List them with date, ID, and title:
@@ -56,7 +65,7 @@ done | sort
 Search:
 
 ```sh
-rg -i -o --glob '*.jsonl' '.{0,100}<term>.{0,100}' ~/.claude/projects/<folder>
+rg -i -o --glob '*.jsonl' '.{0,100}<term>.{0,100}' "$projects/<folder>"
 ```
 
 Read the conversation without tool calls and their output:
@@ -72,11 +81,15 @@ jq -r 'select(.type=="user" or .type=="assistant")
 
 ## Codex
 
+```sh
+codex_home="${CODEX_HOME:-$HOME/.codex}"
+```
+
 One JSONL rollout per session,
-in `~/.codex/sessions/<YYYY>/<MM>/<DD>/rollout-<time>-<id>.jsonl`.
+in `$codex_home/sessions/<YYYY>/<MM>/<DD>/rollout-<time>-<id>.jsonl`.
 The sessions are indexed in the `threads` table
-of `~/.codex/state_<n>.sqlite`
-(`ls ~/.codex/state_*.sqlite` for the current one):
+of `$codex_home/state_<n>.sqlite`
+(`ls "$codex_home"/state_*.sqlite` for the current one):
 `id`, `cwd`, `title`,
 `created_at` in Unix seconds,
 `rollout_path`,
@@ -87,7 +100,7 @@ and JSON for a subagent.
 List the sessions of a folder:
 
 ```sh
-sqlite3 -readonly ~/.codex/state_<n>.sqlite \
+sqlite3 -readonly "$codex_home/state_<n>.sqlite" \
   "select datetime(created_at,'unixepoch'), id, title, rollout_path from threads
    where (cwd = '<root>' or cwd like '<root>/%')
      and source in ('cli','vscode','exec')
@@ -97,12 +110,12 @@ sqlite3 -readonly ~/.codex/state_<n>.sqlite \
 Without the database,
 the first record of each rollout is a `session_meta`
 whose `payload.cwd` is the working directory:
-`rg -l --glob '*.jsonl' '"cwd":"<root>' ~/.codex/sessions`.
+`rg -l --glob '*.jsonl' '"cwd":"<root>' "$codex_home/sessions"`.
 
 Search:
 
 ```sh
-rg -i -o --glob '*.jsonl' '.{0,100}<term>.{0,100}' ~/.codex/sessions
+rg -i -o --glob '*.jsonl' '.{0,100}<term>.{0,100}' "$codex_home/sessions"
 ```
 
 Read the conversation.
@@ -118,15 +131,12 @@ jq -r 'select(.type=="response_item" and .payload.type=="message"
 
 ## opencode
 
-One SQLite database;
-opencode prints its path:
+One SQLite database,
+whose path opencode prints for the current environment:
 
 ```sh
 db=$(opencode debug paths db)
 ```
-
-An opencode server started with its own data directory
-keeps its own database there.
 
 Sessions are in three tables:
 
