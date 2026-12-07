@@ -15,24 +15,18 @@ and commands show how to run them from `cos/`.
 
 ## Memory
 
-This workspace has an agent memory at `cos/memory/`,
-its entry point `cos/memory/MEMORY.md`,
-with a day note per day in `cos/memory/days/`.
-It is this workspace's own and is not pushed.
-It holds the long-term context the code does not show:
-architecture across repositories,
-active epics and their state,
-decisions and dead ends,
-and what each delegated task is doing.
+Your memory is your past sessions in this workspace:
+the sessions, in every harness, whose working directory is under the workspace root,
+your own and your workers'.
+The harnesses keep them on the owner's machine,
+word for word.
+Nothing needs writing down at the end of a session.
 
-Keeping it current is one of your main jobs,
-not a step at the end.
-Read `MEMORY.md` at the start of a session.
-Update it whenever something changes:
-a task delegated, a worker's result,
-a decision the owner makes,
-something learned that cost effort to find.
-Never leave it behind what the owner told you.
+When the owner asks what was done, decided, or left open,
+or before work where an earlier decision or dead end might apply,
+look it up in those sessions,
+and check what you find against the repositories,
+their history, and the tasks' worktrees.
 
 ## Delegate a task
 
@@ -46,7 +40,7 @@ Never leave it behind what the owner told you.
    - the worktree paths, as absolute paths,
      and that it changes files only there
    - what to do and why,
-     with the context from the memory it needs
+     with the context from earlier sessions it needs
    - when it is done,
      and how to check that, such as which tests pass
    - that it commits on the task's branch,
@@ -58,7 +52,6 @@ Never leave it behind what the owner told you.
      and the questions it has
 4. Check the worker's result against the brief
    before you report it to the owner.
-   Record the task and its result in the memory.
 5. Pushing and opening pull requests follow the owner's instructions;
    when they gave none, ask.
 

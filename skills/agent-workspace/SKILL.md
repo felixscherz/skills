@@ -53,7 +53,7 @@ apply inside it as anywhere else.
   Created and removed with `bin/create-worktree` and `bin/cleanup-worktree`.
 - **Chief of Staff**: the agent the owner talks with,
   started in `cos/`.
-  It keeps the workspace's memory in `cos/memory/`
+  It remembers through its past sessions in the workspace
   and delegates each task to a worker.
   It does no feature work itself.
 - **Worker**: a subagent the Chief of Staff starts for one task,
@@ -73,7 +73,7 @@ that tells you what to edit and how to apply it.
 | --- | --- | --- | --- | --- |
 | **Environment** | the variables a shell in the workspace gets | `.envrc` | none | rarely, for the whole project |
 | **Repositories** | the repository inventory and per-task checkouts | `workspace.toml`, `bin/` | `repositories/`, `worktrees/` | per task; checkouts are disposable |
-| **Agent context** | what agents are told, remember, and may reach: instructions, memory, skills, MCP servers, identity, credentials | `AGENTS.md`, `cos/AGENTS.md`, `.agents/skills/`, each harness's project configuration, `.envrc.local.template` | `cos/memory/`, `.envrc.local` | as the project's way of working changes |
+| **Agent context** | what agents are told, remember, and may reach: instructions, memory, skills, MCP servers, identity, credentials | `AGENTS.md`, `cos/AGENTS.md`, `.agents/skills/`, each harness's project configuration, `.envrc.local.template` | `.envrc.local` | as the project's way of working changes |
 
 ## Layout
 
@@ -94,7 +94,6 @@ acme/                        a workspace
   # Agent context
   AGENTS.md                  blueprint: how to work here, for every agent
   cos/AGENTS.md              blueprint: the Chief of Staff's instructions
-  cos/memory/                own: the Chief of Staff's agent memory
   .agents/skills/            blueprint: the project's skills, when needed
   .claude/skills             blueprint: a link to ../.agents/skills, for Claude Code
   .mcp.json, ...             blueprint: each harness's project configuration, when needed
@@ -191,10 +190,11 @@ or a second workspace of my own.
    and a token scoped to what it may do,
    so its commits and pull requests show who made them.
 3. Sync the repositories needed for the task (see Sync).
-4. Set up an agent memory in `cos/memory/`
-   for the Chief of Staff.
-   It is this workspace's own and has no remote unless the owner adds one.
-   `cos/AGENTS.md` already tells the Chief of Staff where it is.
+4. Check that the owner's harnesses keep their sessions
+   long enough to look back on:
+   they are the Chief of Staff's memory,
+   and `cos/AGENTS.md` already says so.
+   Claude Code, for one, deletes them after 30 days by default.
    Skip this for a disposable workspace.
 5. Tell the user to run `direnv allow` once,
    then start their harness in `cos/` to work with the Chief of Staff.
@@ -288,10 +288,10 @@ Takes effect on the next harness start.
   It is read by every agent in every workspace of the project,
   so keep it short and true for all of them.
 - **Change how the Chief of Staff works**,
-  such as how it delegates or what it keeps in memory:
+  such as how it delegates or what it looks up in its past sessions:
   edit `cos/AGENTS.md`.
   What one Chief of Staff remembers
-  is in its own `cos/memory/`, not in the blueprint.
+  is in its own sessions on the owner's machine, not in the blueprint.
 - **Skills**:
   in `.agents/skills/<name>/`,
   which Claude Code reads through the `.claude/skills` link.

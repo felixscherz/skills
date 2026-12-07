@@ -38,21 +38,17 @@ not to the workspace.
   were experiments, not part of the idea,
   and were taken out again.
 - **The details of the memory.**
-  The Chief of Staff keeps an agent memory in `cos/memory/`,
-  but how a memory is organized, read, and written
-  is the memory's business, not the workspace's.
-  `cos/AGENTS.md` names the folder,
-  which is all an agent memory needs to be found,
-  and says nothing of its insides.
+  The Chief of Staff's memory is its past sessions in the workspace,
+  which the harnesses keep on the owner's machine.
+  How to look something up in them
+  is the memory skills' business, not the workspace's.
+  `cos/AGENTS.md` says where the sessions are,
+  and says nothing of how to read them.
   So the skills stay independent (`skill-contracts.toml`):
   neither names the other as a skill to load.
-  An earlier version left memory out of the workspace altogether (`c6ce25f`).
-- **A command to distill the memory.**
-  Keeping `MEMORY.md` current is one of the Chief of Staff's main jobs,
-  done as things change,
-  not when the owner runs a command,
-  so it is in `cos/AGENTS.md`
-  and there is no `/distill`.
+  An earlier version left memory out of the workspace altogether (`c6ce25f`),
+  and a later one kept a folder of notes in `cos/memory/`,
+  until searching past sessions replaced writing notes.
 - **Ordinary work inside a workspace.**
   The workspace's own `AGENTS.md` covers that,
   so the skill loads only to create, join, or change one.
@@ -94,7 +90,7 @@ not to the workspace.
 - **The memory is the owner's, not the blueprint's.**
   `cos/AGENTS.md` is shared,
   so every Chief of Staff works the same way,
-  but `cos/memory/` is git-ignored:
+  but its sessions stay on the owner's machine:
   what one Chief of Staff remembers belongs to its workspace,
   like the clones and worktrees.
 - **Worktrees through scripts.**

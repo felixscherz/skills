@@ -20,7 +20,7 @@ goes there.
 - **The Chief of Staff** runs in `cos/`
   and reads `cos/AGENTS.md` as well as this file.
   It talks with the owner,
-  keeps the long-term memory,
+  remembers what was done through its past sessions,
   and hands tasks to workers.
   It does no feature work itself.
 - **A worker** is an agent the Chief of Staff starts for one task.
@@ -53,13 +53,12 @@ Agent context: what you are told and what you may reach.
 
 - `AGENTS.md`: this file.
 - `cos/AGENTS.md`: the Chief of Staff's instructions.
-- `cos/memory/`: the Chief of Staff's memory.
 - `.agents/skills/`: the project's skills.
 - Each supported harness's project configuration,
   such as `.mcp.json`: the project's MCP servers and settings.
 - `.envrc.local`: this workspace's owner, git identity, and credentials.
 
-`.envrc.local`, `repositories/`, `worktrees/`, and `cos/memory/`
+`.envrc.local`, `repositories/`, and `worktrees/`
 belong to this workspace and are git-ignored.
 Everything else is the blueprint,
 shared by every workspace of the project:
