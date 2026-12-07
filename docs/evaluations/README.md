@@ -1,0 +1,68 @@
+# Skill evaluations
+
+Audits of the skills in this repository,
+each scored against a rubric built from research on skill design.
+One folder per audit, named by its date.
+Each audit is a snapshot:
+its file:line references point at the skills as they were that day,
+so read them against the commit from that date.
+
+## 2026-12-07
+
+The first audit.
+It covers all 24 skills in `skills/`,
+a routing test of their descriptions as one table,
+and a gap analysis of the skills I might be missing.
+Start with `2026-12-07/REPORT.md`;
+the other files are the evidence behind it.
+
+| File | What it holds |
+|---|---|
+| `REPORT.md` | The synthesis: scoreboard, findings that cut across skills, each skill's score and improvements, the gap analysis, and the decisions left open |
+| `rubric.md` | The 11 criteria, their weights, the scoring bands, and the value tiers |
+| `research-papers.md` | Academic work on skills and agent context files (SkillsBench, SWE-Skills-Bench, AGENTS.md studies, skill security) |
+| `research-vendor.md` | What Anthropic, OpenAI, opencode and the agentskills.io spec say about skills, listing budgets, and harness behaviour |
+| `research-practitioners.md` | Blog posts and public skill collections from people who build with skills |
+| `eval-group1.md` | Scores for bug, review, design, delegate, vision |
+| `eval-group2.md` | Scores for orchestrate, catch-me-up, reflect, handoff, deepen, find-friction |
+| `eval-group3.md` | Scores for skill-design, unslop, goldfish, cleanup-worktrees, show-me |
+| `eval-group4.md` | Scores for agent-readiness, groove, create-verification-skill, maintain-verification-skill |
+| `eval-group5.md` | Scores for recall, setup-memory, session-insights, agent-workspace |
+| `routing.md` | Every description routed against 66 requests: collisions, the listing budget, and 12 proposed rewrites |
+| `routing-requests.md` | The 66 requests, reusable as a routing test set |
+| `routing-rewrites.md` | The proposed descriptions in full, with their lengths |
+| `gaps.md` | The gap analysis, from the research and from my own session history |
+
+Corrections made after the evaluators wrote their files:
+
+- `eval-group2.md` says `handoff` was missing from the skill listing.
+  It was listed in the session that ran the audit,
+  so `REPORT.md` drops that finding.
+- That Claude Code does not read `.agents/skills`
+  is inferred from the vendor docs and from how `npx skills` installs,
+  not tested directly.
+- Five agents scored separate groups,
+  so scores compare well within a group
+  and only roughly across groups.
+- The gap analysis names no projects
+  and quotes none of my messages:
+  it describes them instead.
+
+## Building on an audit
+
+- When a change acts on a finding,
+  name the finding in the commit message,
+  such as "cleanup-worktrees: stop classifying empty branches as merged (evaluation 2026-12-07)",
+  so the next audit can tell what was addressed.
+- Settle a decision that `REPORT.md` leaves open
+  in the affected skill's `DESIGN.md`, as `AGENTS.md` asks,
+  not here.
+- Run `routing-requests.md` again after changing descriptions:
+  each request should load the skill in its brackets,
+  and only that one.
+- For the next audit,
+  start a new dated folder,
+  copy the rubric,
+  and record any change to a criterion or weight there with the reason,
+  so scores stay comparable or the difference is explained.
+  Compare its scoreboard with this one.

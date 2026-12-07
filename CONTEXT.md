@@ -40,6 +40,9 @@ and keep the change in line with the idea behind it.
   `skills/skill-design/references/harnesses.md`
 - Picking up an unfinished idea for this repository:
   `docs/ideas/`
+- Improving a skill,
+  or checking how the skills score and what they are missing:
+  the latest audit in `docs/evaluations/`
 
 ## The core skills
 
