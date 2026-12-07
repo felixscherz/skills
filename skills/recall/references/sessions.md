@@ -118,9 +118,13 @@ jq -r 'select(.type=="response_item" and .payload.type=="message"
 
 ## opencode
 
-One SQLite database,
-`~/.local/share/opencode/opencode.db`
-(under `$XDG_DATA_HOME` when that is set).
+One SQLite database;
+opencode prints its path:
+
+```sh
+db=$(opencode debug paths db)
+```
+
 An opencode server started with its own data directory
 keeps its own database there.
 
@@ -139,7 +143,7 @@ Sessions are in three tables:
 List the sessions of a folder:
 
 ```sh
-sqlite3 -readonly ~/.local/share/opencode/opencode.db \
+sqlite3 -readonly "$db" \
   "select datetime(time_created/1000,'unixepoch'), id, title from session_v2
    where (directory = '<root>' or directory like '<root>/%')
      and parent_id is null
@@ -149,7 +153,7 @@ sqlite3 -readonly ~/.local/share/opencode/opencode.db \
 Search what was said:
 
 ```sh
-sqlite3 -readonly ~/.local/share/opencode/opencode.db \
+sqlite3 -readonly "$db" \
   "select session_id, substr(json_extract(data,'$.text'),1,200) from session_message
    where type='user' and json_extract(data,'$.text') like '%<term>%'
    union all
@@ -160,7 +164,7 @@ sqlite3 -readonly ~/.local/share/opencode/opencode.db \
 Read the conversation of one session:
 
 ```sh
-sqlite3 -readonly ~/.local/share/opencode/opencode.db \
+sqlite3 -readonly "$db" \
   "select datetime(time_created/1000,'unixepoch') t, 'user', json_extract(data,'$.text')
    from session_message where session_id='<id>' and type='user'
    union all
