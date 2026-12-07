@@ -69,8 +69,8 @@ and only helped weaker ones.
 - **Locations as a reference, not a script.**
   Each harness stores sessions its own way,
   and the formats change between versions:
-  opencode was halfway through moving to new tables
-  when this was written.
+  opencode moved its sessions to new tables
+  while this was written.
   A script would break silently on the next change;
   an agent that knows where to start
   and inspects what it finds adapts.
@@ -79,6 +79,12 @@ and only helped weaker ones.
   which suits a rare, deep review;
   `recall` runs often,
   so it starts from known locations.
+- **Only each harness's current format.**
+  The reference describes how the current version stores sessions,
+  such as opencode's `session_v2` tables,
+  and leaves out older formats and migrations.
+  Sessions in an older format are found by inspecting the store,
+  like any other change.
 - **Which sessions belong to a project is detected first,
   and written down only when it cannot be.**
   A repository's root and its worktrees are found with git;

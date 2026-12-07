@@ -124,13 +124,7 @@ One SQLite database,
 An opencode server started with its own data directory
 keeps its own database there.
 
-Newer versions keep sessions in `session_v2`,
-`session_message`, and `session_part`;
-older ones in `session`, `message`, and `part`.
-A database being migrated has both,
-so check which tables hold the dates you need.
-
-In the newer tables:
+Sessions are in three tables:
 
 - `session_v2`: `id`, `directory`, `title`,
   `parent_id`, set for a subagent's session,
@@ -174,9 +168,3 @@ sqlite3 -readonly ~/.local/share/opencode/opencode.db \
    from session_part where session_id='<id>' and type='text'
    order by 1"
 ```
-
-In the older tables,
-`session` has `directory` and `parent_id` like `session_v2`,
-the role is at `$.role` in `message.data`,
-and the text at `$.text` in `part.data`
-where `$.type` is `text`.
