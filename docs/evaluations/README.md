@@ -48,6 +48,32 @@ Corrections made after the evaluators wrote their files:
   and quotes none of my messages:
   it describes them instead.
 
+## 2026-12-08
+
+A research follow-up to 2026-12-07,
+not a new audit:
+it scores nothing.
+Twelve papers the first audit did not cover,
+each read in full by its own agent,
+on what skills do, how developers oversee agents,
+multi-agent work, and memory.
+Start with `2026-12-08/REPORT.md`:
+three themes, changes per skill,
+and which skills to create or not.
+
+| File | What it holds |
+|---|---|
+| `REPORT.md` | The synthesis: the papers and their weight, themes, per-skill changes, and skills to create, not create, or build as scripts |
+| `papers/<arxiv-id>.md` | One analysis per paper: findings, relation to the earlier research, per-skill changes, and limits |
+
+Notes on the evidence:
+
+- Some agents read the papers through a fetch tool that summarises,
+  and none saw the figures;
+  each analysis says what it read.
+- Its item labels (R1–R7, H1–H4, finding N)
+  point into the 2026-12-07 audit.
+
 ## Building on an audit
 
 - When a change acts on a finding,
