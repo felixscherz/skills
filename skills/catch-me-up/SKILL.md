@@ -53,6 +53,14 @@ One bullet for each thing I asked for:
 what came of it,
 what it changes for me or for users,
 and whether it is done, still running, failed, or not verified.
+Say whether you saw that status yourself
+or a subagent or job reported it.
+For a failure,
+give its cause
+and whether it changed the outcome.
+For a large change,
+name the one or two parts most worth my reading,
+and why.
 When I need to understand how a change works
 to judge it,
 explain that in a sentence or two,
@@ -78,6 +86,7 @@ For each:
 
 - the question, phrased so "yes" accepts your pick;
 - your pick and the evidence behind it;
+- what would make your pick wrong;
 - the other options,
   each with what it gets me and what it costs;
 - what cannot be undone,

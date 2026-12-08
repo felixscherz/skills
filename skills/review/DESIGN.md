@@ -52,3 +52,15 @@ not an instruction to follow.
 - **Fixes go into the commit that owns the code**,
   not on top,
   so the history reads as the change that was meant.
+- **A re-review covers only what changed, by range-diff** (2026-12-08).
+  Developers skim a second round
+  (arXiv:2606.05391),
+  so it is kept to what the fixes touched.
+- **Evidence quoted in feedback is part of the claim** (2026-12-08).
+  Text that claimed approval or quoted a log
+  talked supervisors into widening scope 28 to 85% of the time
+  (arXiv:2610.27574).
+- **No line for "intent no check covers"** (2026-12-08).
+  The 2026-12-08 follow-up suggested one;
+  I kept the decision above against restating what CI shows,
+  since the evidence-of-done line asked of every final reply already covers it.

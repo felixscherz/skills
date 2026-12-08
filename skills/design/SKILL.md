@@ -132,4 +132,5 @@ not in which steps.
 
 The reply maps each normative requirement to the check that proves it,
 lists each adaptation with its reason,
+lists anything built that the spec does not ask for,
 and names what remains open.
