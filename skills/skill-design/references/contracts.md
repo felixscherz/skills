@@ -31,6 +31,13 @@ For each dependency that can be missing:
   proceed without it, or stop.
   `interfaces.md` covers the choice for bindings.
 
+Do not tell the agent to install or upgrade
+a missing or wrong dependency on its own:
+ask the user first.
+A quiet install can make the agent's own check pass
+in an environment the real target does not have
+(arXiv:2608.11888).
+
 A check script
 can help the agent diagnose the failure
 once it has happened (see `scripts.md`).
@@ -57,6 +64,19 @@ or decides things it should not.
   or a command can settle it,
   the agent looks instead of asking.
 
+Every wait has a cost:
+the user's attention,
+and work stalled until they answer.
+Spend it where a miss cannot be undone
+(arXiv:2606.08919):
+
+- name what irreversible miss the wait guards against;
+- make it conditional where you can,
+  such as waiting only when something outward or shared is touched;
+- merge waits that come up together into one question;
+- and put the riskiest first,
+  so it is not lost among routine approvals.
+
 A short "Who decides" section near the top works well.
 `create-verification-skill` has one:
 the user picks the surface
@@ -79,9 +99,16 @@ A "Done" section at the end states:
   or state that exist when it is finished,
   and where.
 - **The evidence** -
-  what has to have been run or observed,
+  the lightest check that proves the result,
   such as the generated skill
   followed end to end once.
+  Once it passes, stop verifying;
+  rerun only what a later change touched.
+  A loop of checks or review rounds
+  gets a limit on the number of passes.
+  Excessive verification was the largest cause
+  of the runs a skill made costlier
+  (arXiv:2608.11888).
 - **The reply** -
   what the final message names:
   what was done, where it is,

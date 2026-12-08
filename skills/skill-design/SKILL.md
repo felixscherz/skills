@@ -1,6 +1,6 @@
 ---
 name: skill-design
-description: How to design what an Agent Skill says and depends on, beyond its file format. Use when planning a new skill or reshaping an existing one - deciding whether it is worth building at all, what deserves to be its own skill and what its description should trigger on, moving deterministic steps into scripts, stating what the skill assumes, who decides what, and when it is done, sharing material across skills, making a skill work when the tools, services, or paths it needs differ between users, machines, repositories, or teams, or deciding where a skill lives and making it behave the same in every harness, such as making it user-invoked only.
+description: How to design what an Agent Skill says and depends on, beyond its file format. Use when planning a new skill or reshaping an existing one - deciding whether it is worth building at all, checking whether it helps or can be retired, what deserves to be its own skill and what its description should trigger on, moving deterministic steps into scripts, stating what the skill assumes, who decides what, and when it is done, sharing material across skills, making a skill work when the tools, services, or paths it needs differ between users, machines, repositories, or teams, or deciding where a skill lives and making it behave the same in every harness, such as making it user-invoked only.
 ---
 
 # Designing skills
@@ -36,6 +36,14 @@ and this file says when to read it.
   and some make the agent worse;
   when a plan matches a weak kind,
   push back and let the user decide.
+- **Checking whether a skill helps,
+  before keeping it,
+  after revising it,
+  or before retiring it** -
+  read `references/evaluation.md`.
+  Only a run with and without the skill,
+  on a case it was not written from,
+  decides.
 - **A step has one correct answer** - read `references/scripts.md`. Put it in a script
   with an interface an agent can use without reading the source,
   and keep dependency checks in the failure path.

@@ -89,6 +89,10 @@ what the skill contains, how it works,
 and why it exists.
 None of that helps the agent decide whether to load it,
 and every word is paid for in every session.
+Nor does the description need to echo the body's words:
+how much the two share
+disagreed with how people judged a description
+(SkillCT, arXiv:2610.38147).
 
 ## Read descriptions as one routing table
 
@@ -111,3 +115,10 @@ read the descriptions of the skills next to it:
   Any request that lands on two skills,
   or on none it should,
   is a description to fix.
+  Take the requests from real sessions,
+  add near misses that should not load it,
+  and rephrase each a few ways:
+  synonyms, reordered, with irrelevant context added, terse, formal.
+  A description that routes only some of the phrasings
+  is too literal
+  (SkillCT, arXiv:2610.38147).

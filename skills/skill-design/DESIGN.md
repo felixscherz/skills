@@ -42,6 +42,10 @@ where the tools and paths differ.
 - A skill is of a kind that research finds pays off,
   or the user hears why it might not before it is built
   (`references/evidence.md`).
+- A skill is kept because a run with and without it,
+  on a case it was not written from,
+  shows that it helps
+  (`references/evaluation.md`).
 - A step with one correct answer is a script,
   with an interface an agent can use without reading the source
   (`references/scripts.md`).
@@ -105,3 +109,25 @@ and `SKILL.md` says when to read each.
   Gotchas found in real failures are listed as a kind that pays off;
   whether they become a fourth form in `durability.md`
   touches the Direction in `docs/vision.md` and is still open.
+- **A skill is evaluated in three tiers,
+  and only the with/without run decides** (2026-12-08).
+  The 2026-12-07 audit found that no skill had an evaluation,
+  and the follow-up of 2026-12-08
+  (`docs/evaluations/2026-12-08/REPORT.md`)
+  gathered how to run one:
+  a control skill of the same length,
+  a case held back from the one the rule came from,
+  at least two models,
+  and cost recorded with the result.
+  Static checks and plan-only probes only point where to look:
+  a static score was not tested against outcomes,
+  and how much a description echoes its body
+  disagreed with human judgement (SkillCT),
+  so neither is used as a measure of quality.
+  The with/without runner is a script to build, not a skill:
+  the benchmark skills were retired on 2026-12-04.
+- **Verification is sized to the change, and loops are bounded** (2026-12-08).
+  Excessive verification caused more of the runs a skill made costlier
+  than any other pattern (arXiv:2608.11888).
+  This qualifies the earlier "a check outside the agent pays off":
+  one check, the lightest that proves the result.

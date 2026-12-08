@@ -17,6 +17,11 @@ They say little about skills that are about the user,
 such as gates and output shapes
 (`durability.md`):
 a benchmark has no user to wait for.
+The one study aimed at personal skills
+scores them with a simulated user
+that asks only about stated requirements,
+so it cannot see whether a preference was kept
+(arXiv:2608.10319).
 No evidence against such a skill
 is not evidence that it fails.
 
@@ -64,6 +69,10 @@ so the user sees the check was made.
   (ACE, arXiv:2510.04618).
   Keep a gotcha specific;
   a generic warning is craft.
+  Draw it from several cases,
+  and from more than one model where you can:
+  skills drawn from five tasks transferred better than from one
+  (AFTER, arXiv:2606.23127).
 - **Gates.**
   A point where the agent stops:
   a diagnosis proven before any fix,
@@ -73,7 +82,8 @@ so the user sees the check was made.
   and repairing the wrong problem wastes 39% of the work
   (Failure as a Process, arXiv:2607.09510).
 - **A check outside the agent that proves "done".**
-  A command, a test with a real assertion,
+  One check, sized to the change:
+  a command, a test with a real assertion,
   a property of the produced file.
   Self-correction without external feedback fails
   (arXiv:2310.01798),
@@ -111,6 +121,10 @@ so the user sees the check was made.
   detailed ones 14.5,
   comprehensive ones 0.7
   (SkillsBench).
+  The cost sits in the body:
+  it carried 43 of 46 regressions in context cost,
+  references that load on demand almost none
+  (arXiv:2608.11888).
   Cut what is generic,
   keep what is specific.
 - **One mandatory heavy procedure.**
@@ -121,20 +135,61 @@ so the user sees the check was made.
   or pointed at a solver the agent could not debug.
   Skills whose templates override the task's own instructions
   cost up to 17 points (SWE-Skills-Bench).
+  Of 182 runs a skill made costlier,
+  67 verified more than the task needed
+  and 30 ran a heavy pipeline
+  (arXiv:2608.11888).
   Give a fast path,
+  size the verification to the change,
+  bound every loop,
   say when the skill does not apply,
   and let the task and the existing code win.
+- **Examples and defaults that read as requirements.**
+  An on-topic skill's examples, defaults, and templates
+  were taken as the task's requirements
+  in 82 of 125 failures the skill caused:
+  46 times the agent did the wrong thing,
+  36 times it left out what the example did not show
+  (arXiv:2608.11888).
+  Mark what is required and what is only an example,
+  and let the task's own requirements win.
+- **Skills that decide the task's paths or environment.**
+  24 runs wrote the result where the skill suggested
+  instead of where the task said,
+  and 13 more changed packages, the working directory, or versions,
+  so the agent checked its work in another environment than the real one
+  (arXiv:2608.11888).
+  The task's paths and environment win,
+  and installing or upgrading anything goes to the user.
+- **A profile of the user's preferences, inferred from past sessions.**
+  A developer's own inferred profile did no better
+  than a random other developer's,
+  and a generic skill did better than both;
+  6 of 13 developers gained
+  (arXiv:2608.10319).
+  A preference pays off when the user states it,
+  it recurs on related work,
+  and it is written as a gate or an output shape
+  at the point where it applies,
+  not as an always-on style profile.
 - **Written once, by a model, without testing.**
   Self-generated skills cost 8 to 11.5 points (SkillsBench),
   and generated `AGENTS.md` files cost success
   and 20% more spend (arXiv:2602.11988).
   Refining a skill against observed failures
-  gained 25 to 30 points (SkillPlumber, arXiv:2611.25429).
+  gained 25 to 30 points (SkillPlumber, arXiv:2611.25429),
+  but gains on the tasks that drove a revision
+  did not predict gains on new ones:
+  +14.9 points on its own tasks, -2.7 on held-back ones
+  (AFTER, arXiv:2606.23127).
   A skill needs a real case it fixes,
-  and a with/without run to show it.
+  and a with/without run on a case it was not written from
+  (`evaluation.md`).
 - **Facts about one project in a global skill.**
   Project-coupled skills drift the most
   (arXiv:2611.04456),
+  a skill tuned for one use cost 4.8 to 7.5 points in another
+  (AFTER, arXiv:2606.23127),
   and agents followed a stale instructions file over the code
   in 90% of choices (arXiv:2610.30571).
 - **Rules that must hold, written as prose.**
@@ -161,5 +216,11 @@ so the user sees the check was made.
    Then it goes into that repository.
 4. **Does it say when it does not apply,
    and is there a fast path for a small task?**
-5. **How is "done" checked from outside the agent?**
-6. **Could a script, a hook, or a permission do it instead of prose?**
+5. **How is "done" checked from outside the agent,
+   and does the check stop once it passes?**
+6. **Which parts must the agent follow,
+   and which are examples?**
+   Does an example leave out something a task might need?
+7. **Does it tell the agent to install, upgrade, or move anything,
+   or to put its result somewhere the task did not say?**
+8. **Could a script, a hook, or a permission do it instead of prose?**
