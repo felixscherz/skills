@@ -92,8 +92,11 @@ then fill it in:
   through `[verifier.env]` with `${VAR}`,
   never written into the task.
 - **`task.toml`** records `mode`,
-  the source repository, and the starting commit
+  the source repository, the starting commit,
+  and `skill`, the skill the task exercises when there is one,
   under `[metadata]`.
+  Tasks that name a skill are the cases
+  a run with and without that skill is judged on.
 
 ## 4. Done when
 
@@ -109,11 +112,21 @@ fix them.
 When the null agent scores above 0,
 the tests check something the agent did not have to do.
 
+For code tasks,
+also check that the tests fail
+when the result is a constant
+(an empty file, a fixed string)
+or random output,
+by running them once against a `solve.sh` that writes such a result.
+Tests that pass on those check the shape,
+not the behaviour.
+
 ## Report
 
 The task's path,
 the instruction,
 what the tests check,
-and the lint, oracle, and null-agent results with their rewards.
+the skill it exercises, if any,
+and the lint, oracle, null-agent, and constant and random output results with their rewards.
 The task may hold code from a private repository:
 do not commit or push it without my go-ahead.

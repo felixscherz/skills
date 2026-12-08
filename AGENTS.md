@@ -49,6 +49,11 @@ so running the skill does not load it.
   say so and ask me.
 - When a change settles a question about the skill's direction,
   record the decision in `DESIGN.md` in the same commit.
+  When the decision came from a real failure,
+  name it:
+  the date, the harness,
+  and the session ID or commit,
+  so a later change can check whether the failure still happens.
 - A skill whose idea its `SKILL.md` already makes plain
   needs no `DESIGN.md`.
 

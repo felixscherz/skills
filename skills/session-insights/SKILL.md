@@ -297,6 +297,11 @@ whatever the target:
   stopping short,
   or looping
 - work that a missing skill or script would have made easier
+- waits the user always approved without changing anything,
+  each with how often it came up:
+  a gate that never changes the outcome
+  costs attention and guards nothing,
+  so it is a candidate to make conditional or remove
 
 ## Judge each finding
 

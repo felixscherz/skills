@@ -27,6 +27,15 @@ and ends in one of three outcomes:
   or a fix could not ship safely.
   Say exactly what blocked it.
 
+When I name one feature,
+or a verify skill failed on one feature,
+find the skill (step 1),
+then take only that feature
+and the ones that share its code
+through steps 3 to 7.
+The full pass over every feature
+is for an audit I ask for.
+
 ## Scope
 
 Edit only the skill's own directory:

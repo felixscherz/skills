@@ -22,3 +22,11 @@ How this version differs:
   where `create-verification-skill` puts it.
 - It ships
   as a pull request in the repository's own way.
+- A failure on one feature gets a pass over that feature
+  and its neighbours in the code,
+  not over every feature (2026-12-08).
+  Two full passes for one failing feature
+  is the excessive verification
+  that made skills costlier more often than anything else
+  (arXiv:2608.11888).
+  The full pass stays for the audit I ask for.

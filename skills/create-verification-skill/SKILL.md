@@ -240,6 +240,10 @@ Then check that the proof is still at its named location.
 Fix what failed and run cleanup
 after every failed attempt,
 so attempts do not leave processes and ports behind.
+Rerun only from the step that failed.
+After three failed attempts at the same step,
+stop and report what blocks it
+instead of trying again.
 A skill that was never run is a draft.
 
 When you proved it somewhere other than where it will run,

@@ -100,6 +100,13 @@ unless I ask for them.
    and prunable worktrees.
    Propose nothing for Gone and Empty branches:
    show their commits and let me choose.
+   Put the items that need a judgment above the routine ones,
+   each on its own line:
+   Gone and Empty branches,
+   worktrees with recent activity,
+   and anything on the remote.
+   The routine removals of merged work
+   take one combined approval.
    Wait for my approval.
 7. Remove only what I approved.
    Record each branch's tip

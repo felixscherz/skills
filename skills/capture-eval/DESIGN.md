@@ -31,6 +31,14 @@ and a done check of oracle passes, null agent fails.
 - **No default location for evals.**
   Where tasks live differs between repositories,
   so the agent asks unless the context says.
+- **A task names the skill it exercises** (2026-12-08).
+  Judging a skill on the case it was written from proves nothing
+  (AFTER, arXiv:2606.23127),
+  so captured tasks that name a skill
+  become the held-back cases in `skill-design`'s `references/evaluation.md`.
+- **Tests must fail on constant and random output** (2026-12-08),
+  next to the null agent,
+  as AFTER's quality gate requires.
 - **User-invoked only.**
   Capturing an eval is a workflow I start on purpose.
 - **Left out for now:**
