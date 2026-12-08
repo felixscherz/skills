@@ -1,6 +1,6 @@
 ---
 name: orchestrate
-description: Use when work is about to be spread across several agents - before spawning subagents to build, verify, review, or design - and when the user names an orchestration pattern, such as "builder and verifier", "reviewed-stack", "parallel lanes", "best of N", "council of models", "specialist reviewers", or "super team". Says which pattern fits which task, when to stay single-threaded, and how to brief a subagent. Not for handing a task over while the user is away (delegate), and not for setting up a workspace whose Chief of Staff delegates tasks to worktrees (agent-workspace).
+description: Use when work is about to be spread across several agents - before spawning subagents to build, verify, review, or design - and when the user names an orchestration pattern, such as "builder and verifier", "reviewed-stack", "parallel lanes", "best of N", "council of models", "specialist reviewers", or "super team". Says which pattern fits which task, when to stay single-threaded, and how to brief a subagent. Not for handing a task over while the user is away (delegate).
 ---
 
 # Orchestrate

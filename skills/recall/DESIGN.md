@@ -11,9 +11,7 @@ and get an answer without retelling it.
 The harnesses already keep every session, word for word,
 so the memory is the sessions themselves,
 and remembering is looking something up in them.
-`recall` is that lookup;
-`setup-memory` makes sure the sessions are kept
-and says which of them belong to a project.
+`recall` is that lookup.
 
 This follows the bitter lesson for agent memory
 (Arjun Kumar, Hatchery, December 2026,
@@ -57,12 +55,16 @@ and only helped weaker ones.
 
 ## Decisions
 
-- **Replaces `agent-memory`, split in two.**
+- **Replaces `agent-memory`.**
   `recall` is triggered by the situation where memory matters,
-  a question about the past;
-  `setup-memory` is user-invoked,
-  the setup half of a binding and its consumer
-  (`skill-design`, `references/interfaces.md`).
+  a question about the past.
+- **No setup skill** (2026-12-08).
+  `setup-memory` kept sessions longer
+  and wrote an `AGENTS.md` line for projects of several repositories.
+  It was retired:
+  raising a harness's retention is a one-time setting,
+  so `recall` names the setting when sessions are missing,
+  and leaves the change to me.
 - **Every harness on the machine, not only the running one.**
   I work on the same project in Claude Code, Codex, and opencode,
   so a lookup that stays in one harness misses sessions.
@@ -97,15 +99,12 @@ and only helped weaker ones.
 - **Which sessions belong to a project is detected first,
   and written down only when it cannot be.**
   A repository's root and its worktrees are found with git;
-  a workspace of several repositories
-  gets a line in its `AGENTS.md` from `setup-memory`.
+  a project of several repositories
+  says which folders belong to it in its `AGENTS.md`.
 - **The code wins.**
   A session holds what was believed then,
   so a recalled claim is checked against the code and its history
   before the agent relies on it.
-- **It stays independent of `agent-workspace`**
-  (`skill-contracts.toml`),
-  as `agent-memory` did:
-  a workspace tells its Chief of Staff
-  that its past sessions are its memory,
-  without naming these skills.
+- **It assumes no workspace around it.**
+  The memory works inside a project of several repositories
+  as well as on its own.

@@ -13,29 +13,5 @@
 
 ignore = [
   "skill-design -> recall",  # an example AGENTS.md snippet in interfaces.md
-  "recall -> setup-memory",  # points the user to the setup skill when sessions are missing
   "skill-design -> agent-readiness",  # an example path in shared-material.md
 ]
-
-# An agent's memory works inside an agent workspace,
-# but it can just as well stand on its own,
-# so a workspace imposes no constraints on the memory,
-# and the memory assumes no workspace around it.
-[[contract]]
-name = "recall and agent workspace stay independent"
-type = "independence"
-skills = ["recall", "agent-workspace"]
-
-[[contract]]
-name = "memory setup and agent workspace stay independent"
-type = "independence"
-skills = ["setup-memory", "agent-workspace"]
-
-# Groove stands on its own:
-# a project adopts it without any of my workflow skills,
-# and gets everything Groove asks for from Groove alone.
-[[contract]]
-name = "groove stands on its own"
-type = "forbidden"
-source = "groove"
-forbidden = ["bug", "review", "design", "delegate", "deepen", "find-friction", "cleanup-worktrees"]

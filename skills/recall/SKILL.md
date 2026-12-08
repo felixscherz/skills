@@ -83,7 +83,8 @@ it is already in your context.
   Claude Code, for one,
   deletes sessions after 30 days by default.
   Say so,
-  and tell the user that `/setup-memory` keeps them longer.
+  and tell the user which setting keeps them longer,
+  such as `cleanupPeriodDays` in Claude Code's `settings.json`.
   Do not change the harness's settings yourself.
 - **Stored differently than the reference says**,
   after a harness update:

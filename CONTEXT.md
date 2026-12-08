@@ -8,9 +8,9 @@ This repository is the source of truth;
 the installed copies are overwritten on every update.
 
 Most skills here are tools.
-Three groups carry what I think and care about,
+Two groups carry what I think and care about,
 and they matter more than the rest:
-`skill-design`, my way-of-working skills, and `groove`.
+`skill-design` and my way-of-working skills.
 When a change touches one of them,
 read its section below
 and the skill's `DESIGN.md` first,
@@ -46,13 +46,11 @@ and keep the change in line with the idea behind it.
 
 ## The core skills
 
-All three answer the question in `docs/vision.md`
+Both answer the question in `docs/vision.md`
 from different sides.
 The way-of-working skills shape the agent:
 they tell it what I want to see
 and where it waits for me.
-`groove` shapes the codebase,
-so the right decision is the easy one to make there.
 `skill-design` is how I build skills like these,
 so that they hold up as they grow and get shared.
 
@@ -129,19 +127,3 @@ apply the durability test before adding it:
 it belongs in one of these skills only
 when it is about me,
 not about the craft or one codebase.
-
-### groove: a codebase where the right thing is the easy thing
-
-`skills/groove/`
-
-Experimental.
-A way to design Python applications
-that AI agents build and maintain,
-by putting the right decisions
-into the structure of the codebase.
-It stands on its own:
-a project adopts it without any of my workflow skills,
-so Groove depends on none of them,
-and `skill-contracts.toml` checks that.
-The idea and the decisions behind it
-are in `skills/groove/DESIGN.md`.

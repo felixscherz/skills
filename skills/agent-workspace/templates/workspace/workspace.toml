@@ -1,7 +1,0 @@
-[project]
-name = "{{project}}"
-
-# One table per repository. `name` is its folder in repositories/ and worktrees/<task>/.
-[[repository]]
-name = "{{repo}}"
-url = "{{repo clone URL}}"

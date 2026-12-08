@@ -18,8 +18,6 @@ while I am not looking?
 They are built for my own way of working first.
 They are public and anyone can install them,
 but I do not bend a skill to suit someone else.
-Groove is the exception:
-it is meant to be adopted by projects on its own.
 
 ## Direction
 
@@ -44,8 +42,6 @@ nor a set of team conventions to impose on other repositories.
 - Every skill installs with the one `npx skills add` command in `README.md`
   and works in Claude Code, Codex, and opencode,
   unless the skill is about a specific tool.
-- Groove can be adopted by a project
-  that installs no other skill from this repository.
 
 ## Non-goals
 
@@ -69,14 +65,14 @@ nor a set of team conventions to impose on other repositories.
 - **In:**
   way-of-working skills (gates, output shapes, named workflows),
   `skill-design` for building skills,
-  Groove,
   and tools I use across projects,
-  such as `recall`, `agent-workspace`, and `show-me`.
+  such as `recall` and `show-me`.
 - **Later:**
   skills that orchestrate agents running on their own,
   once I am confident they are needed
   and know well enough what I want from them.
-  `software-factory` and `persistent-agent` were retired,
+  `software-factory`, `persistent-agent`, and `agent-workspace`
+  were retired,
   not ruled out.
 - **Out:**
   the non-goals above.
