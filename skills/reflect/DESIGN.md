@@ -47,3 +47,26 @@ or my global skills.
   but the agent picks the layer and the file itself
   and says why,
   rather than asking me where a lesson belongs.
+- **A lesson from one session stays at the project layer
+  unless other sessions show it** (2026-12-08).
+  Four papers in `docs/evaluations/2026-12-08/` agree
+  that a rule drawn from one case does not transfer:
+  rules from one task failed on others (AFTER, arXiv:2606.23127),
+  and a preference profile inferred from sessions
+  did no better than someone else's (arXiv:2608.10319).
+  So the agent looks for the lesson in other sessions with `recall`,
+  and every proposal says how many it rests on.
+- **Proposals can remove and merge, not only add**,
+  and an edit that loosens a gate is named as such,
+  since guidance that only grows
+  turns into the comprehensive documentation that does not pay off.
+- **New skills go to `make-into-a-skill`** (2026-12-08).
+  The audit's R6 proposed a mode of `reflect`
+  that drafts a project skill from a finished task.
+  I chose a separate user-invoked skill instead,
+  so `reflect` stays about edits to existing guidance,
+  and drafting a skill gets the conditions the research asks for
+  in one place.
+- **Commits name the source session**,
+  by ID and a neutral one-liner,
+  so a later change can find the failure a rule came from.

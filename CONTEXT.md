@@ -71,8 +71,8 @@ are in `skills/skill-design/DESIGN.md`.
 
 `skills/bug/`, `skills/review/`, `skills/design/`, `skills/delegate/`,
 `skills/deepen/`, `skills/find-friction/`, `skills/cleanup-worktrees/`,
-`skills/catch-me-up/`, `skills/reflect/`, `skills/vision/`,
-`skills/orchestrate/`
+`skills/catch-me-up/`, `skills/reflect/`, `skills/make-into-a-skill/`,
+`skills/vision/`, `skills/orchestrate/`
 
 Small skills,
 each with its own trigger,
@@ -109,6 +109,11 @@ in `skills/skill-design/references/durability.md`.
   as edits I approve,
   each at the layer where it holds:
   the project, a workspace around it, or my global skills.
+- `make-into-a-skill`: a task or a recurring situation
+  turned into a skill,
+  drawn from every session that shows it,
+  tested with and without,
+  and kept only with my yes.
 - `vision`: I own a project's intent;
   the agent drafts it from evidence,
   asks me what only I can answer, non-goals first,

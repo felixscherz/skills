@@ -1,11 +1,11 @@
 ---
 name: reflect
-description: User-invoked. Read the current session for lessons that should change how agents work next time, and propose each as an edit to a skill or instruction file at the layer where it holds - the project, an agent workspace around it, or the user's global skills - applying only the edits the user approves. Use when the user says "reflect", "what should we learn from this session", or "turn this into a skill change". Not for reviewing many past sessions (session-insights).
+description: User-invoked. Read the current session for lessons that should change how agents work next time, and propose each as an edit to a skill or instruction file at the layer where it holds - the project, an agent workspace around it, or the user's global skills - applying only the edits the user approves. Use when the user says "reflect", "what should we learn from this session", or "turn this into a skill change". Not for reviewing many past sessions (session-insights), and not for writing a new skill for a task (make-into-a-skill).
 disable-model-invocation: true
 argument-hint: "[what to focus on]"
 metadata:
   opencode/autoinvoke: false
-  depends-on: skill-design
+  depends-on: skill-design recall make-into-a-skill
 ---
 
 # Reflect
@@ -48,7 +48,9 @@ Look for:
 - a skill that should have loaded and did not,
   or loaded where it did not fit;
 - a check that was skipped,
-  or work called done before it was observed working.
+  or work called done before it was observed working;
+- guidance that no longer changes anything,
+  or that says the same as guidance elsewhere.
 
 Keep a lesson only if
 it will still hold in six months,
@@ -61,6 +63,19 @@ such as versions, counts, and commit hashes.
 Apply the durability test
 in `../skill-design/references/durability.md`:
 how to do the craft well is not a lesson for a skill.
+"Nothing worth keeping" is a valid result;
+do not invent lessons to fill the proposal.
+
+A lesson seen in this session only
+is a lesson about this task.
+Before proposing it above the project layer,
+look for the same situation in other sessions
+with the `recall` skill,
+in other projects and harnesses where you can,
+and count the sessions it shows up in.
+A lesson seen once stays at the project layer.
+Rules drawn from one task often failed to carry over to others,
+and rules drawn from several did better.
 
 ## Pick the layer
 
@@ -106,9 +121,12 @@ Within a layer:
   or should not have,
   gets its description changed;
   see `../skill-design/references/triggers.md`.
-- Prefer changing an existing skill.
-  Propose a new skill
-  only for a situation that recurs and has no skill.
+- Prefer changing an existing skill,
+  and prefer sharpening, merging, or removing guidance
+  to adding more.
+- A situation that recurs and has no skill
+  gets one proposal: run the `make-into-a-skill` skill for it.
+  Do not draft the new skill here.
 
 Keep the layers apart.
 A global skill must not learn one project's conventions:
@@ -147,18 +165,25 @@ for every edit to a skill.
 ## The proposal
 
 Number the proposals,
-grouped by layer from narrowest to global.
+grouped by layer from narrowest to global,
+and within a layer put lessons from my own corrections first.
 For each:
 
 - **Lesson**:
-  what happened in this session that shows it,
+  written as "when X, do Y instead of Z",
+  then what happened in this session that shows it,
   quoting me where I corrected something.
+- **Seen in**:
+  this session only,
+  or the number of sessions `recall` found it in, and which.
 - **Target**:
   the file,
   its layer,
   and why this layer and not the one above or below.
 - **Edit**:
-  the text to add or change, as it would read.
+  the text to add, change, or remove, as it would read.
+  Say so plainly when an edit loosens a gate,
+  such as letting the agent go on where it waited for me before.
 
 Then list what you dropped,
 with one line each on why,
@@ -170,6 +195,11 @@ Then stop and wait for me to say which to apply.
 The approved edits are made in their sources,
 each in the way its repository asks for,
 and nothing else is changed.
+Each commit names the session the lesson came from:
+its session ID
+and a neutral one-line description of the task.
+Some repositories are public,
+so leave out names, customers, and anything private.
 The reply names each edit with its file,
 what is committed and what is not,
 and what still has to happen
