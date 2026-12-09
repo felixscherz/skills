@@ -70,3 +70,39 @@ or my global skills.
 - **Commits name the source session**,
   by ID and a neutral one-liner,
   so a later change can find the failure a rule came from.
+- **Feedback can be noted now and acted on later** (2026-12-09).
+  `reflect note` writes my feedback on a skill to a file
+  and changes nothing,
+  so a lesson does not need a reflection the moment it comes up.
+  The notes are the cases the one-session rule above asks for:
+  my own corrections, recorded when they happened,
+  which a later reflection lists next to what `recall` finds
+  and marks resolved once an edit answers them.
+  A lesson only this session shows,
+  that would belong above the project layer,
+  can be parked as a note instead of an edit.
+  - **A mode of `reflect`, not a skill of its own.**
+    Noting is the cheap first step of reflecting,
+    not a separate job,
+    and keeping the notes' layout inside one skill
+    means no other skill depends on it.
+    `session-insights` and `make-into-a-skill` do not read the notes.
+  - **My words are kept verbatim.**
+    Turning one note into a lesson at write time
+    is the one-case generalisation the research warns against,
+    and a preference inferred by an agent
+    did no better than someone else's (arXiv:2608.10319).
+  - **Stored in `$XDG_DATA_HOME/skill-feedback/<skill>/`,
+    outside every repository**,
+    because notes name private projects
+    and this repository is public.
+    `SKILL_FEEDBACK_DIR` overrides it,
+    such as for a synced folder.
+    One file per note,
+    so parallel sessions never write to the same file.
+  - **Each note records the commit its skill was installed from**,
+    so a later reflection can tell
+    whether a newer version already answered it.
+  - **The script does the bookkeeping**
+    (`scripts/feedback`):
+    paths, metadata, and resolving have one correct answer.

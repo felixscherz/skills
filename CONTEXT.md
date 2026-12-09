@@ -106,7 +106,8 @@ in `skills/skill-design/references/durability.md`.
 - `reflect`: the lessons of one session
   as edits I approve,
   each at the layer where it holds:
-  the project, a workspace around it, or my global skills.
+  the project, a workspace around it, or my global skills;
+  or, with `note`, my feedback written down for a later reflection.
 - `make-into-a-skill`: a task or a recurring situation
   turned into a skill,
   drawn from every session that shows it,

@@ -1,0 +1,167 @@
+#!/usr/bin/env python3
+"""Keep feedback notes about skills, one file per note, outside any repository.
+
+Usage:
+  feedback add SKILL --feedback TEXT [--session ID] [--harness NAME] [--project DIR]
+      Write a note. The context, as Markdown, is read from stdin (may be empty).
+      Prints the path of the new note.
+  feedback list [SKILL] [--all]
+      Print the notes as JSON, oldest first: open ones only, unless --all.
+  feedback resolve PATH... --by REF
+      Mark notes as resolved by REF, such as a commit, so `list` no longer shows them.
+
+Notes live in $SKILL_FEEDBACK_DIR, or else $XDG_DATA_HOME/skill-feedback,
+or else ~/.local/share/skill-feedback, under one folder per skill.
+Use the skill's name, or `_general` for a note that is about no one skill.
+
+The session ID and harness default to what the environment says
+(CLAUDE_CODE_SESSION_ID, CLAUDECODE, OPENCODE).
+When the environment does not say, pass them;
+`add` fails without a session ID rather than write a note nobody can trace.
+For a global skill installed with `npx skills`,
+the note records the commit it was installed from (~/.agents/.skill-lock.json),
+so a later reader can tell whether a newer version already changed it.
+"""
+
+import argparse
+import json
+import os
+import re
+import sys
+from datetime import datetime
+from pathlib import Path
+
+HOME = Path.home()
+LOCK_FILE = HOME / ".agents/.skill-lock.json"
+
+
+def root() -> Path:
+    if os.environ.get("SKILL_FEEDBACK_DIR"):
+        return Path(os.environ["SKILL_FEEDBACK_DIR"]).expanduser()
+    data = os.environ.get("XDG_DATA_HOME") or str(HOME / ".local/share")
+    return Path(data).expanduser() / "skill-feedback"
+
+
+def detect_harness() -> str | None:
+    if os.environ.get("CLAUDECODE"):
+        return "claude-code"
+    if os.environ.get("OPENCODE"):
+        return "opencode"
+    return None
+
+
+def installed_commit(skill: str) -> str | None:
+    if not LOCK_FILE.is_file():
+        return None
+    record = json.loads(LOCK_FILE.read_text()).get("skills", {}).get(skill)
+    return record.get("commit") if record else None
+
+
+def parse(path: Path) -> dict:
+    text = path.read_text()
+    match = re.match(r"---\n(.*?)\n---\n", text, re.S)
+    meta = {}
+    if match:
+        for line in match.group(1).splitlines():
+            key, _, value = line.partition(":")
+            meta[key.strip()] = value.strip()
+        text = text[match.end():]
+    feedback = re.search(r"## Feedback\n\n(.*?)(?:\n## |\Z)", text, re.S)
+    meta["feedback"] = feedback.group(1).strip() if feedback else ""
+    meta["path"] = str(path)
+    return meta
+
+
+def cmd_add(args) -> int:
+    if not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.-]*", args.skill):
+        print(f"Not a skill name: {args.skill!r}. Use the skill's name, or _general.", file=sys.stderr)
+        return 1
+    session = args.session or os.environ.get("CLAUDE_CODE_SESSION_ID")
+    if not session:
+        print("No session ID in the environment. Find this session's ID "
+              "(the recall skill says where each harness keeps it) and pass --session.",
+              file=sys.stderr)
+        return 1
+    now = datetime.now().astimezone()
+    meta = {
+        "skill": args.skill,
+        "date": now.isoformat(timespec="seconds"),
+        "harness": args.harness or detect_harness() or "unknown",
+        "session": session,
+        "project": str(Path(args.project or os.getcwd()).resolve()),
+        "skill-commit": installed_commit(args.skill),
+        "status": "open",
+    }
+    context = "" if sys.stdin.isatty() else sys.stdin.read().strip()
+    body = "---\n" + "".join(f"{k}: {v}\n" for k, v in meta.items() if v) + "---\n\n"
+    body += f"## Feedback\n\n{args.feedback.strip()}\n"
+    if context:
+        body += f"\n## Context\n\n{context}\n"
+
+    folder = root() / args.skill
+    folder.mkdir(parents=True, exist_ok=True)
+    stem = f"{now:%Y-%m-%dT%H%M%S}-{re.sub(r'[^A-Za-z0-9]', '', session)[:8]}"
+    path = folder / f"{stem}.md"
+    n = 2
+    while path.exists():
+        path = folder / f"{stem}-{n}.md"
+        n += 1
+    path.write_text(body)
+    print(path)
+    return 0
+
+
+def cmd_list(args) -> int:
+    base = root()
+    folders = [base / args.skill] if args.skill else sorted(p for p in base.glob("*") if p.is_dir())
+    notes = []
+    for folder in folders:
+        for path in sorted(folder.glob("*.md")):
+            note = parse(path)
+            if args.all or note.get("status") != "resolved":
+                notes.append(note)
+    notes.sort(key=lambda n: n.get("date", ""))
+    json.dump({"root": str(base), "notes": notes}, sys.stdout, indent=2)
+    print()
+    return 0
+
+
+def cmd_resolve(args) -> int:
+    failed = 0
+    for name in args.paths:
+        path = Path(name)
+        text = path.read_text() if path.is_file() else ""
+        if not text.startswith("---\n") or "\nstatus:" not in text.split("\n---\n", 1)[0]:
+            print(f"Not a feedback note: {name}", file=sys.stderr)
+            failed = 1
+            continue
+        head, rest = text.split("\n---\n", 1)
+        head = re.sub(r"\nstatus: .*", "\nstatus: resolved", head)
+        head = re.sub(r"\nresolved-by: .*", "", head) + f"\nresolved-by: {args.by}"
+        path.write_text(f"{head}\n---\n{rest}")
+        print(path)
+    return failed
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(prog="feedback", description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = parser.add_subparsers(dest="command", required=True)
+    add = sub.add_parser("add")
+    add.add_argument("skill")
+    add.add_argument("--feedback", required=True)
+    add.add_argument("--session")
+    add.add_argument("--harness")
+    add.add_argument("--project")
+    lst = sub.add_parser("list")
+    lst.add_argument("skill", nargs="?")
+    lst.add_argument("--all", action="store_true")
+    res = sub.add_parser("resolve")
+    res.add_argument("paths", nargs="+")
+    res.add_argument("--by", required=True)
+    args = parser.parse_args()
+    return {"add": cmd_add, "list": cmd_list, "resolve": cmd_resolve}[args.command](args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

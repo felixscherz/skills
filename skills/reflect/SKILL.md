@@ -1,8 +1,8 @@
 ---
 name: reflect
-description: User-invoked. Read the current session for lessons that should change how agents work next time, and propose each as an edit to a skill or instruction file at the layer where it holds - the project, an agent workspace around it, or the user's global skills - applying only the edits the user approves. Use when the user says "reflect", "what should we learn from this session", or "turn this into a skill change". Not for reviewing many past sessions (session-insights), and not for writing a new skill for a task (make-into-a-skill).
+description: User-invoked. Read the current session for lessons that should change how agents work next time, and propose each as an edit to a skill or instruction file at the layer where it holds - the project, an agent workspace around it, or the user's global skills - applying only the edits the user approves; or, with "note", write down the user's feedback on a skill for later without changing anything. Use when the user says "reflect", "what should we learn from this session", "turn this into a skill change", or "reflect note". Not for reviewing many past sessions (session-insights), and not for writing a new skill for a task (make-into-a-skill).
 disable-model-invocation: true
-argument-hint: "[what to focus on]"
+argument-hint: "[what to focus on] | note [skill] <feedback>"
 metadata:
   opencode/autoinvoke: false
   depends-on: skill-design recall make-into-a-skill
@@ -23,11 +23,47 @@ so the next agent starts from a better place.
 - I approve every edit before it is made.
   Nothing is edited, committed, or pushed
   until I have said which proposals to apply.
+  A note I ask for is the exception:
+  write it without asking.
 - You find the lessons,
   pick the layer and the file for each,
   and draft the edit.
   Do not ask me where something belongs;
   propose a place and say why.
+
+## Just a note
+
+When I start with `note`,
+I have feedback on a skill
+but do not want to change it yet.
+Write it down and stop:
+no lessons, no `recall`, no proposals, no edits.
+
+- The skill is the one I name,
+  or else the one the session shows I mean.
+  Use `_general` when it is about no one skill.
+  Ask only when two skills fit equally.
+- My feedback goes in as I wrote it.
+  Do not rephrase it or draw a lesson from it.
+- The context is a few lines,
+  from the session, on what was happening:
+  what I asked for,
+  what the agent did that the feedback is about,
+  and which skills were loaded.
+  Leave out what the note does not need,
+  such as secrets and file contents.
+
+```sh
+<this skill's directory>/scripts/feedback add <skill> --feedback "<my words>" <<'EOF'
+<context>
+EOF
+```
+
+It prints the path of the note.
+When it asks for a session ID,
+find it the way the `recall` skill says
+and pass `--session`.
+Reply with the skill and the path, nothing more.
 
 ## Find the lessons
 
@@ -76,6 +112,26 @@ and count the sessions it shows up in.
 A lesson seen once stays at the project layer.
 Rules drawn from one task often failed to carry over to others,
 and rules drawn from several did better.
+
+My notes are cases too.
+List the open notes on each skill you are about to propose an edit to:
+
+```sh
+<this skill's directory>/scripts/feedback list <skill>
+```
+
+Read each note,
+count the sessions it comes from with the others,
+and propose the lessons notes point to
+even when this session does not show them.
+A note recorded against an older `skill-commit`
+may already be answered by a later change:
+read the skill as it is now before counting it.
+
+A lesson that would belong above the project layer
+but that only this session shows
+can be proposed as a note on that skill instead of an edit,
+so a later reflection finds it as a case.
 
 ## Pick the layer
 
@@ -175,13 +231,14 @@ For each:
   quoting me where I corrected something.
 - **Seen in**:
   this session only,
-  or the number of sessions `recall` found it in, and which.
+  or the number of sessions `recall` and my notes show it in, and which.
 - **Target**:
   the file,
   its layer,
   and why this layer and not the one above or below.
 - **Edit**:
-  the text to add, change, or remove, as it would read.
+  the text to add, change, or remove, as it would read,
+  or the note to write, with the skill it goes under.
   Say so plainly when an edit loosens a gate,
   such as letting the agent go on where it waited for me before.
 
@@ -195,6 +252,15 @@ Then stop and wait for me to say which to apply.
 The approved edits are made in their sources,
 each in the way its repository asks for,
 and nothing else is changed.
+Approved notes are written with `feedback add`,
+the lesson as the feedback.
+Each note an applied edit rests on is marked resolved,
+once the edit is committed:
+
+```sh
+<this skill's directory>/scripts/feedback resolve <note path>... --by <commit>
+```
+
 Each commit names the session the lesson came from:
 its session ID
 and a neutral one-line description of the task.
