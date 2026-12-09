@@ -36,17 +36,20 @@ and ask about what the request leaves open:
   such as "how well does `bug` work",
   and which skills, if any, it targets.
 - **Harness.**
-  Claude Code, opencode, or both.
+  Default to the current harness.
+  The user may choose Claude Code, opencode, or both instead.
 - **Source.**
   For opencode,
-  which server or servers to read from.
-  The user runs several,
-  so never assume the default one.
+  default to the server running this session,
+  not necessarily the default service.
+  The user may select other servers.
   For Claude Code,
   the projects directory,
   which is usually the default.
 - **Time range.**
-  Default to the last 30 days.
+  Default to the last 30 days and the machine's current time zone.
+  Ask for the time zone if it cannot be determined;
+  use another when the user requests it.
 - **Directories or projects to include.**
   Ask whether subdirectories count.
 - **Projects and topics to leave out.**
@@ -94,6 +97,10 @@ Use supported commands or configuration
 to identify the store actually used by that server;
 do not assume the default data directory
 or a command that may not exist in that version.
+For opencode, `opencode debug paths db` can identify a candidate database
+when available, but its process environment may differ from the selected server's.
+Verify that the candidate belongs to that server before reading sessions;
+if the source remains ambiguous, ask the user.
 
 - Open session stores read-only.
 - Learn the structure before reading content:
@@ -148,10 +155,37 @@ and earlier insight sessions.
    A sample weighted towards interrupts or errors
    is useful for finding friction,
    but cannot estimate how often it occurs across all sessions.
-   If the agreed review is too large to complete,
-   tell the user and agree a smaller sample or a partial report;
-   never silently replace per-session review with an inventory.
-2. **Note each session**
+   For a full-depth review that may take substantial time or cost,
+   present the eligible count and a plan before the full review:
+   batch size, concurrency, estimated time and cost where available,
+   and what cannot be estimated reliably.
+   Offer a small pilot to improve the estimate;
+   inspect pilot content only with the user's permission.
+   Offer a sample or partial report as alternatives.
+   Get explicit approval for the full-depth run and its time or cost limit;
+   delegation does not supply that approval.
+   Respect an explicit choice not to set a limit.
+   A count may be provisional when identifying excluded topics or insight sessions
+   requires inspecting content; say so.
+2. **Track coverage.**
+   For a full-depth review,
+   assign bounded batches of session IDs,
+   sized using session complexity and the pilot, when there was one.
+   Keep a ledger of excluded, outstanding, assigned,
+   partially reviewed and reviewed IDs.
+   Keep only the metadata needed to track coverage.
+   Write the ledger or other scratch files only where the user permits;
+   otherwise track coverage in the conversation
+   and explain that the work may not be resumable.
+   Reassign incomplete work in smaller batches.
+   A session counts as reviewed only when it has the evidence note below;
+   an inventory or final-message summary is not that note.
+   Reconcile the eligible IDs and their status before calling a full review complete.
+   If the approved limit is reached or a blocker prevents completion,
+   report the completed and outstanding counts and the blocker.
+   Ask before extending the limit or changing coverage;
+   do not silently substitute a sample or inventory.
+3. **Note each session**
    in the same shape:
    - session ID, date, project
    - the goal, and how the session ended
@@ -166,7 +200,7 @@ and earlier insight sessions.
      or did something the skill does not cover
    - friction with tools, the harness, or permissions,
      such as the same command failing repeatedly
-3. **Fan out only when chosen by the user**
+4. **Fan out only when chosen by the user**
    and permitted by the harness.
    Give each subagent a bounded batch,
    the agreed source, date range and exclusions,
@@ -175,6 +209,9 @@ and earlier insight sessions.
    not only the current text.
    Have it return concise, redacted notes with evidence,
    not transcripts.
+   Require the completed, partially reviewed and outstanding IDs
+   for its batch, with reasons for incomplete work;
+   a batch-level count alone is not enough.
    Reconcile overlapping findings and check cited evidence yourself.
    If delegation is unavailable or prohibited,
    tell the user and agree whether to proceed serially,
