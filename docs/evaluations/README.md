@@ -74,6 +74,28 @@ Notes on the evidence:
 - Its item labels (R1–R7, H1–H4, finding N)
   point into the 2026-12-07 audit.
 
+## 2026-12-10
+
+A session review, not a text audit:
+how each skill performed in the 496 Claude Code and opencode sessions
+from 2026-11-10 to 2026-12-10,
+scored against a rubric per skill by one reviewer agent per skill.
+Start with `2026-12-10/REPORT.md`.
+
+| File | What it holds |
+|---|---|
+| `REPORT.md` | Scope, scoreboard, findings across skills, harness and repository findings, and the decisions left open |
+| `method.md` | How sessions were inventoried, assigned and reviewed, and the common rubric criteria |
+| `lanes/<skill>.md` | Each lane's rubric, scoreboard, findings and per-session notes |
+| `lanes/routing.md` | Every request since 2026-12-04 against the skill it should have loaded |
+
+Notes on the evidence:
+
+- Most current skills date from 2026-12-04,
+  so many lanes judged sessions that ran a predecessor (`engineering`, `author-skill`, `reflect-on-engineering`),
+  and say for each finding whether today's text still allows it.
+- Project names are replaced by W1 and P1–P3, because this repository is public.
+
 ## Building on an audit
 
 - When a change acts on a finding,
