@@ -1,6 +1,6 @@
 ---
 name: unslop
-description: Cut AI tells from writing. Apply whenever another skill references unslop, and whenever producing communication meant for the outside - a blog post, PR description or comment, Jira/issue ticket, release notes, docs, an email, or any prose a human audience will read.
+description: Use when writing or revising text that a person will read - a reply to the user in chat, a README or other docs, a PR or merge request description or comment, an issue or ticket, release notes, a pitch or landing page, an email, or a blog post. Cuts AI tells from that prose. Not for text meant for agents (SKILL.md, AGENTS.md, handoff prompts).
 ---
 
 # Unslop
