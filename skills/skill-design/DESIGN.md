@@ -42,7 +42,8 @@ where the tools and paths differ.
 - A skill is of a kind that research finds pays off,
   or the user hears why it might not before it is built
   (`references/evidence.md`).
-- A skill is kept because a run with and without it,
+- What a skill was tested with is stated plainly,
+  and only a run with and without it,
   on a case it was not written from,
   shows that it helps
   (`references/evaluation.md`).
@@ -131,3 +132,13 @@ and `SKILL.md` says when to read each.
   than any other pattern (arXiv:2608.11888).
   This qualifies the earlier "a check outside the agent pays off":
   one check, the lightest that proves the result.
+- **No test is required before integrating; what was tested is stated**
+  (2026-12-11).
+  The 2026-12-10 session review
+  (`docs/evaluations/2026-12-10/`, finding 5, and `lanes/skill-design.md`, finding 2)
+  found no with/without run in 22 sessions,
+  while agents stated plainly that none had run.
+  The rule never changed a decision.
+  I chose to keep only the statement
+  over a required cheap trial before integrating.
+  The three tiers stay as the way to test a skill when I ask for it.

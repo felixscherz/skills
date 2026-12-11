@@ -41,9 +41,8 @@ and this file says when to read it.
   after revising it,
   or before retiring it** -
   read `references/evaluation.md`.
-  Only a run with and without the skill,
-  on a case it was not written from,
-  decides.
+  No run is required before a change is integrated.
+  Say plainly what was tested and what was not.
 - **A step has one correct answer** - read `references/scripts.md`. Put it in a script
   with an interface an agent can use without reading the source,
   and keep dependency checks in the failure path.

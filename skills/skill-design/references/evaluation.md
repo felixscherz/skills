@@ -5,10 +5,12 @@ and an author who checks their own skill
 misses its gaps:
 the context left over from writing it
 fills in what the skill does not say.
-Check a skill from outside,
-before keeping it,
-after revising it,
-and when deciding whether to retire it.
+Check a skill from outside
+when the user asks for it,
+or when deciding whether to retire it.
+No run is required before a change is integrated.
+In every case, say plainly which tiers ran,
+and that none did when none did.
 
 ## The cases
 
