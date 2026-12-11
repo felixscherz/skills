@@ -110,6 +110,10 @@ with the `recall` skill,
 in other projects and harnesses where you can,
 and count the sessions it shows up in.
 A lesson seen once stays at the project layer.
+This holds for lessons you draw.
+A change I ask for in so many words
+goes where I ask, without a `recall` search,
+and its **Seen in** says that it rests on my request.
 Rules drawn from one task often failed to carry over to others,
 and rules drawn from several did better.
 
@@ -231,7 +235,8 @@ For each:
   quoting me where I corrected something.
 - **Seen in**:
   this session only,
-  or the number of sessions `recall` and my notes show it in, and which.
+  the number of sessions `recall` and my notes show it in, and which,
+  or my request.
 - **Target**:
   the file,
   its layer,

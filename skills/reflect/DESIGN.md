@@ -56,6 +56,16 @@ or my global skills.
   did no better than someone else's (arXiv:2608.10319).
   So the agent looks for the lesson in other sessions with `recall`,
   and every proposal says how many it rests on.
+  - **A change I ask for in so many words is not a lesson**
+    (2026-12-11).
+    It goes where I ask,
+    without a `recall` search,
+    since the rule is about lessons the agent infers.
+    The 2026-12-10 session review
+    (`docs/evaluations/2026-12-10/lanes/reflect.md`, F1)
+    found that in 3 of 4 reflections most of what was committed
+    was my own request,
+    and the rule did not say whether it applied to them.
 - **Proposals can remove and merge, not only add**,
   and an edit that loosens a gate is named as such,
   since guidance that only grows
