@@ -201,3 +201,15 @@ Building the with/without script from the 12-08 research would make the first op
    14 predecessor sessions used it; check sessions after the retirement first.
 6. A request to make code follow an architecture you describe has no clear skill (`lanes/deepen-find-friction.md` finding 3).
 7. Claude Code attribution setting (finding 6).
+
+## Decisions taken, 2026-12-11
+
+1. `unslop`: chat replies count. The description now leads with the moments, chat replies first.
+2. Rules that never changed a decision are removed:
+   `bug`'s class-of-mistake step, `orchestrate`'s announcement, and `delegate`'s goal / not-touched / done-check opening.
+   `vision`'s past-decisions check stays: its skip led to a correction, so it is not one of them.
+3. `skill-design`: no run is required before integrating; what was tested is stated plainly.
+4. `reflect`: a change the user asks for in so many words goes where they ask.
+5. Open.
+6. No skill for making code follow a described architecture.
+7. Done by the user in Claude Code settings.
