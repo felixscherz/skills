@@ -15,7 +15,7 @@ has its own `DESIGN.md`.
 
 How this version differs:
 
-- It starts from the repository's `CONTEXT.md` (see `skills/agent-readiness/references/context.md`)
+- It starts from the repository's `CONTEXT.md` (see `skills/improve-codebase-for-agents/references/context.md`)
   for what the app is and which features it has,
   and reads the code only for what `CONTEXT.md` does not say.
   The generated skill names features as `CONTEXT.md` does and does not repeat what it says about them.

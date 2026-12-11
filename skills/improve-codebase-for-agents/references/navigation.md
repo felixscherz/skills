@@ -10,7 +10,7 @@ steers its work as much as any instruction.
 
 Each section says what good looks like,
 how to find out,
-and how to fix what you find.
+and what to propose.
 
 ## Old patterns next to new ones
 
@@ -42,7 +42,7 @@ with every change it makes.
   That is a question for the owner,
   and an intent finding.
 
-**Fix**:
+**Propose**:
 ban the old API with a lint rule
 whose message names the new one
 (a banned-API or restricted-import rule, a semgrep pattern),
@@ -51,7 +51,7 @@ so the count can only go down.
 This is a rung 1 fix and holds better than writing the current way down.
 Finishing the migration is better still
 when it is small enough;
-otherwise name it in the report as follow-up work.
+otherwise name it in the proposals as follow-up work.
 
 ## Generated and vendored files in the way
 
@@ -73,7 +73,7 @@ or marked so search tools and diffs skip them.
 - Check `.gitignore`, `.ignore` or `.rgignore`,
   and `.gitattributes` for `linguist-generated` and `linguist-vendored`.
 
-**Fix**:
+**Propose**:
 stop tracking build output,
 add the generated and vendored paths to an `.ignore` file that `rg` and most agent search tools read,
 and mark them in `.gitattributes`
@@ -100,7 +100,7 @@ and cross them with how often they change
 A large file that changes often is the finding;
 a large file nobody touches costs little.
 
-**Fix**:
+**Propose**:
 split it along the concepts it holds,
 not by line count.
 That is a refactor the user decides on;
@@ -129,7 +129,7 @@ try to find the code that runs for one concrete case
 by searching alone,
 and note how far you got.
 
-**Fix**:
+**Propose**:
 explicit registration in one place
 (a dict, a route table, a typed registry)
 so a search for the name finds both ends.
@@ -147,5 +147,5 @@ Record what you notice in passing,
 with an example,
 but finding design friction in the code
 is a separate piece of work.
-Name it in the report as a follow-up
+Name it in the proposals as a follow-up
 rather than surveying the code here.

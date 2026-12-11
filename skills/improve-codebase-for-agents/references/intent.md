@@ -31,6 +31,12 @@ or in an agent's memory.
   The rules that must always hold,
   such as "every invoice has exactly one currency"
   or "the API never breaks a published field".
+  Writing one down is the floor;
+  a test that fails when it breaks is what holds it.
+  Each invariant a test can express
+  gets one, named after the invariant,
+  whose failure message states the invariant
+  and points to where it is written down.
 - **Primitives and patterns.**
   The core building blocks and the one blessed way
   to do recurring things
@@ -107,6 +113,14 @@ Then look for each of these:
   two names for one concept.
   Usually a primitive nobody wrote down.
   Show the instances.
+- **Invariants no test holds.**
+  For each written invariant,
+  break it in a scratch copy
+  and see whether any check fails.
+  One that nothing catches
+  is a proposal for a test.
+  Rules a reviewer keeps enforcing
+  are often invariants nobody wrote down.
 - **No list of protected areas.**
   Ask what must not change without a specific person,
   and check whether CODEOWNERS or a check already says so.
@@ -123,7 +137,7 @@ Then look for each of these:
 
 The agent cannot know the owner's intent;
 it can only infer it.
-So when addressing intent findings:
+So when carrying out intent proposals:
 
 - Draft from evidence:
   the README, the code, the history, PR discussions.

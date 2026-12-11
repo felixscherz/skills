@@ -1,6 +1,6 @@
 ---
 name: goldfish
-description: Use when the user asks whether a document is enough on its own - whether a spec is ready for an agent to implement without questions, or whether a CONTEXT.md, README.md, or other documentation answers the questions its readers bring, and whether what it says is accurate. Triggers on "goldfish this", "is this spec ready to implement", "can an agent build from this", "is this README enough", "check this doc against the code". Not for working out a design or writing the spec (design), not for reviewing code changes (review), and not for how ready a whole repository is for agents (agent-readiness).
+description: Use when the user asks whether a document is enough on its own - whether a spec is ready for an agent to implement without questions, or whether a CONTEXT.md, README.md, or other documentation answers the questions its readers bring, and whether what it says is accurate. Triggers on "goldfish this", "is this spec ready to implement", "can an agent build from this", "is this README enough", "check this doc against the code". Not for working out a design or writing the spec (design), not for reviewing code changes (review), and not for improving a whole repository for agents (improve-codebase-for-agents).
 argument-hint: "<document> [what it must be enough for]"
 ---
 

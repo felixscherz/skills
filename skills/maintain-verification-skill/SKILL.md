@@ -3,7 +3,7 @@ name: maintain-verification-skill
 description: Audit a project's verify-<app> skill in .agents/skills/ against CONTEXT.md, the source, and the running app, and ship the proven corrections in one PR. Use when the user runs /maintain-verification-skill, asks to "audit", "update", or "refresh the verify skill", or a verify-<app> skill failed because the app changed. Not for creating one (use create-verification-skill).
 disable-model-invocation: true
 metadata:
-  depends-on: agent-readiness create-verification-skill
+  depends-on: improve-codebase-for-agents create-verification-skill
   opencode/autoinvoke: false
 ---
 
@@ -57,7 +57,7 @@ when an entry the pass relies on is wrong,
 such as a feature listed under an old name
 or a link to the wrong place,
 fix the entry in its own commit
-(see `../agent-readiness/references/context.md`).
+(see `../improve-codebase-for-agents/references/context.md`).
 
 ## Steps
 

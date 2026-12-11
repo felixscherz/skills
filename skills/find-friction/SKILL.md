@@ -1,6 +1,6 @@
 ---
 name: find-friction
-description: User-invoked. Go looking for friction in a codebase on purpose - the places where the code resists change - by trying the work real tasks would do, and end in a ranked list of findings the user can turn into tasks. Use when the user asks to find friction, find what to improve, apply forward pressure on a codebase, or where it is hard to work with, across the codebase or in an area they name, and when they ask why a particular test is awkward to write. Read-only. Not for repository health that holds agents back, such as noisy or flaky tests (agent-readiness).
+description: User-invoked. Go looking for friction in a codebase on purpose - the places where the code resists change - by trying the work real tasks would do, and end in a ranked list of findings the user can turn into tasks. Use when the user asks to find friction, find what to improve, apply forward pressure on a codebase, or where it is hard to work with, across the codebase or in an area they name, and when they ask why a particular test is awkward to write. Read-only. Not for repository health that holds agents back, such as noisy or flaky tests (improve-codebase-for-agents).
 disable-model-invocation: true
 argument-hint: "[area or test]"
 metadata:

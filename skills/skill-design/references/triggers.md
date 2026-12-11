@@ -23,9 +23,9 @@ This gives two shapes that work well together:
 - **A package behind a router.** One skill whose `SKILL.md` routes to `references/` files,
   each with a line saying when to read it.
   Many topics, one trigger, one description in context.
-  `agent-readiness` is this shape:
-  feedback loops, navigation, and intent
-  all start from "how well can agents work in this repository",
+  `improve-codebase-for-agents` is this shape:
+  feedback loops, navigation, intent, and access
+  all start from "what should change so agents work better in this repository",
   and the router says which reference to read for each area.
   Keep such a package to what one trigger really holds together:
   a router over many unrelated situations

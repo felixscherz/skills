@@ -1,6 +1,6 @@
 ---
 name: vision
-description: Use when the user wants to define, write down, or change a project's vision - what it is for and for whom, where it is going, its goals, non-goals, and scope - or asks whether a feature or change belongs in a project's scope. Not for a whole repository's readiness for agents (agent-readiness), not for working out how to build something (design), and not for invariants, decision records, or playbooks.
+description: Use when the user wants to define, write down, or change a project's vision - what it is for and for whom, where it is going, its goals, non-goals, and scope - or asks whether a feature or change belongs in a project's scope. Not for improving a whole repository for agents (improve-codebase-for-agents), not for working out how to build something (design), and not for invariants, decision records, or playbooks.
 argument-hint: "[project or repository]"
 ---
 

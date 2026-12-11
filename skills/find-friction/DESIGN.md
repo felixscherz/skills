@@ -25,7 +25,7 @@ trying the work produces evidence.
   and I decide which findings become work.
 - **Repository health that holds agents back**,
   such as noisy or flaky tests.
-  That is `agent-readiness`.
+  That is `improve-codebase-for-agents`.
 - **What to do about friction met in other work.**
   `engineering` had a rule for it,
   "When code resists":

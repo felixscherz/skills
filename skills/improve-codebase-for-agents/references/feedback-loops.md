@@ -11,7 +11,7 @@ and most of the context it wastes.
 The sections are in order of how much they usually matter.
 Each says what good looks like,
 how to find out,
-and how to fix what you find.
+and what to propose.
 Run the commands for real:
 a finding comes from what they did,
 not from what the config suggests they would do.
@@ -43,7 +43,7 @@ so the setup gives the same result in a sandbox as on a laptop.
   dependencies without a lockfile,
   a global install the docs assume.
 
-**Fix**:
+**Propose**:
 add the command to the task runner the repository already uses
 (`make`, `just`, `npm` scripts, `mise`, `uv run`),
 pin the toolchain in the file the ecosystem reads,
@@ -76,7 +76,7 @@ so it guesses, or skips the step.
 - Check what the docs say a developer must have running
   before the tests pass.
 
-**Fix**:
+**Propose**:
 a fake at the seam where the code reaches out,
 a local container started by the test setup
 (Testcontainers, a compose file the test command starts),
@@ -112,7 +112,7 @@ or "fix" code that was never broken.
   network calls, shared state between tests,
   test order, timezones and locales, parallel runs sharing a resource.
 
-**Fix**:
+**Propose**:
 inject the clock and the random source,
 replace the network with a fake at a seam,
 give each test its own state.
@@ -120,7 +120,7 @@ A retry is not a fix: it teaches agents
 to rerun until green.
 If a flaky test cannot be fixed now,
 quarantine it visibly with a link to an issue,
-and say so in the report.
+and say so in the proposals.
 
 ## Tests worth trusting
 
@@ -153,13 +153,13 @@ which is how tests get weakened.
   Critical code no test covers is a finding:
   there the agent has nothing to check against.
 
-**Fix**:
+**Propose**:
 test through the public interface,
 replace mocks of your own code with the real thing
 and mocks of the outside world with fakes,
 and add behavior tests for the critical paths first.
 Large rewrites of a test suite are their own piece of work;
-name the worst cases in the report
+name the worst cases in the proposals
 and fix the ones agents touch most.
 
 ## Quiet output that keeps what matters
@@ -192,7 +192,7 @@ and shows where.
 Fifty lines for one failing assertion is a finding,
 and so is a one-line failure without the values.
 
-**Fix**:
+**Propose**:
 the tool's quiet or summary mode
 (`pytest -q`, `--reporter=dot`, `cargo test -q`),
 log capture during tests that shows the logs of failing tests only,
@@ -213,12 +213,12 @@ count the warnings each tool prints on a clean checkout,
 and the inline suppressions (`noqa`, `type: ignore`, `eslint-disable`, `#[allow(...)]`, `@ts-ignore`),
 noting how many come without a reason.
 
-**Fix**:
+**Propose**:
 fix the warnings,
 or, when there are too many for one change,
 commit a baseline the check compares against
 so the count can only go down,
-and name the baseline in the report.
+and name the baseline in the proposals.
 Every suppression gets a reason in the same line.
 
 ## Seeing a change working
@@ -249,12 +249,19 @@ and reproduce the failing step locally with the same command.
   Can the failing step be found quickly,
   and does it run locally the same way?
 
-**Fix**:
+**Propose**:
 a seed command or fixture data the run command loads,
 a development login or a test user,
-a short section in `AGENTS.md` or a project playbook
-on how to see a change working,
 and CI steps that call the same commands as local development.
+Then a project skill that tells agents
+how to launch the application,
+drive its features the way a user does,
+and capture proof that they work,
+so an agent can check a change end to end
+without asking anyone.
+Propose that the user runs `/create-verification-skill`, which writes one;
+when the application is too small for a skill,
+a short section in `AGENTS.md` does.
 
 ## Types and architecture checks
 
@@ -271,7 +278,7 @@ written down anywhere a tool reads?
 Look for imports that cross a boundary the docs describe;
 each one is a rule nobody checks.
 
-**Fix**:
+**Propose**:
 turn the type checker on for the changed code first,
 and tighten it module by module.
 Express boundaries with the ecosystem's tool
@@ -292,7 +299,7 @@ plant a violation of each custom rule
 and read the message.
 A bare rule name with no fix is a finding.
 
-**Fix**:
+**Propose**:
 use each tool's message field
 (a banned-API message, an import contract's guidance,
 a semgrep `message`, an `echo` in the task runner).
@@ -312,7 +319,7 @@ and to run one test.
 If a single test takes more than a few seconds to start,
 find out why (container start, full build, migrations).
 
-**Fix**:
+**Propose**:
 a fast target for changed files,
 such as a pre-commit hook or a `check-changed` target,
 and the command to run one test written down.

@@ -13,5 +13,5 @@
 
 ignore = [
   "skill-design -> recall",  # an example AGENTS.md snippet in interfaces.md
-  "skill-design -> agent-readiness",  # an example path in shared-material.md
+  "skill-design -> improve-codebase-for-agents",  # an example path in shared-material.md
 ]
