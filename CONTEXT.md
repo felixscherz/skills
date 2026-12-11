@@ -70,7 +70,7 @@ are in `skills/skill-design/DESIGN.md`.
 `skills/bug/`, `skills/review/`, `skills/design/`, `skills/delegate/`,
 `skills/deepen/`, `skills/find-friction/`, `skills/cleanup-worktrees/`,
 `skills/catch-me-up/`, `skills/reflect/`, `skills/make-into-a-skill/`,
-`skills/vision/`, `skills/orchestrate/`
+`skills/vision/`, `skills/orchestrate/`, `skills/chief-of-staff/`
 
 Small skills,
 each with its own trigger,
@@ -119,6 +119,9 @@ in `skills/skill-design/references/durability.md`.
 - `orchestrate`: the orchestration patterns I use by name,
   when each pays off,
   and my words passed verbatim to every subagent.
+- `chief-of-staff`: a session mode I start by name,
+  in which the agent I talk to stays free for me
+  and background workers do the work.
 - `deepen`, `find-friction`, `cleanup-worktrees`:
   workflows I start by name.
 

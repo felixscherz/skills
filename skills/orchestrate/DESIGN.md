@@ -148,3 +148,11 @@ instead of paraphrasing them.
   found it skipped in 2 of 6 runs and partial in 2 more,
   and I never redirected a pattern,
   so the rule never changed a decision and was removed.
+- **A chief-of-staff session is not a pattern here** (2026-12-11).
+  This skill arranges agents for one piece of work.
+  A session in which the agent I talk to
+  hands every errand to background workers
+  to stay free for me
+  is `chief-of-staff`,
+  which uses this skill's briefing and claims sections
+  and overrides only its default to stay single-threaded.
