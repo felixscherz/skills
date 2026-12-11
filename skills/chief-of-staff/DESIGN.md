@@ -51,9 +51,9 @@ makes it something I reach for.
   This skill says how the session with me runs;
   `orchestrate` says how agents are arranged
   for one piece of work.
-  A worker's errand may itself use a pattern from it.
+  A worker's errand may itself run in parallel or in sequence.
   The one thing this skill overrides
-  is `orchestrate`'s default to stay single-threaded:
+  is `orchestrate`'s line on keeping small work in one thread:
   here work is handed off
   so the agent stays free,
   not so it goes faster.

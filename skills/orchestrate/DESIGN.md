@@ -2,31 +2,33 @@
 
 ## The idea
 
-A repertoire of orchestration patterns,
-each with the kind of task where it pays off.
-The patterns are vocabulary I use by name
-("run a council of models on this"),
-so an agent I ask for one
-does it the same way every time,
-and an agent that decides to spread work across agents on its own
-picks from the same list
-instead of inventing a structure each time.
+When I invoke this skill,
+or ask for work to be spread across agents,
+I am telling the agent that I want the work spread:
+an orchestrator splits it, briefs workers,
+and puts their results together.
+It comes in two shapes:
+parallel, where workers run side by side,
+and sequential, where each worker starts from the one before,
+as in a PR stack.
 
-The patterns come from two sources:
+Until 2026-12-11 the skill was a repertoire of seven patterns,
+with staying single-threaded as one of the options.
+I use it as a mode, not a menu,
+so it was cut down to the two shapes (see Decisions).
+
+The patterns came from two sources:
 
 - the article
   [5 agent orchestration patterns backed by research](https://x.com/googlecloud/status/2123428849262248255)
-  by YK Sugi, Google Cloud,
-  with the first five patterns and the studies behind them;
+  by YK Sugi, Google Cloud;
 - the video
-  [7 agent orchestration patterns backed by research](https://www.youtube.com/watch?v=IA6tr2Vq-3s),
-  which counts seven;
-  passing instructions verbatim and the super team
-  are the two this skill has beyond the article.
+  [7 agent orchestration patterns backed by research](https://www.youtube.com/watch?v=IA6tr2Vq-3s).
 
-The article calls the patterns building blocks to mix and match,
-not strict rules;
-the super team is one such mix.
+Passing my words verbatim to every worker
+comes from the video,
+and holds in both shapes,
+because it is about me rather than the craft.
 
 ## The evidence behind each pattern's conditions
 
@@ -58,27 +60,12 @@ keep the conditions when changing a pattern.
   from 15.9% to 56% of real GitHub issues at 250 attempts for one model;
   picking by majority vote or a scoring model
   leveled off around 100 attempts.
-- **Council of models.**
-  Combining answers from several models
-  scored higher than a single frontier model,
-  and a panel of different models
-  matched human judgment better than one large judge.
-- **Specialist reviewers.**
-  In a 1995 study,
-  human review teams whose members each looked for a different kind of mistake
-  found roughly 35% more mistakes
-  than teams sharing one general checklist.
-  For LLM judges,
-  a team with different roles matched human judgment better than one judge,
-  and did worse when all shared one role.
-
-Every pattern has a cost,
-so the skill starts with the choice,
-and staying single-threaded is one of the options.
-One rule holds across all patterns,
-because it is about me rather than the craft:
-the agent passes my words to subagents verbatim
-instead of paraphrasing them.
+The parallel-lanes evidence is why the skill keeps one line
+on staying in one thread when the agent spreads work on its own.
+Best of N is the parallel shape's "several attempts";
+builder and verifier is the check inside the sequential shape.
+The evidence for council of models and specialist reviewers
+moved to `council` with them.
 
 ## What it leaves out
 
@@ -105,19 +92,24 @@ instead of paraphrasing them.
 
 ## Decisions
 
-- **Patterns are kept as a list in one skill,
-  not a skill each.**
-  They share one trigger:
-  work is about to be spread across agents.
-  The choice between them is the point,
-  so they live side by side with the table that chooses.
-- **A council of models falls back to different framings**
-  when the harness offers only one model,
-  so the pattern works in every harness.
-- **The council brings me its result before anything is built on it**,
-  since it settles a judgment call,
-  and those are mine to accept
-  (as in `design`).
+- **A mode with two shapes, not a menu of patterns** (2026-12-11).
+  I invoke this skill to say I want the work spread across agents,
+  in parallel or in sequence.
+  The table of seven patterns,
+  with "single thread" as one row,
+  read as a menu the agent chose from.
+  Best of N folded into the parallel shape,
+  builder and verifier and the reviewed-stack into the sequential one,
+  and the super team was dropped as a mix of the others.
+  It stays model-invoked,
+  so it also loads when the agent spreads work on its own.
+  Decided in a reflection session
+  (2026-12-11, Claude Code, session 31f0ad30-1b43-4aac-a88a-531f26f6165e).
+- **Getting more eyes on something is `council`** (2026-12-11).
+  Council of models and specialist reviewers
+  are not about how the work is spread,
+  but about review and brainstorming,
+  so they moved to their own user-invoked skill.
 - **Subagent reports are claims, not authority** (2026-12-08).
   Supervisors were talked into widening a subagent's scope
   28 to 85% of the time (arXiv:2610.27574),
@@ -129,7 +121,8 @@ instead of paraphrasing them.
   (2026-12-08).
   Free messaging between workers did worse than a single agent;
   only interfaces the harness enforced came out ahead (AECP).
-- **Every review loop has a limit** (2026-12-08).
+- **Every review loop has a limit** (2026-12-08);
+  here, the verifier rounds in the sequential shape.
   Loops that repeat until clean were where skills wasted the most
   (arXiv:2608.11888, measured on tests and checklists,
   applied here to review rounds by extrapolation).
@@ -155,4 +148,4 @@ instead of paraphrasing them.
   to stay free for me
   is `chief-of-staff`,
   which uses this skill's briefing and claims sections
-  and overrides only its default to stay single-threaded.
+  and hands off errands that this skill would keep in one thread.

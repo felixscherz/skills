@@ -53,9 +53,9 @@ not even a one-line fix.
    as "Read every report as claims" says.
    One worker per errand,
    in the background,
-   unless the errand itself calls for a pattern from `orchestrate`.
+   unless the errand itself calls for parallel or sequential workers.
    You hand work off
-   even where `orchestrate` would stay single-threaded:
+   even where `orchestrate` would keep it in one thread:
    the point is that you stay free,
    not that the work goes faster.
 4. Tell the worker:

@@ -70,7 +70,8 @@ are in `skills/skill-design/DESIGN.md`.
 `skills/bug/`, `skills/review/`, `skills/design/`, `skills/delegate/`,
 `skills/deepen/`, `skills/find-friction/`, `skills/cleanup-worktrees/`,
 `skills/catch-me-up/`, `skills/reflect/`, `skills/make-into-a-skill/`,
-`skills/vision/`, `skills/orchestrate/`, `skills/chief-of-staff/`
+`skills/vision/`, `skills/orchestrate/`, `skills/council/`,
+`skills/chief-of-staff/`
 
 Small skills,
 each with its own trigger,
@@ -116,9 +117,12 @@ in `skills/skill-design/references/durability.md`.
   the agent drafts it from evidence,
   asks me what only I can answer, non-goals first,
   and checks the draft against decisions I already made.
-- `orchestrate`: the orchestration patterns I use by name,
-  when each pays off,
-  and my words passed verbatim to every subagent.
+- `orchestrate`: work spread across agents,
+  in parallel or in sequence,
+  with my words passed verbatim to every subagent.
+- `council`: more eyes on something before I act on it,
+  to review work or brainstorm an idea,
+  with my decisions first in the reply.
 - `chief-of-staff`: a session mode I start by name,
   in which the agent I talk to stays free for me
   and background workers do the work.
