@@ -31,10 +31,6 @@ and stay single-threaded when nothing in it fits clearly.
 | High-stakes review or pre-merge audit | Specialist reviewers |
 | Large multi-phase build, such as a new system | Super team |
 
-Before spawning anything,
-tell me in one or two sentences
-which pattern you chose and why.
-
 ## Brief every subagent with my words
 
 Whichever pattern you use,

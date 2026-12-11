@@ -88,8 +88,7 @@ split along the durability test
 in `skills/skill-design/references/durability.md`.
 
 - `bug`: a diagnosis proven by a reproduction before any fix,
-  then a failing test first,
-  and a check against the whole class of mistake.
+  then a failing test first.
 - `review`: a review that states the intent first,
   treats unclear names, bent tests, and weakened checks as blockers,
   and comes in a fixed shape;

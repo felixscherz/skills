@@ -30,9 +30,10 @@ and goes straight to the fix when the code agrees.
   the causes ruled out,
   and a cause located where the bad state is first created.
 - **How to write the test or the check.**
-  The skill asks for a failing test first
-  and the lightest check against the class of mistake,
-  and leaves their form to the agent and the codebase.
+  The skill asks for a failing test first,
+  and leaves its form to the agent and the codebase.
+- **A check against the whole class of mistake.**
+  See the decisions.
 
 ## Decisions
 
@@ -51,12 +52,15 @@ and goes straight to the fix when the code agrees.
   The stop stays when the cause is uncertain,
   when the failure cannot be reproduced,
   and when I asked only what is wrong.
-- **Never make the same mistake twice
-  is the last step of the fix**,
-  not a principle of its own.
-  It was one of `engineering`'s five tenets;
-  a bug fix is where it pays off,
-  so it moved there when the tenets went (`6d3d95e`).
+- **No step for a check against the whole class of mistake**
+  (2026-12-11).
+  "Never make the same mistake twice" was one of `engineering`'s five tenets,
+  and became the last step of the fix when the tenets went (`6d3d95e`).
+  The 2026-12-10 session review
+  (`docs/evaluations/2026-12-10/`, finding 3)
+  found it dropped without a word in 2 of 3 fixes,
+  and no skip led to a correction,
+  so the rule never changed a decision and was removed.
 - **Running systems are read-only during diagnosis.**
   Replaying messages, restarting a service,
   or writing to a database waits for me,

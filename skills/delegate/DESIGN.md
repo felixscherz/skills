@@ -40,6 +40,14 @@ and reverse the ones I disagree with.
 - **The agent says in its first message
   that it treats the task as delegated**,
   so a misread trigger shows up before the work does.
+  It does not open with the goal, what it will not touch,
+  and the done-check (2026-12-11):
+  the 2026-12-10 session review
+  (`docs/evaluations/2026-12-10/`, finding 3)
+  found that opening complete in 0 of 7 runs,
+  and no skip led to a correction,
+  so the rule never changed a decision and was removed.
+  The reply still says how the task was read.
 - **A PR from delegated work lists the same decisions**,
   so a reviewer sees where an agent chose alone.
 - **A conflict with another skill's wait is settled by reversibility**

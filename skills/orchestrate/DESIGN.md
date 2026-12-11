@@ -75,10 +75,9 @@ keep the conditions when changing a pattern.
 Every pattern has a cost,
 so the skill starts with the choice,
 and staying single-threaded is one of the options.
-Two rules hold across all patterns,
-because they are about me rather than the craft:
-the agent says which pattern it chose before spawning anything,
-and it passes my words to subagents verbatim
+One rule holds across all patterns,
+because it is about me rather than the craft:
+the agent passes my words to subagents verbatim
 instead of paraphrasing them.
 
 ## What it leaves out
@@ -141,3 +140,11 @@ instead of paraphrasing them.
   before the next is stacked on it.
   It arranges the agents;
   it does not change who may approve or publish a change.
+- **No announcement of the pattern before spawning** (2026-12-11).
+  The skill asked the agent to say which pattern it chose
+  before it spawned anything.
+  The 2026-12-10 session review
+  (`docs/evaluations/2026-12-10/`, finding 3)
+  found it skipped in 2 of 6 runs and partial in 2 more,
+  and I never redirected a pattern,
+  so the rule never changed a decision and was removed.

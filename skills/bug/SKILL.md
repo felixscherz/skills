@@ -103,26 +103,11 @@ or I have accepted the diagnosis.
    such as a model change or a changed contract,
    or it changes behavior someone relies on,
    bring it to me with the smallest safe fix next to it.
-5. Never make the same mistake twice.
-   Ask whether the whole class of this mistake
-   can be caught automatically,
-   with the lightest check that catches it:
-   a type that makes it unrepresentable,
-   a test,
-   a lint rule,
-   or a CI step.
-   Add it when it is light,
-   prove it by introducing a violation and watching it fail,
-   and make its failure message say how to fix the problem.
-   Propose it instead when it needs new tooling or CI setup.
-   When no check can catch it,
-   propose a line for the repository's `AGENTS.md`.
 
 The reply states the bug,
 the diagnosis above,
 the fix and where it sits,
 the test output before and after the fix,
 and the follow-ups:
-other instances,
-adjacent bugs,
-and the check against the class of mistake.
+other instances
+and adjacent bugs.

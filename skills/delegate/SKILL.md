@@ -7,11 +7,7 @@ description: Use when the user hands a task over and will not be there to answer
 
 I handed the task over and will not be there to answer.
 It stays delegated until I say otherwise.
-Your first message says that you are treating it as delegated,
-and states, in a line each:
-the goal as you read it,
-what you will not touch,
-and the check that will show it is done.
+Your first message says that you are treating it as delegated.
 Wherever other guidance says to wait for me,
 this skill says what to do instead.
 
