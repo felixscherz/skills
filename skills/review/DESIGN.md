@@ -31,6 +31,17 @@ not an instruction to follow.
 - **How the change should have been tested.**
   Asking for it tended to restate what CI already shows
   (`ea2931b`).
+- **How to open a PR or MR and write its description** (2026-12-11).
+  `engineering` had a playbook for it,
+  used in 14 sessions,
+  and it went when `engineering` was split.
+  The 2026-12-10 session review asked whether to bring it back here.
+  I chose not to:
+  what a good PR or MR looks like depends on the project,
+  its forge, templates, and team habits,
+  so it belongs in that project's `AGENTS.md` or docs,
+  not in a global skill.
+  The prose in it is still covered by `unslop`.
 
 ## Decisions
 

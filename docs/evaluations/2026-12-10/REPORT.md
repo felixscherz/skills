@@ -210,6 +210,6 @@ Building the with/without script from the 12-08 research would make the first op
    `vision`'s past-decisions check stays: its skip led to a correction, so it is not one of them.
 3. `skill-design`: no run is required before integrating; what was tested is stated plainly.
 4. `reflect`: a change the user asks for in so many words goes where they ask.
-5. Open.
+5. `review` does not get PR/MR-opening guidance back: it depends on the project, so it belongs in each project's `AGENTS.md` or docs. Recorded in `skills/review/DESIGN.md`.
 6. No skill for making code follow a described architecture.
 7. Done by the user in Claude Code settings.
