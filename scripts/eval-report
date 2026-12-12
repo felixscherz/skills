@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""Compare Harbor eval jobs, per case and arm, as a Markdown table.
+
+  eval-report JOB_DIR [JOB_DIR ...]
+
+Each JOB_DIR is a job run-evals wrote under evals/.jobs/.
+The arm is read from the job name run-evals gave it.
+Trials that ended in an exception are counted apart
+and never enter the reward mean.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from collections import Counter, defaultdict
+from pathlib import Path
+from statistics import mean
+
+
+def arm_of(job: Path) -> str:
+    config = json.loads((job / "config.json").read_text())
+    agent = config["agents"][0]
+    name = config.get("job_name") or job.name
+    parts = name.split("-")
+    # run-evals names jobs <kind>[-<skill>]-<arm>-<agent>-<date>-<time>
+    arm = next((p for p in parts if p in ("catalog", "none", "skill", "control") or p.startswith("skill@")), "?")
+    return f"{arm} · {agent['name']} · {agent.get('model_name')}"
+
+
+def tool_calls(trial: Path) -> int | None:
+    path = trial / "agent" / "trajectory.json"
+    if not path.is_file():
+        return None
+    try:
+        steps = json.loads(path.read_text()).get("steps", [])
+    except ValueError:
+        return None
+    return sum(len(s.get("tool_calls") or []) for s in steps if s.get("source") == "agent")
+
+
+def fmt(values: list[float], digits: int = 0) -> str:
+    if not values:
+        return "–"
+    m = mean(values)
+    return f"{m:.{digits}f}" if digits else f"{round(m):,}"
+
+
+def main() -> int:
+    jobs = [Path(a) for a in sys.argv[1:]]
+    if not jobs:
+        print(__doc__, file=sys.stderr)
+        return 2
+
+    rows: dict[tuple[str, str], dict] = defaultdict(lambda: {"rewards": [], "exceptions": Counter(), "tokens": [], "calls": [], "loaded": Counter(), "late": Counter(), "false": Counter(), "n": 0})
+    kinds = set()
+    for job in jobs:
+        arm = arm_of(job)
+        for result_path in sorted(job.glob("*/result.json")):
+            trial = result_path.parent
+            result = json.loads(result_path.read_text())
+            case = Path(result["task_id"]["path"]).name
+            row = rows[(case, arm)]
+            row["n"] += 1
+            if result.get("exception_info"):
+                row["exceptions"][result["exception_info"]["exception_type"]] += 1
+                continue
+            rewards = (result.get("verifier_result") or {}).get("rewards") or {}
+            if "reward" not in rewards:
+                row["exceptions"]["NoReward"] += 1
+                continue
+            row["rewards"].append(rewards["reward"])
+            agent = result.get("agent_result") or {}
+            if agent.get("n_input_tokens") is not None:
+                row["tokens"].append(agent["n_input_tokens"] + (agent.get("n_output_tokens") or 0))
+            if (calls := tool_calls(trial)) is not None:
+                row["calls"].append(calls)
+            detail = trial / "verifier" / "skill_loads.json"
+            if detail.is_file():
+                kinds.add("trigger")
+                d = json.loads(detail.read_text())
+                row["loaded"].update(d["loaded"])
+                row["late"].update(d["late"])
+                row["false"].update(d["false_loads"])
+
+    def counts(c: Counter) -> str:
+        return ", ".join(f"{k}×{v}" if v > 1 else k for k, v in c.most_common()) or "–"
+
+    header = ["case", "arm", "trials", "exceptions", "reward", "range", "tokens", "tool calls"]
+    if "trigger" in kinds:
+        header += ["loaded", "late", "false loads"]
+    print("| " + " | ".join(header) + " |")
+    print("|" + "---|" * len(header))
+    for (case, arm), row in sorted(rows.items()):
+        r = row["rewards"]
+        cells = [
+            case,
+            arm,
+            str(row["n"]),
+            counts(row["exceptions"]),
+            fmt(r, 2),
+            f"{min(r)}–{max(r)}" if r else "–",
+            fmt(row["tokens"]),
+            fmt(row["calls"], 1),
+        ]
+        if "trigger" in kinds:
+            cells += [counts(row["loaded"]), counts(row["late"]), counts(row["false"])]
+        print("| " + " | ".join(cells) + " |")
+
+    scored = [x for row in rows.values() for x in row["rewards"]]
+    failed = sum(sum(row["exceptions"].values()) for row in rows.values())
+    print(f"\n{len(rows)} case×arm rows, {len(scored)} scored trials, mean reward {fmt(scored, 2)}, {failed} trials without a reward.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

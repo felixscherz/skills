@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Run the evals in evals/ with Harbor, one arm at a time.
 
-  run-evals trigger --model M [--agent A] [-k N] [--tasks PATH ...]
-      Every trigger case, with every skill in skills/ (the catalog arm).
+  run-evals trigger --model M [--arm catalog|none] [--agent A] [-k N] [--tasks PATH ...]
+      Every trigger case, with every skill in skills/ (the catalog arm, the default),
+      or with none, as the null baseline: every case that expects a skill must score 0.
 
   run-evals effect SKILL --arm none|skill|control --model M [--agent A] [-k N]
                    [--from WORKTREE] [--tasks PATH ...]
@@ -52,7 +53,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("kind", choices=["trigger", "effect"])
     parser.add_argument("skill", nargs="?")
-    parser.add_argument("--arm", choices=["none", "skill", "control"])
+    parser.add_argument("--arm", choices=["catalog", "none", "skill", "control"])
     parser.add_argument("--from", dest="from_root", type=Path)
     parser.add_argument("--model", required=True)
     parser.add_argument("--agent")
@@ -69,15 +70,15 @@ def main() -> int:
     task_roots = [EVALS / "tasks", *args.tasks]
 
     if args.kind == "trigger":
-        if args.skill or args.arm or args.from_root:
-            fail("trigger runs take no skill, --arm, or --from: they always run the catalog arm")
-        arm = "catalog"
-        injected = list(skills.values())
+        if args.skill or args.from_root or args.arm not in (None, "catalog", "none"):
+            fail("trigger runs take no skill or --from, and --arm only catalog or none")
+        arm = args.arm or "catalog"
+        injected = list(skills.values()) if arm == "catalog" else []
         datasets = [r / "trigger" for r in task_roots if (r / "trigger").is_dir()]
         attempts = args.attempts or 1
     else:
-        if not args.skill or not args.arm:
-            fail("effect runs need SKILL and --arm")
+        if not args.skill or args.arm not in ("none", "skill", "control"):
+            fail("effect runs need SKILL and --arm none, skill, or control")
         if args.skill not in skills:
             fail(f"no skill named {args.skill!r} in skills/")
         arm = args.arm

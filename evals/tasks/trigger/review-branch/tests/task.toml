@@ -1,0 +1,36 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "skills-evals/trigger-review-branch"
+version = "1.0.0"
+description = "Should load review."
+authors = []
+keywords = ["trigger"]
+
+[metadata]
+kind = "trigger"
+held_back = false
+expect = ["review"]
+forbid = []
+source = "docs/evaluations/2026-12-07/routing-requests.md #4, a PR number changed to the current branch, since the fixture has no remote"
+
+[verifier]
+timeout_sec = 60.0
+environment_mode = "shared"
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 300.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 600.0
+os = "linux"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

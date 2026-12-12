@@ -10,7 +10,7 @@ keywords = ["trigger", "bug"]
 
 [metadata]
 kind = "trigger"
-held_back = true
+held_back = false
 expect = ["bug"]
 forbid = []
 source = "docs/evaluations/2026-12-07/routing-requests.md #2"
