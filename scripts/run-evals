@@ -1,0 +1,134 @@
+#!/usr/bin/env python3
+"""Run the evals in evals/ with Harbor, one arm at a time.
+
+  run-evals trigger --model M [--agent A] [-k N] [--tasks PATH ...]
+      Every trigger case, with every skill in skills/ (the catalog arm).
+
+  run-evals effect SKILL --arm none|skill|control --model M [--agent A] [-k N]
+                   [--from WORKTREE] [--tasks PATH ...]
+      The effect cases of SKILL (evals/tasks/effect/SKILL/, plus the same folder
+      under each --tasks path) with no skill, with SKILL, or with its control
+      from evals/jobs/controls.toml.
+      --from takes SKILL from another worktree, to compare a revision.
+
+The agent defaults to the one in evals/jobs/agents.toml and runs at the version pinned there.
+The model has no default. Credentials come from the environment, as Harbor reads them.
+Skills come from this working tree (or --from), never from installed copies.
+Job output goes to evals/.jobs/, which git ignores.
+Arguments after -- go to `harbor run` unchanged.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+import sys
+import tomllib
+from datetime import datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+EVALS = ROOT / "evals"
+JOBS_DIR = EVALS / ".jobs"
+
+
+def skill_dirs(root: Path) -> dict[str, Path]:
+    return {p.parent.name: p.parent for p in sorted((root / "skills").rglob("SKILL.md"))}
+
+
+def fail(message: str) -> None:
+    print(f"run-evals: {message}", file=sys.stderr)
+    sys.exit(2)
+
+
+def main() -> int:
+    argv = sys.argv[1:]
+    harbor_extra: list[str] = []
+    if "--" in argv:
+        i = argv.index("--")
+        argv, harbor_extra = argv[:i], argv[i + 1 :]
+
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("kind", choices=["trigger", "effect"])
+    parser.add_argument("skill", nargs="?")
+    parser.add_argument("--arm", choices=["none", "skill", "control"])
+    parser.add_argument("--from", dest="from_root", type=Path)
+    parser.add_argument("--model", required=True)
+    parser.add_argument("--agent")
+    parser.add_argument("-k", "--attempts", type=int)
+    parser.add_argument("--tasks", type=Path, action="append", default=[], help="an extra task root, such as a private repository's evals/tasks")
+    parser.add_argument("--print-config", action="store_true")
+    args = parser.parse_args(argv)
+
+    agents = tomllib.loads((EVALS / "jobs" / "agents.toml").read_text())
+    agent = args.agent or agents["default"]
+    if agent not in agents:
+        fail(f"agent {agent!r} is not pinned in evals/jobs/agents.toml")
+    skills = skill_dirs(ROOT)
+    task_roots = [EVALS / "tasks", *args.tasks]
+
+    if args.kind == "trigger":
+        if args.skill or args.arm or args.from_root:
+            fail("trigger runs take no skill, --arm, or --from: they always run the catalog arm")
+        arm = "catalog"
+        injected = list(skills.values())
+        datasets = [r / "trigger" for r in task_roots if (r / "trigger").is_dir()]
+        attempts = args.attempts or 1
+    else:
+        if not args.skill or not args.arm:
+            fail("effect runs need SKILL and --arm")
+        if args.skill not in skills:
+            fail(f"no skill named {args.skill!r} in skills/")
+        arm = args.arm
+        if arm == "none":
+            injected = []
+        elif arm == "skill":
+            source = skill_dirs(args.from_root) if args.from_root else skills
+            if args.skill not in source:
+                fail(f"no skill named {args.skill!r} under {args.from_root}/skills")
+            injected = [source[args.skill]]
+            if args.from_root:
+                arm = f"skill@{args.from_root.name}"
+        else:
+            controls = tomllib.loads((EVALS / "jobs" / "controls.toml").read_text())
+            control = controls.get(args.skill)
+            if control not in skills:
+                fail(f"no control skill for {args.skill!r} in evals/jobs/controls.toml")
+            injected = [skills[control]]
+        datasets = [r / "effect" / args.skill for r in task_roots if (r / "effect" / args.skill).is_dir()]
+        attempts = args.attempts or 3
+
+    if not datasets:
+        fail(f"no {args.kind} cases found under {', '.join(map(str, task_roots))}")
+
+    name = "-".join(
+        [args.kind, *([args.skill] if args.skill else []), arm, agent, datetime.now().strftime("%Y%m%d-%H%M%S")]
+    )
+    config = {
+        "job_name": name,
+        "jobs_dir": str(JOBS_DIR),
+        "n_attempts": attempts,
+        "agents": [
+            {
+                "name": agent,
+                "model_name": args.model,
+                "skills": [str(p) for p in injected],
+                "kwargs": {"version": agents[agent]["version"]},
+            }
+        ],
+        "datasets": [{"path": str(d)} for d in datasets],
+    }
+    if args.print_config:
+        print(json.dumps(config, indent=2))
+        return 0
+
+    config_path = JOBS_DIR / "configs" / f"{name}.json"
+    config_path.parent.mkdir(parents=True, exist_ok=True)
+    config_path.write_text(json.dumps(config, indent=2) + "\n")
+    print(f"run-evals: {name} ({len(injected)} skills injected)", file=sys.stderr)
+    return subprocess.run(["harbor", "run", "-c", str(config_path), "-y", *harbor_extra]).returncode
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,12 @@
+# The agents evals run on, each pinned to a version.
+# Changing a version is a deliberate commit:
+# a new version can change the transcript format the grader reads.
+# The model is not set here: pass it to scripts/run-evals with --model.
+
+default = "opencode"
+
+[opencode]
+version = "1.19.6"
+
+[claude-code]
+version = "2.1.346"

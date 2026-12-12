@@ -1,0 +1,4 @@
+# The control skill for each skill's effect cases:
+# an unrelated skill of about the same length, from another domain.
+# The control arm runs a case with this skill instead of its own.
+# <skill> = "<control skill>"
