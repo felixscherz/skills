@@ -27,7 +27,14 @@ def arm_of(job: Path) -> str:
     parts = name.split("-")
     # run-evals names jobs <kind>[-<skill>]-<arm>-<agent>-<date>-<time>
     arm = next((p for p in parts if p in ("catalog", "none", "skill", "control") or p.startswith("skill@")), "?")
-    return f"{arm} · {agent['name']} · {agent.get('model_name')}"
+    # The trials record the agent as it ran; the config may name it only by import_path.
+    info = next(
+        (json.loads(r.read_text()).get("agent_info") or {} for r in sorted(job.glob("*/result.json"))), {}
+    )
+    label = info.get("name") or agent.get("name") or agent.get("import_path")
+    if info.get("version"):
+        label += f" {info['version']}"
+    return f"{arm} · {label} · {agent.get('model_name')}"
 
 
 def tool_calls(trial: Path) -> int | None:

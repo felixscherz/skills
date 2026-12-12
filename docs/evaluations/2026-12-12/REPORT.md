@@ -80,10 +80,81 @@ and the jobs ran one after another.
    `eval-report` leaves them out of the mean,
    because the spec says a trial with an exception never enters it.
    The spec's own failure-path table says a timeout should be graded on the loads so far.
-   That conflict is open.
+   That conflict was settled the same day:
+   a graded trial counts, with its exception shown
+   (see "Second run").
 
 ## Not covered
 
 - One trial per case and arm: no spread, no confidence.
+- No `none` arm on Claude Code.
+- No effect cases yet.
+
+## Second run: 120 s timeout, and opencode 2.x
+
+The same 20 cases, after three changes:
+grading counts only this repository's skills (`b8f6924`),
+the agent timeout is 120 s and graded trials count even after an exception (`cefdc8f`),
+and opencode runs at 2.5.1 from its GitHub release (`a859ea6`).
+Harbor's built-in opencode agent installs from npm,
+which stops at 1.19.6,
+so the first run tested an opencode a major version behind.
+Both opencode versions ran,
+so the two can be compared.
+
+| | |
+|---|---|
+| opencode 2.5.1 | `trigger-catalog-opencode-20261212-141619`, `trigger-none-opencode-20261212-142816` |
+| opencode 1.19.6 | `trigger-catalog-opencode-20261212-122739`, `trigger-none-opencode-20261212-125622` |
+| Claude Code 2.1.346 | `trigger-catalog-claude-code-20261212-133502`, and `trigger-catalog-claude-code-20261212-144010` for the four cases whose install failed there |
+| Cost (as reported) | opencode 2.5.1 $0.12 + $0.06, opencode 1.19.6 $0.07 + $0.03; Claude Code $5.46, priced as an Anthropic model as before |
+
+The full table is in `trigger-table-2.md`.
+
+1. **The null baseline holds on both opencode versions.**
+
+2. **Positive cases** (15), with every skill installed:
+
+   | | hit | miss | no reward |
+   |---|---|---|---|
+   | opencode 2.5.1 | 13 | 2: `bug-pipeline-paraphrase`, `unslop-release-notes` | – |
+   | opencode 1.19.6 | 13 | 1: `unslop-release-notes` | 1: `design-multi-tenant-billing` (`NetworkConnectionError`) |
+   | Claude Code | 15 | – | – |
+
+   `unslop` missed on every opencode run today (three),
+   and loaded on both Claude Code runs:
+   the strongest sign so far of a description problem on one harness.
+   `bug` loaded on both cases with opencode 1.19.6 this time,
+   after missing both in the first run,
+   so one trial per case cannot tell its misses from noise.
+
+3. **opencode 2.5.1 did not load the user-invoked skills.**
+   With every skill installed,
+   it loaded neither `cleanup-worktrees` nor `deepen` on their requests,
+   where 1.19.6 loaded both, in both runs.
+   One trial each:
+   it suggests 2.x honours `opencode/autoinvoke: false`,
+   without proving it.
+
+4. **opencode 2.5.1's built-in skill is called `opencode`.**
+   It loaded it with no skills injected,
+   on `skill-design-terraform` again.
+   It is recorded under other loads and does not affect the reward.
+
+5. **Timed-out trials now count.**
+   Eight trials hit the 120 s timeout.
+   The four with every skill installed
+   (`orchestrate-subagents-build` on all three agents, `delegate-going-to-bed` on opencode 1.19.6)
+   scored 1, since the skill loaded within the first steps.
+   The four without skills scored as the null baseline requires.
+   The first four Claude Code cases lost their first trial
+   to a failed download of Claude Code during setup,
+   four containers at once;
+   the rerun scored all four.
+   The report counts those as trials without a reward, not as misses.
+
+## Not covered
+
+- Still one trial per case and arm.
 - No `none` arm on Claude Code.
 - No effect cases yet.

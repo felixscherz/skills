@@ -105,12 +105,14 @@ and a grader read which skills they loaded.
 opencode and Claude Code, both on DeepSeek-V4.1-Flash,
 with the null baseline.
 One trial per case and arm.
+A second run the same day compares opencode 2.5.1 with 1.19.6.
 Start with `2026-12-12/REPORT.md`.
 
 | File | What it holds |
 |---|---|
 | `REPORT.md` | Setup, findings, and what the run does not cover |
 | `trigger-table.md` | Every case and arm, as `scripts/eval-report` prints it |
+| `trigger-table-2.md` | The second run: opencode 2.5.1 and 1.19.6, and Claude Code, after the timeout and grading changes |
 
 ## Building on an audit
 
