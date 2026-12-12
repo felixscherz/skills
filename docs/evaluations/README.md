@@ -96,6 +96,22 @@ Notes on the evidence:
   and say for each finding whether today's text still allows it.
 - Project names are replaced by W1 and P1–P3, because this repository is public.
 
+## 2026-12-12
+
+The first run of the trigger cases in `evals/`,
+not an audit:
+agents ran each request in a container,
+and a grader read which skills they loaded.
+opencode and Claude Code, both on DeepSeek-V4.1-Flash,
+with the null baseline.
+One trial per case and arm.
+Start with `2026-12-12/REPORT.md`.
+
+| File | What it holds |
+|---|---|
+| `REPORT.md` | Setup, findings, and what the run does not cover |
+| `trigger-table.md` | Every case and arm, as `scripts/eval-report` prints it |
+
 ## Building on an audit
 
 - When a change acts on a finding,
