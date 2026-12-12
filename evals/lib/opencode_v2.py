@@ -29,8 +29,8 @@ class OpenCodeV2(OpenCode):
 
     @override
     async def install(self, environment: BaseEnvironment) -> None:
-        if not self._version:
-            raise ValueError("opencode 2.x needs a pinned version, such as 2.5.1")
+        if not (self._version or "").startswith("2."):
+            raise ValueError(f"evals run opencode 2.x only, pinned as 2.<minor>.<patch>, not {self._version!r}")
         await self.ensure_system_dependencies(environment, ("curl", "bash", "coreutils"))
         base = shlex.quote(f"{RELEASES}/v{self._version}")
         await self.exec_as_root(

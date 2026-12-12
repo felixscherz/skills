@@ -73,7 +73,7 @@ Skills always come from the working tree, never from the installed copies.
 Agents and their pinned versions are in `jobs/agents.toml`.
 Changing a version is a deliberate commit,
 since a new version can change the transcript the grader reads.
-opencode runs at 2.x through `lib/opencode_v2.py`,
+opencode runs only at 2.x, through `lib/opencode_v2.py`,
 which installs the GitHub release binary:
 Harbor's built-in opencode agent installs from npm, which stops at 1.x,
 and cannot run 2.x's changed CLI.
@@ -99,7 +99,7 @@ The environment is a small fixture repository the request makes sense in.
 `tests/test.sh` runs `tests/skill_loads.py`,
 which reads the agent's ATIF trajectory at `/logs/agent/trajectory.json`
 and counts each call of the harness's skill tool
-(opencode `skill`, with `id` in 2.x and `name` in 1.x; Claude Code `Skill`) as a load.
+(opencode `skill`, Claude Code `Skill`) as a load.
 Reading a `SKILL.md` with a file tool is not a load.
 
 - Only skills in `skills/` count, as listed in `tests/repo_skills.txt`.

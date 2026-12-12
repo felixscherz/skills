@@ -35,13 +35,9 @@ class RecordedTranscripts(unittest.TestCase):
     """Real trajectories from the spike runs on 2026-12-12."""
 
     def test_opencode_hit(self):
-        loads = sl.skill_loads(sl.read_trajectory(FIXTURES / "opencode-hit.json"))
-        self.assertEqual([("bug", True)], [(l.skill, l.before_first_edit) for l in loads])
-        self.assertEqual(1, sl.grade(loads, ["bug"], []).reward)
-
-    def test_opencode_2_hit(self):
         loads = sl.skill_loads(sl.read_trajectory(FIXTURES / "opencode-2-hit.json"))
         self.assertEqual([("bug", True)], [(l.skill, l.before_first_edit) for l in loads])
+        self.assertEqual(1, sl.grade(loads, ["bug"], []).reward)
 
     def test_claude_code_miss_with_edit(self):
         loads = sl.skill_loads(sl.read_trajectory(FIXTURES / "claude-code-miss-edit.json"))
@@ -73,7 +69,7 @@ class Loads(unittest.TestCase):
             trajectory(
                 [("read", {"filePath": "/app/a.py"})],
                 [("edit", {"filePath": "/app/a.py"})],
-                [("skill", {"name": "bug"})],
+                [("skill", {"id": "bug"})],
             )
         )
         self.assertEqual([("bug", False)], [(l.skill, l.before_first_edit) for l in loads])
@@ -130,8 +126,8 @@ class Grading(unittest.TestCase):
         self.assertEqual(0, sl.grade(self.loads("bug"), [], []).reward)
 
     def test_other_skills_do_not_count(self):
-        result = sl.grade(self.loads("customize-opencode"), [], [], {"bug", "review"})
-        self.assertEqual((1, [], ["customize-opencode"]), (result.reward, result.loaded, result.other_loads))
+        result = sl.grade(self.loads("opencode"), [], [], {"bug", "review"})
+        self.assertEqual((1, [], ["opencode"]), (result.reward, result.loaded, result.other_loads))
 
     def test_other_skills_are_not_false_loads(self):
         result = sl.grade(self.loads("debug", "bug"), ["bug"], [], {"bug"})
@@ -156,7 +152,7 @@ class Cli(unittest.TestCase):
         return sl.main(["grade", "--task", str(self.task), "--skills", str(self.skills), "--logs", str(self.logs), "--out", str(self.out)])
 
     def test_writes_numeric_reward_json_and_lists_apart(self):
-        write(self.logs, trajectory([("skill", {"name": "bug"}), ("skill", {"name": "review"})]))
+        write(self.logs, trajectory([("skill", {"id": "bug"}), ("skill", {"id": "review"})]))
         self.assertEqual(0, self.grade())
         self.assertEqual({"reward": 1, "late": 0, "false_loads": 1}, json.loads((self.out / "reward.json").read_text()))
         detail = json.loads((self.out / "skill_loads.json").read_text())
@@ -172,20 +168,20 @@ class Cli(unittest.TestCase):
         self.assertFalse((self.out / "reward.json").exists())
 
     def test_built_in_skill_recorded_apart(self):
-        write(self.logs, trajectory([("skill", {"name": "customize-opencode"}), ("skill", {"name": "bug"})]))
+        write(self.logs, trajectory([("skill", {"id": "opencode"}), ("skill", {"id": "bug"})]))
         self.assertEqual(0, self.grade())
         detail = json.loads((self.out / "skill_loads.json").read_text())
-        self.assertEqual((["bug"], ["customize-opencode"]), (detail["loaded"], detail["other_loads"]))
+        self.assertEqual((["bug"], ["opencode"]), (detail["loaded"], detail["other_loads"]))
 
     def test_missing_repo_skill_list_writes_no_reward(self):
         self.skills.unlink()
-        write(self.logs, trajectory([("skill", {"name": "bug"})]))
+        write(self.logs, trajectory([("skill", {"id": "bug"})]))
         self.assertEqual(2, self.grade())
         self.assertFalse((self.out / "reward.json").exists())
 
     def test_effect_case_is_refused(self):
         self.task.write_text('[metadata]\nkind = "effect"\nheld_back = true\nskill = "bug"\n')
-        write(self.logs, trajectory([("skill", {"name": "bug"})]))
+        write(self.logs, trajectory([("skill", {"id": "bug"})]))
         self.assertEqual(2, self.grade())
 
 

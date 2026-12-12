@@ -354,7 +354,8 @@ Recorded as the spec asks, each with its reason.
   and keeps Harbor's transcript conversion, since 2.x kept the event format.
   `evals/jobs/agents.toml` names it with `import_path`.
   2.x's `skill` tool takes `id` instead of `name`;
-  the grader reads both
+  the grader reads `id` only,
+  since evals run on opencode 2.x only, decided 2026-12-12
   (job `trigger-catalog-opencode-20261212-140609`).
 
 ## Follow-ups

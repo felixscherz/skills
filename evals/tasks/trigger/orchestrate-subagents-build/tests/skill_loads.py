@@ -25,7 +25,7 @@ from pathlib import Path
 
 # The skill tool of each harness, and the argument that names the skill.
 SKILL_TOOLS = {
-    "skill": ("name", "id"),  # opencode: "name" in 1.x, "id" in 2.x
+    "skill": ("id",),  # opencode 2.x
     "Skill": ("skill",),  # Claude Code
 }
 
