@@ -105,6 +105,11 @@ Reading a `SKILL.md` with a file tool is not a load.
   The lists, with `other_loads`, are in `/logs/verifier/skill_loads.json`.
 - An unreadable or missing trajectory writes no reward,
   so Harbor records an exception, never a 0.
+- The agent timeout is 120 s: a trigger case grades the load, not the work.
+  Harbor still grades a trial that times out,
+  so the loads up to then decide.
+  `eval-report` counts it with its reward and shows the timeout as its exception;
+  only trials without a reward are counted apart.
 
 Harbor copies only a task's `tests/` to the verifier
 and does not follow symlinks out of the task,

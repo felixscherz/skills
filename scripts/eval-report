@@ -5,8 +5,10 @@
 
 Each JOB_DIR is a job run-evals wrote under evals/.jobs/.
 The arm is read from the job name run-evals gave it.
-Trials that ended in an exception are counted apart
-and never enter the reward mean.
+A trial enters the reward mean only when the verifier wrote a reward.
+Harbor grades some trials that end in an exception, such as an agent timeout:
+those count with their reward, and the exception column still shows them.
+Trials without a reward are counted apart, never as 0.
 """
 
 from __future__ import annotations
@@ -52,7 +54,7 @@ def main() -> int:
         print(__doc__, file=sys.stderr)
         return 2
 
-    rows: dict[tuple[str, str], dict] = defaultdict(lambda: {"rewards": [], "exceptions": Counter(), "tokens": [], "calls": [], "loaded": Counter(), "late": Counter(), "false": Counter(), "n": 0})
+    rows: dict[tuple[str, str], dict] = defaultdict(lambda: {"rewards": [], "exceptions": Counter(), "tokens": [], "calls": [], "loaded": Counter(), "late": Counter(), "false": Counter(), "other": Counter(), "n": 0, "unscored": 0})
     kinds = set()
     for job in jobs:
         arm = arm_of(job)
@@ -64,10 +66,9 @@ def main() -> int:
             row["n"] += 1
             if result.get("exception_info"):
                 row["exceptions"][result["exception_info"]["exception_type"]] += 1
-                continue
             rewards = (result.get("verifier_result") or {}).get("rewards") or {}
             if "reward" not in rewards:
-                row["exceptions"]["NoReward"] += 1
+                row["unscored"] += 1
                 continue
             row["rewards"].append(rewards["reward"])
             agent = result.get("agent_result") or {}
@@ -82,13 +83,14 @@ def main() -> int:
                 row["loaded"].update(d["loaded"])
                 row["late"].update(d["late"])
                 row["false"].update(d["false_loads"])
+                row["other"].update(d.get("other_loads", []))
 
     def counts(c: Counter) -> str:
         return ", ".join(f"{k}×{v}" if v > 1 else k for k, v in c.most_common()) or "–"
 
-    header = ["case", "arm", "trials", "exceptions", "reward", "range", "tokens", "tool calls"]
+    header = ["case", "arm", "trials", "no reward", "exceptions", "reward", "range", "tokens", "tool calls"]
     if "trigger" in kinds:
-        header += ["loaded", "late", "false loads"]
+        header += ["loaded", "late", "false loads", "other loads"]
     print("| " + " | ".join(header) + " |")
     print("|" + "---|" * len(header))
     for (case, arm), row in sorted(rows.items()):
@@ -97,6 +99,7 @@ def main() -> int:
             case,
             arm,
             str(row["n"]),
+            str(row["unscored"]) if row["unscored"] else "–",
             counts(row["exceptions"]),
             fmt(r, 2),
             f"{min(r)}–{max(r)}" if r else "–",
@@ -104,11 +107,11 @@ def main() -> int:
             fmt(row["calls"], 1),
         ]
         if "trigger" in kinds:
-            cells += [counts(row["loaded"]), counts(row["late"]), counts(row["false"])]
+            cells += [counts(row["loaded"]), counts(row["late"]), counts(row["false"]), counts(row["other"])]
         print("| " + " | ".join(cells) + " |")
 
     scored = [x for row in rows.values() for x in row["rewards"]]
-    failed = sum(sum(row["exceptions"].values()) for row in rows.values())
+    failed = sum(row["unscored"] for row in rows.values())
     print(f"\n{len(rows)} case×arm rows, {len(scored)} scored trials, mean reward {fmt(scored, 2)}, {failed} trials without a reward.")
     return 0
 

@@ -190,8 +190,12 @@ the skill it exercises, as `capture-eval` writes it.
   So `tests/skill_loads.py`, `tests/test.sh` and `tests/task.toml`
   are copies of `lib/skill_loads.py`, `lib/trigger_test.sh` and the task's `task.toml`,
   and `scripts/check-evals` fails when a copy differs (`--sync` refreshes them).
-- The agent timeout is short.
-  Set it from the spike, long enough that the load itself is not cut off.
+- The agent timeout is 120 s.
+  Trigger cases grade only the load, not the work the request asks for.
+  In the run of 2026-12-12 every load came within 16 s
+  and by the agent's sixth step,
+  so 120 s is about seven times the slowest load seen.
+  A skill loaded only after 120 s counts as a miss, not as late.
 
 ### Trigger grading (NORMATIVE)
 
@@ -238,8 +242,10 @@ the skill it exercises, as `capture-eval` writes it.
   reward mean and spread over attempts,
   tokens, tool calls,
   and the number of trials that ended in an exception.
-- NORMATIVE. Trials that ended in an exception are counted apart
-  and never enter the reward mean.
+- NORMATIVE. A trial enters the reward mean only when the verifier wrote a reward.
+  A trial Harbor graded after an exception, such as an agent timeout,
+  counts with its reward, and its exception is still shown.
+  Trials without a reward are counted apart and never as 0.
 - For trigger runs it also prints each case's `loaded`, `late` and `false_loads`.
 - A run worth keeping is summarised in `docs/evaluations/<date>/`,
   as the audits there are,
@@ -253,7 +259,7 @@ the skill it exercises, as `capture-eval` writes it.
 | Transcript missing or unparseable | Verifier errors, no reward | Same as above; the report shows it |
 | Harness changes its transcript format | Parser fails loudly on the fixtures or in runs | Agent version stays pinned until the parser is updated |
 | Agent asks a question and stops | Loads up to that point decide | Normal reward |
-| Agent runs long on a trigger case | Agent timeout ends it; loads so far decide | Normal reward |
+| Agent runs long on a trigger case | Agent timeout ends it; Harbor still grades, so the loads so far decide | Reward counts; the timeout shows as the trial's exception |
 | Credentials missing | Harbor's credential check fails before the run | Nothing run |
 
 Credentials come only from the host environment,
@@ -322,6 +328,15 @@ Recorded as the spec asks, each with its reason.
   Each trigger case carries `tests/repo_skills.txt`,
   which `scripts/check-evals --sync` writes from `skills/`
   and `scripts/check-evals` checks.
+- **Graded trials count even after an exception** (Reports), decided 2026-12-12.
+  Harbor grades after an agent timeout.
+  Both `orchestrate-subagents-build` trials timed out at 300 s
+  after loading `orchestrate` within 6 s, and scored 1,
+  but the report left them out under the earlier rule
+  (jobs `trigger-catalog-opencode-20261212-060300`, `trigger-catalog-claude-code-20261212-063601`).
+  Only a trial without a reward is counted apart.
+- **Trigger agent timeout cut from 300 s to 120 s**, decided 2026-12-12,
+  since trigger cases grade only the load.
 - **`skill@<ref>` takes a worktree path** (`--from`),
   not a git ref, since Harbor injects skills from directories.
 - **Requests from `routing-requests.md` are not held back.**
