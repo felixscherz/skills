@@ -43,6 +43,10 @@ and keep the change in line with the idea behind it.
 - Improving a skill,
   or checking how the skills score and what they are missing:
   the latest audit in `docs/evaluations/`
+- Checking whether a skill loads when it should,
+  or whether a task goes better with it than without,
+  by running agents:
+  `evals/README.md`
 
 ## The core skills
 

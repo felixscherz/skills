@@ -10,3 +10,16 @@ repos:
         language: system
         files: ^(skills/|skill-contracts\.toml$|scripts/check-skill-deps$)
         pass_filenames: false
+      - id: check-evals
+        name: check evals
+        description: Check eval task metadata, skill names, and the grader copies in each trigger case
+        entry: scripts/check-evals
+        language: system
+        files: ^(evals/|skills/|scripts/check-evals$)
+        pass_filenames: false
+      - id: test-eval-grader
+        name: test eval grader
+        entry: python3 -m unittest discover -s evals/lib -q
+        language: system
+        files: ^evals/lib/
+        pass_filenames: false

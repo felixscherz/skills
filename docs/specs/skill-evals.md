@@ -47,8 +47,8 @@ Does a task go better with the skill than without it?
   and the ATIF `trajectory.json` Harbor converts both into.
   A test can read which skills loaded.
   This settles the question `capture-eval/DESIGN.md` left open.
-  Whether `trajectory.json` already exists when the verifier runs
-  is not yet observed (see Open questions).
+  The spike on 2026-12-12 observed `trajectory.json` in place
+  when the verifier runs, under both opencode and Claude Code.
 - **Runs are expensive and noisy.**
   Every trial is a real agent run against a paid model,
   and the same case can pass and fail on the same skill.
@@ -99,6 +99,7 @@ Does a task go better with the skill than without it?
   - `catalog`: every skill in `skills/`, as in real use.
     For trigger cases.
   - `none`: no skills.
+    For effect cases, and as the null baseline for trigger cases.
   - `skill`: only the skill the case names.
   - `control`: one unrelated skill of about the same length.
   - `skill@<ref>`: the case's skill from another branch or worktree,
@@ -116,11 +117,12 @@ evals/
   lib/fixtures/               recorded transcripts for the unit tests
   tasks/trigger/<slug>/       Harbor tasks, hand-written
   tasks/effect/<skill>/<slug>/  Harbor tasks, from capture-eval
-  jobs/catalog.yaml
-  jobs/none.yaml
-  jobs/skill.yaml
-  jobs/control.yaml
+  lib/trigger_test.sh         the test.sh every trigger case copies
+  jobs/agents.toml            agents and their pinned versions
+  jobs/controls.toml          the control skill for each skill
+scripts/run-evals             builds the job configuration for an arm and runs it
 scripts/eval-report
+scripts/check-evals
 ```
 
 Harbor's job output is written outside the repository
@@ -177,7 +179,17 @@ the skill it exercises, as `capture-eval` writes it.
   at least two requests in the territory of a user-invoked skill
   (`disable-model-invocation: true`), where nothing should load;
   and, for at least two skills, a paraphrase of the same request.
-- Trigger cases run under the `catalog` arm.
+- Trigger cases run under the `catalog` arm,
+  and under `none` for the null baseline.
+- The verifier shares the agent's container
+  (`environment_mode = "shared"`),
+  because a separate verifier container receives only declared artifacts, not `/logs/agent`.
+  `harbor lint` runs with `--ignore shared-verifier`.
+- Harbor copies only `tests/` to the verifier,
+  and neither copies a symlink out of the task nor resolves one inside it.
+  So `tests/skill_loads.py`, `tests/test.sh` and `tests/task.toml`
+  are copies of `lib/skill_loads.py`, `lib/trigger_test.sh` and the task's `task.toml`,
+  and `scripts/check-evals` fails when a copy differs (`--sync` refreshes them).
 - The agent timeout is short.
   Set it from the spike, long enough that the load itself is not cut off.
 
@@ -190,10 +202,12 @@ the skill it exercises, as `capture-eval` writes it.
   and no skill in `forbid` loaded;
   when `expect` is empty, reward is 1 only when no skill loaded.
   Otherwise reward is 0.
-- `reward.json` also records:
-  `loaded` (the list),
-  `late` (expected skills that loaded only after the first edit),
-  and `false_loads` (loaded skills that are not in `expect`).
+- `reward.json` holds numbers only, as Harbor requires:
+  `reward`,
+  `late` (the number of expected skills that loaded only after the first edit),
+  and `false_loads` (the number of loaded skills that are not in `expect`).
+- `/logs/verifier/skill_loads.json` holds the lists:
+  `loaded`, `late` and `false_loads`, with `expect` and `forbid`.
 - A skill load is the harness's skill tool call:
   opencode's `skill` tool,
   Claude Code's `Skill` tool.
@@ -247,8 +261,8 @@ never from files in `evals/`.
    run one trigger case under `opencode`, then `claude-code`,
    and observe which of `trajectory.json`, `opencode.txt`
    and the Claude Code jsonl exist when the verifier runs.
-   `skill_loads.py` reads `trajectory.json` when it is there,
-   and otherwise the harness's raw log.
+   (Done 2026-12-12: `trajectory.json` exists under both,
+   so `skill_loads.py` reads only it, and a missing one is an error.)
 2. **Unit tests** for `skill_loads.py`,
    on recorded transcripts from both harnesses:
    a hit, a miss, a late load, a `SKILL.md` read by a file tool,
@@ -260,22 +274,53 @@ never from files in `evals/`.
 
 ## Open questions
 
-- **Is `trajectory.json` there when the verifier runs?**
-  Harbor writes it while syncing agent output
-  and uploads role logs back to the environment,
-  but the order was not observed.
-  Until the spike settles it,
-  build the raw-log parsers for both harnesses.
-- **Where trigger tasks get the verifier library.**
-  Harbor copies each task's `tests/` into the container.
-  Try a symlink from `tests/skill_loads.py` to `evals/lib/skill_loads.py`
-  in the spike.
-  If Harbor does not follow it,
-  copy the file into each task
-  and add a check that every copy matches `evals/lib/`.
 - **Which control skill per case.**
   Pick one of about the same length from another domain,
-  and record it in the job configuration.
+  and record it in `evals/jobs/controls.toml`
+  when the skill's first effect case is added.
+- **Claude Code's built-in skills.**
+  Claude Code offers its own skills (`debug`, `verify`, `code-review` and others)
+  next to the injected ones.
+  Under the grading rule, loading one counts as a load:
+  a false load on a positive case,
+  and a failure on a case with an empty `expect`.
+  Until decided, the rule stands as written.
+
+## Changes during building
+
+Recorded as the spec asks, each with its reason.
+
+- **`reward.json` holds counts, the lists moved to `skill_loads.json`** (Trigger grading).
+  Harbor rejects a `reward.json` with any value that is not a finite number
+  (`harbor/verifier/verifier.py`, `_parse_reward_json`),
+  and treats the key `reward` as the main reward.
+- **No raw-log parsers.**
+  The spike settled the first open question:
+  `trajectory.json` exists when the verifier runs, under both harnesses.
+- **The grader and the task's metadata travel as copies** in each trigger case,
+  checked by `scripts/check-evals`.
+  `harbor lint` rejects a symlink out of the task (`invalid-task-files`),
+  and a symlink inside the task (`tests/task.toml` to `../task.toml`)
+  was not resolved in the container: the first run failed with no reward,
+  as the failure path requires (job `trigger-catalog-opencode-20261212-013329`).
+- **Shared verifier, with `harbor lint --ignore shared-verifier`.**
+  The spec asked every task to pass `harbor lint`;
+  its default rules flag a shared verifier,
+  and only a shared verifier can read the trajectory.
+- **Job configurations are built by `scripts/run-evals`, not kept as YAML files.**
+  Harbor applies one skill list to every task in a job,
+  and takes one `--skill` per skill directory,
+  so the `catalog` arm has to list every skill in `skills/`,
+  and `skill` and `control` depend on which skill a case exercises.
+  Static files would drift with every new skill.
+  `evals/jobs/agents.toml` pins the agents
+  and `evals/jobs/controls.toml` holds the controls;
+  `run-evals` writes each run's configuration to `evals/.jobs/configs/`.
+- **`skill@<ref>` takes a worktree path** (`--from`),
+  not a git ref, since Harbor injects skills from directories.
+- **Requests from `routing-requests.md` are not held back.**
+  They shaped the description rewrites of the 2026-12-07 audit.
+  Only the paraphrases written for this set are held back.
 
 ## Follow-ups
 

@@ -57,6 +57,17 @@ so running the skill does not load it.
 - A skill whose idea its `SKILL.md` already makes plain
   needs no `DESIGN.md`.
 
+## Keep evals in evals/
+
+Runnable eval cases for the skills live in `evals/`,
+as `evals/README.md` describes:
+`capture-eval` writes effect cases to `evals/tasks/effect/<skill>/`,
+and trigger cases are hand-written in `evals/tasks/trigger/`.
+This repository is public:
+a case that holds code from a private repository
+goes in my private evals repository instead,
+never here.
+
 ## Integrate a finished change
 
 Work on a branch as usual,
