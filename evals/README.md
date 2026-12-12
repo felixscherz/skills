@@ -95,18 +95,23 @@ and counts each call of the harness's skill tool
 (opencode `skill`, Claude Code `Skill`) as a load.
 Reading a `SKILL.md` with a file tool is not a load.
 
+- Only skills in `skills/` count, as listed in `tests/repo_skills.txt`.
+  Loads of a harness's built-in skills are recorded as `other_loads`
+  and do not change the reward.
 - Reward is 1 when every skill in `expect` loaded and none in `forbid`;
-  with an empty `expect`, only when no skill loaded.
+  with an empty `expect`, only when no skill of this repository loaded.
 - `reward.json` holds `reward`, plus `late` (expected skills loaded only after the first file edit)
   and `false_loads` (loaded skills not in `expect`), as counts.
-  The lists are in `/logs/verifier/skill_loads.json`.
+  The lists, with `other_loads`, are in `/logs/verifier/skill_loads.json`.
 - An unreadable or missing trajectory writes no reward,
   so Harbor records an exception, never a 0.
 
 Harbor copies only a task's `tests/` to the verifier
 and does not follow symlinks out of the task,
 so `tests/skill_loads.py`, `tests/test.sh` and `tests/task.toml`
-are copies of `lib/skill_loads.py`, `lib/trigger_test.sh` and the task's own `task.toml`.
+are copies of `lib/skill_loads.py`, `lib/trigger_test.sh` and the task's own `task.toml`,
+and `tests/repo_skills.txt` lists the skills in `skills/`.
+Run `scripts/check-evals --sync` after adding, renaming or removing a skill.
 The verifier shares the agent's container,
 because only there can it read the trajectory.
 

@@ -4,9 +4,11 @@
     skill_loads.py loads <trajectory.json>
         Print the skills loaded, in order, as JSON.
 
-    skill_loads.py grade --task <task.toml> --logs <agent logs dir> --out <verifier logs dir>
+    skill_loads.py grade --task <task.toml> --skills <repo_skills.txt> --logs <agent logs dir> --out <verifier logs dir>
         Grade a trigger case: write reward.json (numbers only, as Harbor requires)
         and skill_loads.json (the lists) into --out.
+        Only skills listed in --skills count; loads of others, such as a harness's
+        built-in skills, are recorded as other_loads and do not change the reward.
 
 An unreadable transcript is an error: grade exits non-zero and writes no reward,
 so a broken run never looks like a skill that did not load.
@@ -97,9 +99,17 @@ class Grade:
     loaded: list[str]
     late: list[str]
     false_loads: list[str]
+    other_loads: list[str]
 
 
-def grade(loads: list[Load], expect: list[str], forbid: list[str]) -> Grade:
+def grade(loads: list[Load], expect: list[str], forbid: list[str], repo_skills: set[str] | None = None) -> Grade:
+    """Grade the loads of skills in repo_skills; loads of other skills are reported apart."""
+    all_loaded = list(dict.fromkeys(load.skill for load in loads))
+    if repo_skills is not None:
+        other = [s for s in all_loaded if s not in repo_skills]
+        loads = [load for load in loads if load.skill in repo_skills]
+    else:
+        other = []
     loaded = list(dict.fromkeys(load.skill for load in loads))
     on_time = {load.skill for load in loads if load.before_first_edit}
     late = [s for s in expect if s in loaded and s not in on_time]
@@ -108,7 +118,7 @@ def grade(loads: list[Load], expect: list[str], forbid: list[str]) -> Grade:
         passed = all(s in loaded for s in expect) and not any(s in loaded for s in forbid)
     else:
         passed = not loaded
-    return Grade(int(passed), loaded, late, false_loads)
+    return Grade(int(passed), loaded, late, false_loads, other)
 
 
 def read_case(task_toml: Path) -> tuple[list[str], list[str]]:
@@ -123,6 +133,15 @@ def read_case(task_toml: Path) -> tuple[list[str], list[str]]:
     return expect, forbid
 
 
+def read_repo_skills(path: Path) -> set[str]:
+    if not path.is_file():
+        raise ValueError(f"no repo skill list at {path}")
+    names = {line.strip() for line in path.read_text().splitlines() if line.strip()}
+    if not names:
+        raise ValueError(f"repo skill list at {path} is empty")
+    return names
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -130,6 +149,7 @@ def main(argv: list[str] | None = None) -> int:
     p_loads.add_argument("trajectory", type=Path)
     p_grade = sub.add_parser("grade")
     p_grade.add_argument("--task", type=Path, required=True)
+    p_grade.add_argument("--skills", type=Path, required=True)
     p_grade.add_argument("--logs", type=Path, required=True)
     p_grade.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)
@@ -140,7 +160,8 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps([asdict(load) for load in loads], indent=2))
             return 0
         expect, forbid = read_case(args.task)
-        result = grade(skill_loads(read_trajectory(args.logs / "trajectory.json")), expect, forbid)
+        repo_skills = read_repo_skills(args.skills)
+        result = grade(skill_loads(read_trajectory(args.logs / "trajectory.json")), expect, forbid, repo_skills)
     except (TranscriptError, ValueError) as e:
         print(f"skill_loads: {e}", file=sys.stderr)
         return 2

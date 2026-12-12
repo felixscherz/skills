@@ -6,7 +6,9 @@
     and every skill they name exists in skills/;
   - each trigger case's tests/skill_loads.py and tests/test.sh
     are identical to evals/lib/skill_loads.py and evals/lib/trigger_test.sh,
-    and its tests/task.toml to its own task.toml.
+    its tests/task.toml to its own task.toml,
+    and its tests/repo_skills.txt lists the skills in skills/,
+    the only ones the grader counts.
     Harbor copies only tests/ to the verifier and does not follow symlinks
     out of the task, so the grader and the metadata travel as copies.
 
@@ -64,6 +66,13 @@ def check_task(task: Path, skills: set[str], sync: bool) -> list[str]:
                 errors.append(f"{rel}: metadata.{field} must be a list of skill names")
             else:
                 named += value
+        listing = task / "tests" / "repo_skills.txt"
+        expected_listing = "".join(f"{s}\n" for s in sorted(skills))
+        if sync:
+            listing.parent.mkdir(exist_ok=True)
+            listing.write_text(expected_listing)
+        if not listing.is_file() or listing.read_text() != expected_listing:
+            errors.append(f"{rel}: tests/repo_skills.txt does not list the skills in skills/ (run with --sync)")
         for name, source in {**LIB_FILES, "task.toml": task / "task.toml"}.items():
             copy = task / "tests" / name
             if sync:

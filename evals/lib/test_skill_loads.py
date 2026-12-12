@@ -121,6 +121,14 @@ class Grading(unittest.TestCase):
     def test_nothing_expected_but_something_loaded(self):
         self.assertEqual(0, sl.grade(self.loads("bug"), [], []).reward)
 
+    def test_other_skills_do_not_count(self):
+        result = sl.grade(self.loads("customize-opencode"), [], [], {"bug", "review"})
+        self.assertEqual((1, [], ["customize-opencode"]), (result.reward, result.loaded, result.other_loads))
+
+    def test_other_skills_are_not_false_loads(self):
+        result = sl.grade(self.loads("debug", "bug"), ["bug"], [], {"bug"})
+        self.assertEqual((1, [], ["debug"]), (result.reward, result.false_loads, result.other_loads))
+
     def test_repeated_load_counts_once(self):
         self.assertEqual(["bug"], sl.grade(self.loads("bug", "bug"), ["bug"], []).loaded)
 
@@ -133,9 +141,11 @@ class Cli(unittest.TestCase):
         self.out = self.tmp / "verifier"
         self.task = self.tmp / "task.toml"
         self.task.write_text('[metadata]\nkind = "trigger"\nheld_back = true\nexpect = ["bug"]\nforbid = []\n')
+        self.skills = self.tmp / "repo_skills.txt"
+        self.skills.write_text("bug\nreview\n")
 
     def grade(self):
-        return sl.main(["grade", "--task", str(self.task), "--logs", str(self.logs), "--out", str(self.out)])
+        return sl.main(["grade", "--task", str(self.task), "--skills", str(self.skills), "--logs", str(self.logs), "--out", str(self.out)])
 
     def test_writes_numeric_reward_json_and_lists_apart(self):
         write(self.logs, trajectory([("skill", {"name": "bug"}), ("skill", {"name": "review"})]))
@@ -150,6 +160,18 @@ class Cli(unittest.TestCase):
         self.assertFalse((self.out / "reward.json").exists())
 
     def test_missing_transcript_writes_no_reward(self):
+        self.assertEqual(2, self.grade())
+        self.assertFalse((self.out / "reward.json").exists())
+
+    def test_built_in_skill_recorded_apart(self):
+        write(self.logs, trajectory([("skill", {"name": "customize-opencode"}), ("skill", {"name": "bug"})]))
+        self.assertEqual(0, self.grade())
+        detail = json.loads((self.out / "skill_loads.json").read_text())
+        self.assertEqual((["bug"], ["customize-opencode"]), (detail["loaded"], detail["other_loads"]))
+
+    def test_missing_repo_skill_list_writes_no_reward(self):
+        self.skills.unlink()
+        write(self.logs, trajectory([("skill", {"name": "bug"})]))
         self.assertEqual(2, self.grade())
         self.assertFalse((self.out / "reward.json").exists())
 

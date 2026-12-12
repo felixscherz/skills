@@ -198,16 +198,20 @@ the skill it exercises, as `capture-eval` writes it.
 - `tests/test.sh` reads the agent's transcript through `lib/skill_loads.py`,
   which returns the skills loaded, in order,
   and for each whether it loaded before the agent's first file edit.
+- Only skills in this repository's `skills/` count.
+  A load of any other skill, such as a harness's built-in skills,
+  is recorded as `other_loads` in `skill_loads.json`
+  and changes neither the reward nor `false_loads`.
 - Reward is 1 when every skill in `expect` loaded
   and no skill in `forbid` loaded;
-  when `expect` is empty, reward is 1 only when no skill loaded.
+  when `expect` is empty, reward is 1 only when no skill of this repository loaded.
   Otherwise reward is 0.
 - `reward.json` holds numbers only, as Harbor requires:
   `reward`,
   `late` (the number of expected skills that loaded only after the first edit),
   and `false_loads` (the number of loaded skills that are not in `expect`).
 - `/logs/verifier/skill_loads.json` holds the lists:
-  `loaded`, `late` and `false_loads`, with `expect` and `forbid`.
+  `loaded`, `late`, `false_loads` and `other_loads`, with `expect` and `forbid`.
 - A skill load is the harness's skill tool call:
   opencode's `skill` tool,
   Claude Code's `Skill` tool.
@@ -278,13 +282,6 @@ never from files in `evals/`.
   Pick one of about the same length from another domain,
   and record it in `evals/jobs/controls.toml`
   when the skill's first effect case is added.
-- **Claude Code's built-in skills.**
-  Claude Code offers its own skills (`debug`, `verify`, `code-review` and others)
-  next to the injected ones.
-  Under the grading rule, loading one counts as a load:
-  a false load on a positive case,
-  and a failure on a case with an empty `expect`.
-  Until decided, the rule stands as written.
 
 ## Changes during building
 
@@ -316,6 +313,15 @@ Recorded as the spec asks, each with its reason.
   `evals/jobs/agents.toml` pins the agents
   and `evals/jobs/controls.toml` holds the controls;
   `run-evals` writes each run's configuration to `evals/.jobs/configs/`.
+- **Only this repository's skills count** (Trigger grading), decided 2026-12-12.
+  Both harnesses offer built-in skills next to the injected ones:
+  Claude Code's `debug`, `verify` and others,
+  and opencode's `customize-opencode`,
+  which opencode loaded on `skill-design-terraform` with no skills injected
+  (job `trigger-none-opencode-20261212-062037`).
+  Each trigger case carries `tests/repo_skills.txt`,
+  which `scripts/check-evals --sync` writes from `skills/`
+  and `scripts/check-evals` checks.
 - **`skill@<ref>` takes a worktree path** (`--from`),
   not a git ref, since Harbor injects skills from directories.
 - **Requests from `routing-requests.md` are not held back.**
