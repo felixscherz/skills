@@ -342,6 +342,20 @@ Recorded as the spec asks, each with its reason.
 - **Requests from `routing-requests.md` are not held back.**
   They shaped the description rewrites of the 2026-12-07 audit.
   Only the paraphrases written for this set are held back.
+- **opencode runs at 2.x, through an agent class in `evals/lib/opencode_v2.py`**
+  (Arms and skill sources), decided 2026-12-12.
+  Harbor 0.25 installs opencode from the npm package `opencode-ai`,
+  whose newest version is 1.19.6:
+  2.x is released only on GitHub.
+  2.x also moved `--model` under `run`
+  and renamed `--dangerously-skip-permissions` to `--auto`,
+  so the built-in agent cannot run it.
+  The class installs the pinned release binary, checked against its `SHA256SUMS`,
+  and keeps Harbor's transcript conversion, since 2.x kept the event format.
+  `evals/jobs/agents.toml` names it with `import_path`.
+  2.x's `skill` tool takes `id` instead of `name`;
+  the grader reads both
+  (job `trigger-catalog-opencode-20261212-140609`).
 
 ## Follow-ups
 

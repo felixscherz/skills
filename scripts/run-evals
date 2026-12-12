@@ -12,6 +12,7 @@
       from evals/jobs/controls.toml.
       --from takes SKILL from another worktree, to compare a revision.
 
+--only CASE runs only the named cases.
 The agent defaults to the one in evals/jobs/agents.toml and runs at the version pinned there.
 The model has no default. Credentials come from the environment, as Harbor reads them.
 Skills come from this working tree (or --from), never from installed copies.
@@ -23,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 import tomllib
@@ -59,6 +61,7 @@ def main() -> int:
     parser.add_argument("--agent")
     parser.add_argument("-k", "--attempts", type=int)
     parser.add_argument("--tasks", type=Path, action="append", default=[], help="an extra task root, such as a private repository's evals/tasks")
+    parser.add_argument("--only", action="append", default=[], metavar="CASE", help="run only this case; repeatable")
     parser.add_argument("--print-config", action="store_true")
     args = parser.parse_args(argv)
 
@@ -66,6 +69,7 @@ def main() -> int:
     agent = args.agent or agents["default"]
     if agent not in agents:
         fail(f"agent {agent!r} is not pinned in evals/jobs/agents.toml")
+    pin = agents[agent]
     skills = skill_dirs(ROOT)
     task_roots = [EVALS / "tasks", *args.tasks]
 
@@ -112,13 +116,14 @@ def main() -> int:
         "n_attempts": attempts,
         "agents": [
             {
-                "name": agent,
+                # A pinned import_path replaces Harbor's built-in agent of that name.
+                **({"import_path": pin["import_path"]} if "import_path" in pin else {"name": agent}),
                 "model_name": args.model,
                 "skills": [str(p) for p in injected],
-                "kwargs": {"version": agents[agent]["version"]},
+                "kwargs": {"version": pin["version"]},
             }
         ],
-        "datasets": [{"path": str(d)} for d in datasets],
+        "datasets": [{"path": str(d), **({"task_names": args.only} if args.only else {})} for d in datasets],
     }
     if args.print_config:
         print(json.dumps(config, indent=2))
@@ -128,7 +133,9 @@ def main() -> int:
     config_path.parent.mkdir(parents=True, exist_ok=True)
     config_path.write_text(json.dumps(config, indent=2) + "\n")
     print(f"run-evals: {name} ({len(injected)} skills injected)", file=sys.stderr)
-    return subprocess.run(["harbor", "run", "-c", str(config_path), "-y", *harbor_extra]).returncode
+    # evals/lib holds agent classes that agents.toml names by import_path.
+    env = {**os.environ, "PYTHONPATH": os.pathsep.join(filter(None, [str(EVALS / "lib"), os.environ.get("PYTHONPATH")]))}
+    return subprocess.run(["harbor", "run", "-c", str(config_path), "-y", *harbor_extra], env=env).returncode
 
 
 if __name__ == "__main__":

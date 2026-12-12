@@ -39,6 +39,10 @@ class RecordedTranscripts(unittest.TestCase):
         self.assertEqual([("bug", True)], [(l.skill, l.before_first_edit) for l in loads])
         self.assertEqual(1, sl.grade(loads, ["bug"], []).reward)
 
+    def test_opencode_2_hit(self):
+        loads = sl.skill_loads(sl.read_trajectory(FIXTURES / "opencode-2-hit.json"))
+        self.assertEqual([("bug", True)], [(l.skill, l.before_first_edit) for l in loads])
+
     def test_claude_code_miss_with_edit(self):
         loads = sl.skill_loads(sl.read_trajectory(FIXTURES / "claude-code-miss-edit.json"))
         self.assertEqual([], loads)
@@ -55,6 +59,10 @@ class Loads(unittest.TestCase):
     def test_claude_code_skill_tool(self):
         loads = self.loads(trajectory([("Skill", {"skill": "design"})]))
         self.assertEqual(["design"], [l.skill for l in loads])
+
+    def test_opencode_2_skill_id(self):
+        loads = self.loads(trajectory([("skill", {"id": "bug"})]))
+        self.assertEqual(["bug"], [l.skill for l in loads])
 
     def test_plugin_prefix_is_stripped(self):
         loads = self.loads(trajectory([("Skill", {"skill": "my-plugin:review"})]))

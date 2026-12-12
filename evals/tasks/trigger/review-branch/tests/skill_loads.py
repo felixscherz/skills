@@ -25,8 +25,8 @@ from pathlib import Path
 
 # The skill tool of each harness, and the argument that names the skill.
 SKILL_TOOLS = {
-    "skill": "name",  # opencode
-    "Skill": "skill",  # Claude Code
+    "skill": ("name", "id"),  # opencode: "name" in 1.x, "id" in 2.x
+    "Skill": ("skill",),  # Claude Code
 }
 
 # Tools that change files. A shell command that writes a file is not counted.
@@ -84,7 +84,9 @@ def skill_loads(trajectory: dict) -> list[Load]:
             name = call.get("function_name")
             if name in SKILL_TOOLS:
                 arguments = call.get("arguments") or {}
-                raw = arguments.get(SKILL_TOOLS[name]) if isinstance(arguments, dict) else None
+                raw = None
+                if isinstance(arguments, dict):
+                    raw = next((arguments[k] for k in SKILL_TOOLS[name] if k in arguments), None)
                 if not isinstance(raw, str) or not raw.strip():
                     raise TranscriptError(f"skill call without a skill name: {call!r}")
                 loads.append(Load(skill_name(raw), before_first_edit=not edited))

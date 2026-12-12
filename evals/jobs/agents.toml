@@ -2,11 +2,17 @@
 # Changing a version is a deliberate commit:
 # a new version can change the transcript format the grader reads.
 # The model is not set here: pass it to scripts/run-evals with --model.
+# import_path, when set, names an agent class in evals/lib
+# that replaces Harbor's built-in agent of that name.
 
 default = "opencode"
 
 [opencode]
-version = "1.19.6"
+# opencode 2.x is released only on GitHub, not on npm,
+# where Harbor's built-in agent installs from, and its CLI flags changed:
+# evals/lib/opencode_v2.py installs the release binary and runs it.
+version = "2.5.1"
+import_path = "opencode_v2:OpenCodeV2"
 
 [claude-code]
 version = "2.1.346"
