@@ -1,6 +1,6 @@
 # Skill evals
 
-Status: Draft
+Status: Accepted
 Date: 2026-12-12
 
 ## Background
