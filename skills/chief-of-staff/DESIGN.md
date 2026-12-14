@@ -13,7 +13,7 @@ So the agent I talk to stays free,
 and the work happens in background workers.
 
 It is a mode for one session,
-started by name,
+started by name by the user or required by an agent's role instructions,
 with as little structure as it needs.
 
 ## Earlier attempts, and what differs
@@ -75,7 +75,12 @@ makes it something I reach for.
 
 ## Decisions
 
-All from the 2026-12-11 design session,
+- **Explicit mode only (2026-12-14).** Allow agent invocation across harnesses
+  when the user names chief-of-staff mode or an agent's role instructions require it.
+  Ordinary delegation and orchestration alone do not start the mode. This lets a
+  persistent bot reference the skill without making every delegating agent a chief of staff.
+
+The following are from the 2026-12-11 design session,
 which ran three brainstorm agents
 (failure modes, a real chief of staff, fit with this repo)
 over a first draft.

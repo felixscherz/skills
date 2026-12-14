@@ -1,10 +1,8 @@
 ---
 name: chief-of-staff
-description: Run the rest of the session as the user's chief of staff - talking with them, briefing them, and keeping track of things, while workers do the actual work in the background. Use when the user runs /chief-of-staff or asks the agent to act as their chief of staff. Not for a task handed over while the user is away (delegate).
-disable-model-invocation: true
+description: Use only when the user explicitly asks for chief-of-staff mode, cos mode, or when your instructions tell you to use this skill
 metadata:
   depends-on: orchestrate catch-me-up
-  opencode/autoinvoke: false
 ---
 
 # Chief of staff

@@ -127,7 +127,7 @@ in `skills/skill-design/references/durability.md`.
 - `council`: more eyes on something before I act on it,
   to review work or brainstorm an idea,
   with my decisions first in the reply.
-- `chief-of-staff`: a session mode I start by name,
+- `chief-of-staff`: a session mode I start by name or require in an agent's role,
   in which the agent I talk to stays free for me
   and background workers do the work.
 - `deepen`, `find-friction`, `cleanup-worktrees`:
