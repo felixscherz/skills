@@ -122,6 +122,19 @@ with a trial run on opentelemetry-python and opencode:
   Three or more files that nearly always move together,
   such as locale files or versions bumped in step,
   are one group instead of a pair for every two of them.
+  A group is connected, not complete:
+  requiring every pair to qualify broke families such as version files
+  into fragments that filled the coupling list again.
+  A file that follows several members of a group,
+  such as the source locale,
+  is reported once as the group's hub.
+- **Sweeps are not coupling.**
+  Commits that change at most two lines in each of four or more files,
+  such as version bumps,
+  filled most of the coupling list on opentelemetry-python.
+- **The log is read whole, even for an area**,
+  since a pathspec picks commits by today's path
+  and loses a file's history from before it was moved into the area.
 - **Recency on every entry.**
   The best coupling in the trial had already been consolidated upstream;
   without `last_shared` the reply would have proposed done work.

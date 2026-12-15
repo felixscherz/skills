@@ -129,7 +129,7 @@ def read_log(since: str, first_parent: bool):
                 created.add(unquote(line.split(" ", 4)[4]))
             elif "\t" in line:
                 added, deleted, raw = line.split("\t", 2)
-                lines_changed = 0 if added == "-" else int(added) + int(deleted)
+                lines_changed = None if added == "-" else int(added) + int(deleted)  # None: binary
                 files.append((*parse_path(raw), lines_changed))
         yield stamp, files, created
 
@@ -264,7 +264,9 @@ def main() -> None:
         commits += 1
         touched, others = set(), 0
         # A sweep, such as a version bump, edits a line or two in each of several files.
-        sweep = len(files) >= 4 and all(n <= 2 for _o, _n, n in files)
+        # Judged on the files the survey counts, so a changelog entry does not hide one.
+        judged = [n for _o, new, n in files if not excluded(new)]
+        sweep = len(judged) >= 4 and all(n is not None and n <= 2 for n in judged)
         for old, new, _lines in files:
             head = alias.get(new)
             if head:
