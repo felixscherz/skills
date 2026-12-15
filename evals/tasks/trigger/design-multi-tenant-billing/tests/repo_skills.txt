@@ -8,6 +8,7 @@ create-verification-skill
 deepen
 delegate
 design
+find-complexity
 find-friction
 goldfish
 handoff

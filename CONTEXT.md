@@ -72,7 +72,8 @@ are in `skills/skill-design/DESIGN.md`.
 ### My way of working: what I want from agents
 
 `skills/bug/`, `skills/review/`, `skills/design/`, `skills/delegate/`,
-`skills/deepen/`, `skills/find-friction/`, `skills/cleanup-worktrees/`,
+`skills/deepen/`, `skills/find-friction/`, `skills/find-complexity/`,
+`skills/cleanup-worktrees/`,
 `skills/catch-me-up/`, `skills/reflect/`, `skills/make-into-a-skill/`,
 `skills/vision/`, `skills/orchestrate/`, `skills/council/`,
 `skills/chief-of-staff/`
@@ -130,7 +131,7 @@ in `skills/skill-design/references/durability.md`.
 - `chief-of-staff`: a session mode I start by name or require in an agent's role,
   in which the agent I talk to stays free for me
   and background workers do the work.
-- `deepen`, `find-friction`, `cleanup-worktrees`:
+- `deepen`, `find-friction`, `find-complexity`, `cleanup-worktrees`:
   workflows I start by name.
 
 When a new preference comes up,

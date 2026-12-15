@@ -1,0 +1,281 @@
+#!/usr/bin/env python3
+"""Rank a git repository's files by where complexity accumulates, from its history.
+
+    hotspots [--since WHEN] [--top N] [--exclude GLOB]... [--no-default-excludes] [PATH...]
+
+Run it inside the repository. PATH limits the survey to an area.
+Prints one JSON object:
+
+  window     the commits analysed, the commit the window starts from,
+             and whether the clone is shallow (then history is cut short)
+  hotspots   files ranked by score, the product of the percentile ranks
+             of revisions and of complexity (0 to 1), each with
+             revisions, churn (added, deleted, relative to current size),
+             complexity now and at the start of the window (indentation based),
+             authors (count, main author and share, minor authors under 5%),
+             and mean_commit_width (files changed by a commit touching it)
+  coupling   pairs of files that change together, ranked by shared x degree, with
+             shared (commits), degree (shared / mean revisions),
+             static_link (whether either file's text names the other's stem),
+             and test_pair (one looks like the other's test)
+
+Only files that exist at HEAD count; history follows renames.
+Merge commits are skipped, and commits wider than --max-commit-files
+are left out of coupling, since mass edits couple everything.
+Needs git and python3, nothing else.
+"""
+
+from __future__ import annotations
+
+import argparse
+import fnmatch
+import json
+import re
+import subprocess
+import sys
+from collections import Counter, defaultdict
+from bisect import bisect_right
+from itertools import combinations
+from pathlib import PurePosixPath
+
+DEFAULT_EXCLUDES = [
+    "*.md", "*.rst", "*.txt", "*.csv", "*.json", "*.svg", "*.map", "*.min.js",
+    "*.lock", "package-lock.json", "pnpm-lock.yaml", "go.sum",
+    "vendor/*", "*/vendor/*", "node_modules/*", "*/node_modules/*",
+]
+RENAME_BRACES = re.compile(r"^(.*)\{(.*) => (.*)\}(.*)$")
+
+
+def git(*args: str) -> str:
+    result = subprocess.run(["git", *args], capture_output=True, text=True, errors="replace")
+    if result.returncode != 0:
+        sys.exit(f"git {' '.join(args)} failed: {result.stderr.strip()}\nRun hotspots inside a git repository with at least one commit.")
+    return result.stdout
+
+
+def parse_path(raw: str) -> tuple[str | None, str]:
+    """Return (old, new) for a numstat path; old is None when it is not a rename."""
+    m = RENAME_BRACES.match(raw)
+    if m:
+        pre, old, new, post = m.groups()
+        join = lambda mid: re.sub(r"/+", "/", f"{pre}{mid}{post}")
+        return join(old), join(new)
+    if " => " in raw:
+        old, new = raw.split(" => ", 1)
+        return old, new
+    return None, raw
+
+
+def read_log(since: str, paths: list[str]):
+    out = git("log", "--no-merges", "-M", "--numstat", f"--since={since}",
+              "--format=%x1e%H%x1f%aN", "HEAD", "--", *paths)
+    for record in out.split("\x1e")[1:]:
+        lines = record.strip("\n").split("\n")
+        sha, author = lines[0].split("\x1f")
+        files = []
+        for line in lines[1:]:
+            if not line.strip():
+                continue
+            added, deleted, raw = line.split("\t", 2)
+            old, new = parse_path(raw)
+            binary = added == "-"
+            files.append((old, new, 0 if binary else int(added), 0 if binary else int(deleted), binary))
+        yield sha, author, files
+
+
+def cat_files(specs: list[str]) -> dict[str, bytes | None]:
+    """Read many 'rev:path' blobs in one git process; None for a missing blob."""
+    if not specs:
+        return {}
+    proc = subprocess.run(["git", "cat-file", "--batch"], input="\n".join(specs).encode() + b"\n",
+                          capture_output=True)
+    data, pos, blobs = proc.stdout, 0, {}
+    for spec in specs:
+        end = data.index(b"\n", pos)
+        header = data[pos:end].decode(errors="replace")
+        pos = end + 1
+        if header.endswith(" missing") or header.endswith(" ambiguous"):
+            blobs[spec] = None
+            continue
+        size = int(header.split()[-1])
+        blobs[spec] = data[pos:pos + size]
+        pos += size + 1
+    return blobs
+
+
+def complexity(blob: bytes | None) -> dict | None:
+    """Indentation as a proxy for complexity (Hindle, Godfrey & Holt 2008)."""
+    if blob is None or b"\0" in blob[:8000]:
+        return None
+    depths = []
+    for line in blob.decode(errors="replace").splitlines():
+        if not line.strip():
+            continue
+        lead = line[: len(line) - len(line.lstrip(" \t"))]
+        depths.append((lead.count(" ") + 4 * lead.count("\t")) / 4)
+    if not depths:
+        return {"lines": 0, "total": 0, "mean": 0, "max": 0}
+    return {"lines": len(depths), "total": round(sum(depths), 1),
+            "mean": round(sum(depths) / len(depths), 2), "max": max(depths)}
+
+
+def percentile_ranks(values: dict[str, float]) -> dict[str, float]:
+    """Share of files with a value at or below each file's, so ties rank alike."""
+    ordered = sorted(values.values())
+    n = len(ordered)
+    return {k: bisect_right(ordered, v) / n for k, v in values.items()}
+
+
+PACKAGE_FILES = {"__init__", "index", "mod", "main", "lib"}
+
+
+def stem(path: str) -> str:
+    """The name a file goes by: its stem, or its folder's name for a package file."""
+    p = PurePosixPath(path)
+    name = p.name.split(".", 1)[0]
+    return p.parent.name if name in PACKAGE_FILES and p.parent.name else name
+
+
+def looks_like_test(path: str) -> bool:
+    p = path.lower()
+    return any(t in p for t in ("test", "spec"))
+
+
+def tested_name(path: str) -> str:
+    """The stem of a test file without its test marker: test_foo, foo_test, foo.spec -> foo."""
+    name = PurePosixPath(path).name.split(".", 1)[0]
+    return re.sub(r"^(test_?|spec_?)|(_?test|_?spec|Test|Spec)$", "", name, flags=re.IGNORECASE)
+
+
+def is_test_pair(a: str, b: str) -> bool:
+    if looks_like_test(a) == looks_like_test(b):
+        return False
+    test, source = (a, b) if looks_like_test(a) else (b, a)
+    return tested_name(test).lower() == stem(source).lower()
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("paths", nargs="*", help="limit the survey to these paths")
+    ap.add_argument("--since", default="12 months ago", help="start of the window (git date, default: 12 months ago)")
+    ap.add_argument("--top", type=int, default=20, help="hotspots and coupled pairs to print (default 20)")
+    ap.add_argument("--exclude", action="append", default=[], help="glob of paths to leave out; repeatable")
+    ap.add_argument("--no-default-excludes", action="store_true",
+                    help="also count docs, data, lockfiles and vendored code")
+    ap.add_argument("--max-commit-files", type=int, default=30,
+                    help="commits touching more files are left out of coupling (default 30)")
+    ap.add_argument("--min-shared", type=int, default=4, help="fewest shared commits for a coupled pair (default 4)")
+    ap.add_argument("--min-degree", type=float, default=0.3, help="lowest degree for a coupled pair (default 0.3)")
+    args = ap.parse_args()
+
+    excludes = args.exclude + ([] if args.no_default_excludes else DEFAULT_EXCLUDES)
+    at_head = set(git("ls-files", "--", *args.paths).splitlines())
+    keep = {p for p in at_head if not any(fnmatch.fnmatch(p, g) for g in excludes)}
+
+    renamed_to: dict[str, str] = {}
+    current = lambda p: renamed_to.get(p, p)
+    revisions, added, deleted = Counter(), Counter(), Counter()
+    authors: dict[str, Counter] = defaultdict(Counter)
+    widths: dict[str, list[int]] = defaultdict(list)
+    coupling_revs, shared = Counter(), Counter()
+    commits = 0
+
+    for _sha, author, files in read_log(args.since, args.paths):  # newest first
+        commits += 1
+        touched = set()
+        for old, new, a, d, _binary in files:
+            name = current(new)
+            if old is not None:
+                renamed_to[old] = name
+            touched.add(name)
+            if name in keep:
+                added[name] += a
+                deleted[name] += d
+        width = len(touched)
+        kept = sorted(touched & keep)
+        for name in kept:
+            revisions[name] += 1
+            authors[name][author] += 1
+            widths[name].append(width)
+        if width <= args.max_commit_files:
+            coupling_revs.update(kept)
+            shared.update(combinations(kept, 2))
+
+    head = git("rev-parse", "HEAD").strip()
+    base = git("rev-list", "-1", f"--before={args.since}", "HEAD").strip() or None
+    now = cat_files([f"HEAD:{p}" for p in revisions])
+
+    measured = {}
+    for path in revisions:
+        c = complexity(now.get(f"HEAD:{path}"))
+        if c is not None:
+            measured[path] = c
+    rev_rank = percentile_ranks({p: revisions[p] for p in measured})
+    cx_rank = percentile_ranks({p: c["total"] for p, c in measured.items()})
+    rows = sorted(((rev_rank[p] * cx_rank[p], p, c) for p, c in measured.items()), reverse=True)
+    rows = rows[: args.top]
+
+    then = {}
+    if base:
+        aliases = defaultdict(list)
+        for old in renamed_to:
+            aliases[current(old)].append(old)
+        specs = {path: [f"{base}:{p}" for p in [path, *aliases[path]]] for _, path, _ in rows}
+        blobs = cat_files([s for ss in specs.values() for s in ss])
+        for path, ss in specs.items():
+            then[path] = next((complexity(blobs[s]) for s in ss if blobs[s] is not None), None)
+
+    hotspots = []
+    for score, path, c in rows:
+        who = authors[path]
+        total_commits = sum(who.values())
+        main_author, main_count = who.most_common(1)[0]
+        hotspots.append({
+            "path": path,
+            "score": round(score, 2),
+            "revisions": revisions[path],
+            "churn": {"added": added[path], "deleted": deleted[path],
+                      "relative": round((added[path] + deleted[path]) / max(c["lines"], 1), 2)},
+            "complexity": c,
+            "complexity_at_window_start": then.get(path) if base else None,
+            "authors": {"count": len(who), "main": main_author,
+                        "main_share": round(main_count / total_commits, 2),
+                        "minor": sum(1 for n in who.values() if n / total_commits < 0.05)},
+            "mean_commit_width": round(sum(widths[path]) / len(widths[path]), 1),
+        })
+
+    pairs = []
+    for (a, b), n in shared.items():
+        if n < args.min_shared:
+            continue
+        degree = n / ((coupling_revs[a] + coupling_revs[b]) / 2)
+        if degree >= args.min_degree:
+            pairs.append((degree, n, a, b))
+    pairs.sort(key=lambda x: x[0] * x[1], reverse=True)
+    pairs = pairs[: args.top]
+    texts = cat_files(sorted({f"HEAD:{p}" for _, _, a, b in pairs for p in (a, b)}))
+
+    def names(text_of: str, other: str) -> bool:
+        blob = texts.get(f"HEAD:{text_of}")
+        s = stem(other)
+        return bool(blob) and bool(s) and re.search(rf"\b{re.escape(s)}\b", blob.decode(errors="replace")) is not None
+
+    coupling = [{
+        "a": a, "b": b, "shared": n, "degree": round(degree, 2),
+        "static_link": names(a, b) or names(b, a),
+        "test_pair": is_test_pair(a, b),
+    } for degree, n, a, b in pairs]
+
+    json.dump({
+        "window": {"since": args.since, "commits": commits, "head": head,
+                   "shallow": git("rev-parse", "--is-shallow-repository").strip() == "true",
+                   "starts_from": base, "paths": args.paths or ["."]},
+        "excluded": excludes,
+        "hotspots": hotspots,
+        "coupling": coupling,
+    }, sys.stdout, indent=1)
+    print()
+
+
+if __name__ == "__main__":
+    main()
