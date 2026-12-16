@@ -90,8 +90,13 @@ On 2026-12-15, when the skill was created:
   `find-friction`'s first step is a looser version of this script,
   and its step on wide commits overlaps this skill's coupling step.
   I may combine them later.
-- **User-invoked.**
-  A survey is a separate piece of work I ask for.
+- **Agents may invoke it, not only I.**
+  It began user-invoked,
+  as a survey I ask for by name.
+  On 2026-12-16 I opened it to model invocation,
+  so an agent can run it when a request asks for hotspots
+  or change coupling in other words.
+  It stays read-only, so loading it unasked changes nothing.
 - **Only the stronger, git-based signals.**
 - **The score is the product of the percentile ranks**
   of revisions and complexity,

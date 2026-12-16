@@ -2,18 +2,18 @@ schema_version = "1.4"
 artifacts = []
 
 [task]
-name = "skills-evals/trigger-user-invoked-find-complexity"
+name = "skills-evals/trigger-find-complexity-hotspots"
 version = "1.0.0"
-description = "No skill should load."
+description = "find-complexity should load."
 authors = []
 keywords = ["trigger"]
 
 [metadata]
 kind = "trigger"
 held_back = false
-expect = []
+expect = ["find-complexity"]
 forbid = []
-source = "skills/find-complexity/DESIGN.md (find-complexity is user-invoked)"
+source = "skills/find-complexity/DESIGN.md (agents may invoke find-complexity)"
 
 [verifier]
 timeout_sec = 60.0

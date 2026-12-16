@@ -131,8 +131,10 @@ in `skills/skill-design/references/durability.md`.
 - `chief-of-staff`: a session mode I start by name or require in an agent's role,
   in which the agent I talk to stays free for me
   and background workers do the work.
-- `deepen`, `find-friction`, `find-complexity`, `cleanup-worktrees`:
+- `deepen`, `find-friction`, `cleanup-worktrees`:
   workflows I start by name.
+- `find-complexity`: hotspots and change coupling from git history,
+  which agents may also start.
 
 When a new preference comes up,
 apply the durability test before adding it:

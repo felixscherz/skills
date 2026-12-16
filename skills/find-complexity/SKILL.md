@@ -1,10 +1,8 @@
 ---
 name: find-complexity
-description: User-invoked. Find where complexity accumulates in a codebase from its git history - hotspots, the files that are both complex and changed often, and files that change together without pointing to each other - and end in a short ranked list of findings the user can turn into tasks. Use when the user asks to find complexity, hotspots, churn, or change coupling, across the codebase or in an area they name. Read-only. Not for probing code by trying real work (find-friction), and not for repository health that holds agents back, such as noisy or flaky tests (improve-codebase-for-agents).
-disable-model-invocation: true
+description: Find where complexity accumulates in a codebase from its git history - hotspots, the files that are both complex and changed often, and files that change together without pointing to each other - and end in a short ranked list of findings the user can turn into tasks. Use when the user asks to find complexity, hotspots, churn, or change coupling, across the codebase or in an area they name. Read-only. Not for probing code by trying real work (find-friction), and not for repository health that holds agents back, such as noisy or flaky tests (improve-codebase-for-agents).
 argument-hint: "[area]"
 metadata:
-  opencode/autoinvoke: false
   depends-on: find-friction
 ---
 
