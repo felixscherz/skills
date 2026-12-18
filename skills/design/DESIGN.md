@@ -66,6 +66,14 @@ this keeps design decisions with me.
   not how to handle failure, which is craft.
   It covers only the failures that change the design,
   so the agent does not list every exception.
+- **A builder brings me only the gaps that touch what I decide**
+  (2026-12-18).
+  Building from a spec once asked to settle every ambiguity with me,
+  which contradicted the builder's licence
+  to adapt unmarked parts and record why.
+  Gaps in normative parts, requirements, and failure behavior
+  still come to me;
+  the rest are adaptations.
 - **A broad change is named for my approval**,
   such as a new framework or pattern,
   or a change to behavior others rely on,

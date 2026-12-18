@@ -119,11 +119,14 @@ not in which steps.
   When its status is not `Accepted`,
   ask me before building from it.
 - Before building,
-  list every ambiguity, gap,
-  or contradiction between the spec and the code,
-  and every failure path that changes the design
-  but the spec does not cover,
-  and settle it with me.
+  settle with me every ambiguity, gap,
+  or contradiction that touches a normative part,
+  a requirement,
+  or what a caller sees on failure,
+  including a failure path that changes the design
+  but the spec does not cover.
+  Decide the rest yourself,
+  as an adaptation.
 - Build normative parts exactly as written.
   Adapt unmarked parts to the code where that serves the intent,
   and record each adaptation and its reason.
