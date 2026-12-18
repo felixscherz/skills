@@ -1,6 +1,6 @@
 ---
 name: show-me
-description: Show the user code or changes in a Neovim viewer in a tmux pane next to the agent, set up with the right files, diff base, and a quickfix tour. Use when the user says "show me", "walk me through", "open it in nvim", asks how a change or piece of code works and seeing it in context would help, or wants to review changes. Only when running inside tmux; not for answers that fit in a sentence or two.
+description: Show the user code or changes in a Neovim viewer in a tmux pane next to the agent, set up with the right files, diff base, and a quickfix tour. User-invoked. Use when the user runs /show-me, or says "show me", "walk me through", or "open it in nvim". Only when running inside tmux.
 disable-model-invocation: true
 metadata:
   opencode/autoinvoke: false
