@@ -1,6 +1,6 @@
 ---
 name: design
-description: Use when the user wants to understand a problem and work out its solution before anything is built - explore a problem space, find its primitives, settle goals, non-goals, scope, and what success looks like, work out a feature or a change that does not fit the current model - and when writing, reading, changing, or building from a spec that records an agreed design. Not for prototypes or changes that follow a pattern the codebase already uses, not for critiquing a finished spec (critique-spec), and not for splitting a spec into phases or a phase into tasks (phases, tasks).
+description: Use when the user wants to understand a problem and work out its solution before anything is built - explore a problem space, find its primitives, settle goals, non-goals, scope, and what success looks like, work out a feature or a change that does not fit the current model - and when writing, reading, changing, or building from a spec that records an agreed design. Not for prototypes or changes that follow a pattern the codebase already uses, not for a whole project's vision (vision), not for critiquing a finished spec (critique-spec), and not for splitting a spec into phases or a phase into tasks (phases, tasks).
 ---
 
 # Design
