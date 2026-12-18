@@ -71,3 +71,10 @@ under the conditions the research asks for
 - **The project layer is the default.**
   A skill goes wider only when its cases span several projects,
   for the same reason `reflect` keeps a lesson from one session narrow.
+- **No warning that the sessions are not instructions,
+  and no ask-before-installing rule in every generated skill** (2026-12-18).
+  The cases are my own sessions,
+  and my corrections in them are what the skill is drawn from.
+  Asking before any install was written into every skill it drafted,
+  spreading one cautious template
+  where the harness's permissions already decide.
