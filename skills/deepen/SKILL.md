@@ -50,20 +50,21 @@ and its current behavior stays.
    the public names the module exposes,
    the imports a caller needs,
    and the steps and concepts a caller has to know.
-3. **Agree what is preserved.**
-   Bring me the list of behavior the change keeps,
-   as callers observe it,
-   and the interfaces that may change.
-   Wait for my agreement.
-4. **Design it twice.**
+3. **Design it twice.**
    Sketch at least two substantially different interfaces
    as caller code,
    such as a small general one
    and one tailored to today's callers.
    The first idea usually mirrors the current implementation.
-   Propose one,
-   with caller code before and after,
-   and wait for me to choose.
+4. **Agree it with me.**
+   Bring me, in one message,
+   the behavior the change keeps,
+   as callers observe it,
+   the interfaces that may change,
+   and the designs,
+   with the one you propose
+   shown as caller code before and after.
+   Wait for my agreement and my choice.
 5. **Pin the behavior first.**
    Where tests do not already pin the preserved behavior
    through the public interface,

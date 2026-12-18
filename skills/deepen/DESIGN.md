@@ -31,7 +31,11 @@ not by how the module looks inside.
 - **I agree what is preserved, and choose the interface.**
   The preserved behavior and the new interface
   are where a deepening goes wrong,
-  so both wait for me.
+  so both wait for me,
+  at one stop rather than two (2026-12-18):
+  the preserved behavior and the designs come in one message,
+  since I started the workflow by name
+  and two waits in a row cost a round-trip.
 - **Design it twice.**
   The first interface usually mirrors the current implementation,
   so at least two different ones are sketched as caller code.
