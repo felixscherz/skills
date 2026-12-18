@@ -55,6 +55,11 @@ not an instruction to follow.
   with "None" under Blockers rather than no section,
   so I can read every review the same way
   and see at a glance that nothing blocks.
+- **A missing intent is inferred, not asked for** (2026-12-18).
+  The review used to stop and ask me when the motivation was unclear,
+  while its template already marked an intent as inferred.
+  The author confirms or corrects the stated intent anyway,
+  so the stop added a round-trip that guarded nothing.
 - **Nothing is posted and no code changes during a review.**
   Posting speaks for me.
 - **Bots and reviewer agents may be dismissed by the agent;

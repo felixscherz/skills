@@ -28,10 +28,10 @@ and a review changes no code.
    and the code around the diff.
    Write in your own words what the change is trying to achieve and why.
    When the motivation is missing or too vague to review against,
-   ask me before going on.
-   For someone else's PR,
-   offer to infer it from the commits, issues, and code,
-   marked as inferred.
+   infer it from the commits, issues, and code,
+   mark it as inferred,
+   and go on.
+   Ask me only when no reading of the evidence holds up.
 2. **Calibrate.**
    Decide how closely to look at each part,
    by blast radius (what breaks, and how badly, if it is wrong)
