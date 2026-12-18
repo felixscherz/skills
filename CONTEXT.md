@@ -106,7 +106,8 @@ in `skills/skill-design/references/durability.md`.
   when I hand a task over,
   and how it reports them so I can reverse them.
 - `catch-me-up`: when I come back,
-  what changed and every decision waiting on me,
+  why the session started, where it stands,
+  and every decision waiting on me,
   in a shape I can answer from the reply alone.
 - `reflect`: the lessons of one session
   as edits I approve,

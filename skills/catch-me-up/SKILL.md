@@ -1,13 +1,16 @@
 ---
 name: catch-me-up
-description: Catch the user up on what happened in this session since their last message, or since a point they name, and lay out every decision waiting on them so they can make it from the reply alone. Use when the user says "catch me up", "what did I miss", "where are we", "what do you need from me", or comes back after leaving the agent to work. Not for a prompt that carries the session into a new one (handoff), and not for reviewing past sessions (session-insights).
+description: Catch the user up on the whole session - why it started, what has happened, and where it stands now - and lay out every decision waiting on them so they can make it from the reply alone. Use when the user says "catch me up", "what did I miss", "where are we", "what do you need from me", "what are we doing", or comes back after leaving the agent to work.
 ---
 
 # Catch me up
 
 I left the agent working and I am back.
-I remember my last message and nothing after it.
-Tell me what changed,
+I may not remember why we started this session,
+or even my last message.
+Tell me what we set out to do,
+what has happened since,
+and where it stands now,
 so that I understand it and not only where it stands,
 and give me every decision that waits on me
 with what I need to make it from this reply.
@@ -19,8 +22,10 @@ do not change code,
 start jobs,
 or post anything.
 
-- Start from my last message,
+- Start from the beginning of the session,
   or from the point I name.
+  Find what I first asked for and why,
+  and how that goal changed along the way.
   Notifications and results from subagents
   are not my messages.
 - Collect your own work since then,
@@ -30,9 +35,8 @@ or post anything.
   CI run, job, and agent the session touched
   instead of trusting what you remember of it.
   Say "not checked" where you could not look.
-- Find every decision that waits on me,
-  including ones raised before my last message
-  that are still open.
+- Find every decision that still waits on me,
+  whenever it was raised.
   A decision is something only I can do:
   a product or scope choice,
   an approval,
@@ -47,6 +51,11 @@ Open with one sentence
 that says how many decisions wait on me,
 or that none do.
 If nothing happened and nothing waits, say so and stop.
+
+**Why we started.**
+The goal of the session in a sentence or two,
+in my words,
+and how it changed if it did.
 
 **What happened.**
 One bullet for each thing I asked for:
@@ -67,13 +76,20 @@ explain that in a sentence or two,
 or a small diagram
 when a picture is clearer than sentences.
 Leave out work that changed nothing for me,
+work that a later change replaced,
 and how you went about it.
 Use plain words and the names I would use,
 not hashes, paths, or commands,
 unless I need one to act.
 
+**Where we are.**
+How far the session is from its goal,
+what is left,
+and what happens next without me.
+
 **Decided for me.**
-The choices you made in my place since my last message,
+The choices you made in my place that still stand
+and that I have not confirmed,
 each with what you chose and the main alternative,
 so I can reverse them.
 Leave this out when there are none.
@@ -99,6 +115,6 @@ such as a set of pull requests to merge,
 ask it once and list the items under it.
 
 Spend the words on the decisions, not the story:
-keep "what happened" short,
+keep the story short,
 and give each decision the room it needs,
 however many there are.
