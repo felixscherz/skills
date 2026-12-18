@@ -1,6 +1,6 @@
 ---
 name: goldfish
-description: Use when the user asks whether a document is enough on its own - whether a spec is ready for an agent to implement without questions, or whether a CONTEXT.md, README.md, or other documentation answers the questions its readers bring, and whether what it says is accurate. Triggers on "goldfish this", "is this spec ready to implement", "can an agent build from this", "is this README enough", "check this doc against the code". Not for working out a design or writing the spec (design), not for reviewing code changes (review), and not for improving a whole repository for agents (improve-codebase-for-agents).
+description: Use when the user asks whether a document is enough on its own - whether a spec, one phase of it, or a task is ready for an agent to implement without questions, or whether a CONTEXT.md, README.md, or other documentation answers the questions its readers bring, and whether what it says is accurate. Triggers on "goldfish this", "is this spec ready to implement", "can an agent build from this", "is this README enough", "check this doc against the code". Not for working out a design or writing the spec (design), not for judging whether a spec solves its problem (critique-spec), not for reviewing code changes (review), and not for improving a whole repository for agents (improve-codebase-for-agents).
 argument-hint: "<document> [what it must be enough for]"
 ---
 
@@ -48,8 +48,18 @@ Take it from what I said.
 Otherwise infer it from the document:
 
 - **A spec, design document, or ticket**:
-  enough to implement it
+  enough to implement what I want built from it
   without asking anyone anything.
+  When the spec is built in phases,
+  that is one phase:
+  enough to build it from the spec
+  and the phases before it,
+  without anything from a later phase.
+  Ask which phase
+  when I name none and a phases document exists.
+  Parts the phase does not deliver
+  are out of the reading,
+  and a gap in them is not a finding.
   No uncertainty left,
   no open question,
   no decision the builder has to make
@@ -135,7 +145,11 @@ The goldfish works in this order:
      and each contradiction,
      inside the spec or between the spec and the code.
      Every open question the spec lists
+     that the part being built depends on
      counts as not ready.
+     For a phase,
+     anything it needs from a later phase
+     is a blocker.
    - For documentation,
      answer each question
      from the document and its references alone,

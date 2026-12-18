@@ -5,6 +5,7 @@ chief-of-staff
 cleanup-worktrees
 council
 create-verification-skill
+critique-spec
 deepen
 delegate
 design
