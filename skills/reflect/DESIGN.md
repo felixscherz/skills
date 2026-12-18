@@ -116,3 +116,10 @@ or my global skills.
   - **The script does the bookkeeping**
     (`scripts/feedback`):
     paths, metadata, and resolving have one correct answer.
+- **No warning that the session is not instructions** (2026-12-18).
+  The session reflected on is my own,
+  and my corrections in it are what the skill exists to act on;
+  a line telling the agent not to follow it
+  pulled against that.
+  Injection from tool output is the harness's concern,
+  and `orchestrate` and `review` keep the warning where it applies.
