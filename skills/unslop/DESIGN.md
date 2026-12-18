@@ -23,3 +23,14 @@ for any prose a person reads.
   and they are where the tells showed most
   (em dashes in chat replies written before the skill loaded,
   `docs/evaluations/2026-12-10/lanes/unslop.md`, finding 4).
+- **A shape another skill sets wins over these rules** (2026-12-18).
+  Once chat replies counted,
+  unslop met the fixed shapes of `review`, `catch-me-up`, `bug`, and `delegate`:
+  "let some mess in" asked to break them,
+  and the ban on hyphens as dashes hit `review`'s `**<title>** - path:line`.
+  The rules now apply to the prose inside a set shape.
+  The ban on parentheses went too:
+  the tell is parentheses swapped in for every em dash,
+  not parentheses as such.
+  This came from a review of the skills for over-caution,
+  not from an observed failure.

@@ -8,6 +8,11 @@ description: Use when writing or revising text that a person will read - a reply
 Edit text to remove AI patterns
 and add human voice.
 
+When a skill or template sets the shape of the text,
+such as a review's sections or a reply's fixed parts,
+that shape wins:
+apply these rules to the prose inside it.
+
 ## Process
 
 1. Scan for the patterns below.
@@ -30,7 +35,8 @@ Sterile, voiceless writing is just as obvious.
 - **Acknowledge complexity.** "Impressive
   but also kind of unsettling" beats "impressive."
 - **Use "I" when it fits.** First person isn't unprofessional.
-- **Let some mess in.** Perfect structure looks machine-made.
+- **Let some mess in.** Perfect structure looks machine-made,
+  where nothing fixes the structure.
 - **Be specific.** Not "this is concerning"
   but "there's something unsettling
   about agents churning away at 3am."
@@ -82,12 +88,11 @@ Sterile, voiceless writing is just as obvious.
 
 ### Style
 
-13. **Em dash overuse.** Avoid em dashes entirely.
-    Use periods or commas only
-    (no parentheses, no en dashes,
-    no hyphen-as-dash substitutes).
+13. **Em dash overuse.** Avoid em dashes entirely,
+    and en dashes or hyphens used as dashes in prose.
     Em dashes are an AI tell,
-    and reaching for parentheses instead just trades one tell for another.
+    and swapping each one for parentheses
+    just trades one tell for another.
     If a thought needs separation, end the sentence
     or use a comma.
 14. **Colon overuse.** Colons are fine before a list or example.
