@@ -26,8 +26,9 @@ in the second person.
    Otherwise infer it from where the work stopped,
    and state your assumption in the handoff's goal.
    If the session covered several threads,
-   ask which one to hand off
-   rather than packing in all of them.
+   hand off the one the work was last on
+   rather than packing in all of them,
+   and name the others you left out.
 2. Check the current state instead of trusting your memory of it:
    - `git status`, the current branch,
      and `git log` for commits made in this session.
@@ -114,8 +115,8 @@ so the raw markdown must survive the copy:
 - Write nothing inside the block that is not part of the prompt.
 - After the block,
   at most one line,
-  such as the assumption you made about the goal
-  if you did not ask.
+  such as the goal or thread you assumed
+  and the threads you left out.
 
 If the user asks for a file instead,
 write the handoff to the path they give,
