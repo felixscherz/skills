@@ -99,8 +99,8 @@ in `skills/skill-design/references/durability.md`.
   treats unclear names, bent tests, and weakened checks as blockers,
   and comes in a fixed shape;
   and acting on feedback as claims to check.
-- `design`: I settle requirements, the agent designs,
-  and I accept it;
+- `design`: the agent and I pair on the problem and its solution,
+  primitives, goals, and success first;
   a spec with `NORMATIVE` parts is the hand-off to whoever builds it.
 - `delegate`: which decisions an agent takes in my place
   when I hand a task over,
