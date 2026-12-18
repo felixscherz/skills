@@ -48,8 +48,6 @@ Each area has a reference
 with what to look for,
 how to prove it,
 and what to propose.
-Read a reference when you reach its area,
-not up front.
 A full pass covers all four.
 
 - **Feedback loops** (`references/feedback-loops.md`).
