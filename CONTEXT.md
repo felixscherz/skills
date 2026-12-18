@@ -71,7 +71,8 @@ are in `skills/skill-design/DESIGN.md`.
 
 ### My way of working: what I want from agents
 
-`skills/bug/`, `skills/review/`, `skills/design/`, `skills/delegate/`,
+`skills/bug/`, `skills/review/`, `skills/design/`,
+`skills/critique-spec/`, `skills/phases/`, `skills/tasks/`, `skills/delegate/`,
 `skills/deepen/`, `skills/find-friction/`, `skills/find-complexity/`,
 `skills/cleanup-worktrees/`,
 `skills/catch-me-up/`, `skills/reflect/`, `skills/make-into-a-skill/`,
@@ -102,6 +103,15 @@ in `skills/skill-design/references/durability.md`.
 - `design`: the agent and I pair on the problem and its solution,
   primitives, goals, and success first;
   a spec with `NORMATIVE` parts is the hand-off to whoever builds it.
+- `critique-spec`: a fresh reader judges a spec against its problem
+  and the design space it left unexplored,
+  not against readiness to build.
+- `phases`: a spec cut into phases I can use and learn from,
+  each a test of the spec;
+  what gets built, never how.
+- `tasks`: a phase sliced into pull requests
+  that take at most thirty minutes to review;
+  what gets built, never how.
 - `delegate`: which decisions an agent takes in my place
   when I hand a task over,
   and how it reports them so I can reverse them.

@@ -17,6 +17,7 @@ improve-codebase-for-agents
 maintain-verification-skill
 make-into-a-skill
 orchestrate
+phases
 recall
 reflect
 review
@@ -24,5 +25,6 @@ session-insights
 show-me
 skill-design
 ste
+tasks
 unslop
 vision
