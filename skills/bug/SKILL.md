@@ -31,8 +31,6 @@ not only the main branch.
 
 - Do not change product code,
   commit, or open a PR in this phase.
-  Keep a reproducing test uncommitted,
-  and a script outside the repository.
 - Access to running systems is read-only.
   Anything that changes state in a shared environment,
   such as replaying messages,
