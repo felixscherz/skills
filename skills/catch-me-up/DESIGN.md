@@ -25,3 +25,15 @@ without scrolling back.
   against `handoff` and `session-insights`;
   it routes on its own trigger phrases.
   (2026-12-18, my request.)
+- **Short, without cautious guidance.**
+  The skill holds the shape of the reply
+  and what counts as my decision.
+  Guidance a capable agent follows anyway
+  is left out:
+  that the turn is read-only,
+  what counts as my message,
+  not inventing decisions,
+  plain wording,
+  and the finer points of each decision
+  (what would make the pick wrong, what has to happen first).
+  (2026-12-18, my request.)
