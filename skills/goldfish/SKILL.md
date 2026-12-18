@@ -148,7 +148,6 @@ The goldfish works in this order:
    including what it does not reference,
    and check each claim the purpose relies on:
    paths, commands, names, behavior, rules.
-   Run commands only when they are read-only and safe.
    Keep the two apart in the findings:
    "the document does not say"
    is a different problem from
