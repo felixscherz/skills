@@ -25,7 +25,7 @@ Every step has to work for that reader without guessing.
 
 The generated skill has a narrow job.
 What the app is, what its features are,
-and where their code lives belong in the repository's `CONTEXT.md` (see `../improve-codebase-for-agents/references/context.md`).
+and where their code lives belong in the repository's `CONTEXT.md` (see the `improve-codebase-for-agents` skill's `references/context.md`).
 The verify skill names features the way `CONTEXT.md` does and holds only what `CONTEXT.md` should not:
 how to run the app, drive each feature,
 and prove the result.

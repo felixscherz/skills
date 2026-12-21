@@ -10,8 +10,11 @@ Each skill lists the skills it depends on
 in `metadata.depends-on` in its `SKILL.md` frontmatter,
 as a space-separated string.
 A skill depends on another
-when it uses it ("the `x` skill", `/x`)
-or points into its files (`../x/`).
+when it uses it ("the `x` skill", `/x`),
+including a reference of it ("the `x` skill's `references/y.md`").
+A skill names another skill,
+never a path into its files such as `../x/`:
+skills sit in group folders here and are installed flat.
 Naming a neighbour in the description to set a boundary,
 or mentioning it in passing,
 is not a dependency.

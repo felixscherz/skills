@@ -57,7 +57,7 @@ when an entry the pass relies on is wrong,
 such as a feature listed under an old name
 or a link to the wrong place,
 fix the entry in its own commit
-(see `../improve-codebase-for-agents/references/context.md`).
+(see the `improve-codebase-for-agents` skill's `references/context.md`).
 
 ## Steps
 
@@ -150,7 +150,7 @@ fix the entry in its own commit
      It stays out of the PR.
    - **Gap** - a feature from `CONTEXT.md` without a file.
      Map it when it can be driven,
-     following `../create-verification-skill/references/feature-example.md`,
+     following the `create-verification-skill` skill's `references/feature-example.md`,
      and prove it live like any other feature.
 7. **Ship or stop.** For Changed,
    reread every changed file,

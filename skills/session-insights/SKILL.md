@@ -55,7 +55,7 @@ even when they sit next to the sessions.
 ## Get to the sessions
 
 Find, list, and read the sessions
-as `../recall/references/sessions.md` describes.
+as the `recall` skill's `references/sessions.md` describes.
 When the store differs from what it says,
 inspect it and adapt,
 and say that the reference is out of date.

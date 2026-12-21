@@ -22,7 +22,10 @@ A reference is one of:
   boundary  the name in the description, such as "not for X (x)"
   mention   any other occurrence of the name
 
-Reach-ins and uses are dependencies and must be declared.
+Uses are dependencies and must be declared.
+A reach-in is always an error: a skill names another skill,
+such as "the `x` skill's references/y.md", never a path into it,
+since skills may sit in group folders here and are installed flat.
 Boundaries and mentions are not, and are listed only with --mentions.
 A reference the patterns misread, such as a credit written as
 "the `x` skill", goes in the contracts file's ignore list as "a -> b".
@@ -202,6 +205,15 @@ def check_declarations(
     for ref in references:
         if ref.kind not in DEPENDENCY_KINDS:
             continue
+        if ref.kind == "reach-in":
+            problems.append(
+                Problem(
+                    ref.where(),
+                    f"{ref.source} points into {ref.target} by path; "
+                    f"name the skill instead, such as "
+                    f"\"the `{ref.target}` skill's references/...\"",
+                )
+            )
         found.setdefault((ref.source, ref.target), ref)
         if ref.target not in skills[ref.source].depends_on:
             problems.append(

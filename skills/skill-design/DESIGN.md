@@ -142,3 +142,12 @@ and `SKILL.md` says when to read each.
   I chose to keep only the statement
   over a required cheap trial before integrating.
   The three tiers stay as the way to test a skill when I ask for it.
+- **A skill names another skill, never a path into it** (2026-12-21).
+  Pointing into a neighbour by path, such as `../skill-design/references/triggers.md`,
+  was allowed while every skill sat directly under `skills/`.
+  Grouping the skills into folders would have broken those paths in the repository
+  while the flat installed copies kept working,
+  so the two layouts would disagree.
+  I chose names only:
+  a skill says "the `x` skill's `references/y.md`",
+  and `scripts/check-skill-deps` fails on a path into another skill.

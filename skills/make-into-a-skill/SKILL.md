@@ -47,7 +47,7 @@ Write down, in my words,
 the situation in which an agent should load the skill.
 That is its trigger,
 and the skill is designed around it
-(`../skill-design/references/triggers.md`).
+(the `skill-design` skill's `references/triggers.md`).
 
 Then check what already covers it,
 at every layer that applies:
@@ -109,11 +109,11 @@ Leave out how to do the craft well,
 what the code or its docs already say,
 and details that drift,
 such as versions and counts.
-Read `../skill-design/references/evidence.md`
-and `../skill-design/references/durability.md`
+Read the `skill-design` skill's `references/evidence.md`
+and `references/durability.md`
 for what pays off.
 A step with one correct answer
-becomes a script (`../skill-design/references/scripts.md`).
+becomes a script (the `skill-design` skill's `references/scripts.md`).
 
 ## 4. Pick the layer
 
@@ -122,7 +122,7 @@ that covers every case:
 
 - **One repository**, the default:
   its project skills,
-  where `../skill-design/references/harnesses.md` says they live.
+  where the `skill-design` skill's `references/harnesses.md` says they live.
 - **Every repository in a workspace**:
   the workspace's skills.
 - **About me, wherever I work**:
@@ -148,7 +148,7 @@ Before writing any file, show me:
   so an example is not taken as a requirement.
   The task's own paths and environment win over the skill's.
   Its "done" is the lightest check that proves the result
-  (`../skill-design/references/contracts.md`).
+  (the `skill-design` skill's `references/contracts.md`).
 - **The cases** it rests on,
   by session ID and date,
   and the one held back.
@@ -161,7 +161,7 @@ Then wait for my go-ahead.
 ## 6. Test it
 
 Write the skill,
-then run it as `../skill-design/references/evaluation.md` describes:
+then run it as the `skill-design` skill's `references/evaluation.md` describes:
 a fresh agent on the held-back case,
 or on the source case when there is no other,
 once without the skill and once with it.

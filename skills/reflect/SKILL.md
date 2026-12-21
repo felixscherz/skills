@@ -95,7 +95,7 @@ Drop one-offs,
 and details that drift,
 such as versions, counts, and commit hashes.
 Apply the durability test
-in `../skill-design/references/durability.md`:
+in the `skill-design` skill's `references/durability.md`:
 how to do the craft well is not a lesson for a skill.
 "Nothing worth keeping" is a valid result;
 do not invent lessons to fill the proposal.
@@ -178,7 +178,7 @@ Within a layer:
 - A skill that should have loaded,
   or should not have,
   gets its description changed;
-  see `../skill-design/references/triggers.md`.
+  see the `skill-design` skill's `references/triggers.md`.
 - Prefer changing an existing skill,
   and prefer sharpening, merging, or removing guidance
   to adding more.

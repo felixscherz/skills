@@ -38,23 +38,21 @@ and the agent cannot tell which is right.
 
 ## Where shared references live
 
-Skills are installed flat and copied one by one,
-so a skill cannot assume another skill's files
-are next to it unless both are installed.
+A skill names another skill, never a path into it.
+A path such as `../other/references/x.md`
+ties the skill to a file layout:
+it breaks when skills are grouped into folders in the source repository,
+when they are installed flat,
+and when only one of them is installed.
 The options:
 
 - **One skill owns the reference,
-  the others point to it by path**,
-  such as `../improve-codebase-for-agents/references/context.md`. Simple,
-  and it works while both skills are installed together,
-  as everything from one repository is.
-  The pointing skill should say what to do
-  when the path is missing.
-- **The others
-  load the owning skill by name**
-  and follow its router to the reference.
-  Works across harnesses and does not depend on file layout,
-  but costs a load.
+  the others name the skill and the reference**,
+  such as "the `improve-codebase-for-agents` skill's `references/context.md`".
+  The agent loads the owning skill by name
+  and finds the reference next to it,
+  wherever the harness installed it.
+  Costs a load.
 - **The material lives outside skills**,
   in the repository or a document both can read.
   Right for repository facts.
