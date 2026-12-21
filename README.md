@@ -10,7 +10,17 @@ such as vendored skills
 under `skills/<group>/<skill>/`,
 as long as no folder above a `SKILL.md` has one of its own.
 Skill names must be unique across the whole repo,
-because every skill is installed flat.
+because every skill is installed flat,
+and a skill refers to another by name, never by path.
+
+The groups:
+
+- `planning/`: from a project's vision to a spec, its phases, and their tasks.
+- `codebase-health/`: find where a codebase resists change, and fix it.
+- `agents/`: spread work across agents, and say who decides what.
+- `session/`: carry context into, out of, and across sessions.
+- `self-improvement/`: design, test, and improve skills.
+- `writing/`: prose for people to read.
 
 ## Install
 

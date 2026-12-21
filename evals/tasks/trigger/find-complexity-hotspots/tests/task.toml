@@ -13,7 +13,7 @@ kind = "trigger"
 held_back = false
 expect = ["find-complexity"]
 forbid = []
-source = "skills/find-complexity/DESIGN.md (agents may invoke find-complexity)"
+source = "skills/codebase-health/find-complexity/DESIGN.md (agents may invoke find-complexity)"
 
 [verifier]
 timeout_sec = 60.0

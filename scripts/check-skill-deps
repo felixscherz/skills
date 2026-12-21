@@ -17,7 +17,7 @@ against the declared and found dependencies, transitively.
 
 A reference is one of:
 
-  reach-in  a path into another skill's files: ../x/, skills/x/, <x>/
+  reach-in  a path into another skill's files: ../x/, skills/x/, skills/<group>/x/, <x>/
   use       "the `x` skill", "the x skill", or the command /x
   boundary  the name in the description, such as "not for X (x)"
   mention   any other occurrence of the name
@@ -140,7 +140,7 @@ def name_pattern(name: str) -> str:
 
 def classify(line: str, start: int, end: int, name: str) -> str:
     before, after = line[:start], line[end:]
-    if re.search(r"(?:\.\./|skills/|<)$", before) and re.match(r">?/", after):
+    if re.search(r"(?:\.\./|skills/(?:[\w-]+/)?|<)$", before) and re.match(r">?/", after):
         return "reach-in"
     if re.search(r"(?<![\w.])/$", before):
         return "use"

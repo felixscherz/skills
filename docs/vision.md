@@ -26,7 +26,7 @@ that hold only what is about me,
 as models get better at the craft.
 A skill moves toward a gate, an output shape,
 or a workflow I start by name
-(`skills/skill-design/references/durability.md`),
+(`skills/self-improvement/skill-design/references/durability.md`),
 and what a better model would do anyway
 leaves it.
 This is not becoming a library of engineering best practice,

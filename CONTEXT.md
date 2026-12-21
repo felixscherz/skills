@@ -24,11 +24,11 @@ and keep the change in line with the idea behind it.
   `docs/vision.md`
 - Deciding what a skill should say,
   or adding a preference to a way-of-working skill:
-  `skills/skill-design/references/durability.md`
+  `skills/self-improvement/skill-design/references/durability.md`
 - Designing a skill,
   or changing how skills depend on each other or share material:
   the `skill-design` skill
-  (`skills/skill-design/SKILL.md`)
+  (`skills/self-improvement/skill-design/SKILL.md`)
 - Adding or removing a reference from one skill to another,
   or changing which skills may depend on which:
   declare it in the skill's `metadata.depends-on`,
@@ -37,7 +37,7 @@ and keep the change in line with the idea behind it.
   (`--graph` prints the graph as Mermaid)
 - Deciding where a skill lives,
   or making it user-invoked only:
-  `skills/skill-design/references/harnesses.md`
+  `skills/self-improvement/skill-design/references/harnesses.md`
 - Picking up an unfinished idea for this repository:
   `docs/ideas/`
 - Improving a skill,
@@ -60,24 +60,24 @@ so that they hold up as they grow and get shared.
 
 ### skill-design: skills are a kind of software
 
-`skills/skill-design/`
+`skills/self-improvement/skill-design/`
 
 A skill is a kind of software,
 and the ideas I use to design code apply to it:
 interfaces, contracts, dependencies,
 and one home for each fact.
 The idea and the decisions behind it
-are in `skills/skill-design/DESIGN.md`.
+are in `skills/self-improvement/skill-design/DESIGN.md`.
 
 ### My way of working: what I want from agents
 
-`skills/bug/`, `skills/review/`, `skills/design/`,
-`skills/critique-spec/`, `skills/phases/`, `skills/tasks/`, `skills/delegate/`,
-`skills/deepen/`, `skills/find-friction/`, `skills/find-complexity/`,
+`skills/bug/`, `skills/review/`, `skills/planning/design/`,
+`skills/planning/critique-spec/`, `skills/planning/phases/`, `skills/planning/tasks/`, `skills/agents/delegate/`,
+`skills/codebase-health/deepen/`, `skills/codebase-health/find-friction/`, `skills/codebase-health/find-complexity/`,
 `skills/cleanup-worktrees/`,
-`skills/catch-me-up/`, `skills/reflect/`, `skills/make-into-a-skill/`,
-`skills/vision/`, `skills/orchestrate/`, `skills/council/`,
-`skills/chief-of-staff/`
+`skills/session/catch-me-up/`, `skills/self-improvement/reflect/`, `skills/self-improvement/make-into-a-skill/`,
+`skills/planning/vision/`, `skills/agents/orchestrate/`, `skills/agents/council/`,
+`skills/agents/chief-of-staff/`
 
 Small skills,
 each with its own trigger,
@@ -92,7 +92,7 @@ and the conventions of a codebase are left to that codebase.
 They replace `engineering`,
 one large package of playbooks and principles,
 split along the durability test
-in `skills/skill-design/references/durability.md`.
+in `skills/self-improvement/skill-design/references/durability.md`.
 
 - `bug`: a diagnosis proven by a reproduction before any fix,
   then a failing test first.
