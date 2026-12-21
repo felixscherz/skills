@@ -51,7 +51,6 @@ states it, without naming the studies:
 - **How each lens does its job.**
   What a security reviewer looks for is craft.
 - **The shape of a pull request review.**
-  That is `review`.
   A council can look at a pull request,
   but its reply is the merged list here.
 

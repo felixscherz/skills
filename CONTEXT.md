@@ -71,7 +71,7 @@ are in `skills/self-improvement/skill-design/DESIGN.md`.
 
 ### My way of working: what I want from agents
 
-`skills/bug/`, `skills/review/`, `skills/planning/design/`,
+`skills/planning/design/`,
 `skills/planning/critique-spec/`, `skills/planning/phases/`, `skills/agents/delegate/`,
 `skills/codebase-health/deepen/`, `skills/codebase-health/find-friction/`, `skills/codebase-health/find-complexity/`,
 `skills/cleanup-worktrees/`,
@@ -94,12 +94,6 @@ one large package of playbooks and principles,
 split along the durability test
 in `skills/self-improvement/skill-design/references/durability.md`.
 
-- `bug`: a diagnosis proven by a reproduction before any fix,
-  then a failing test first.
-- `review`: a review that states the intent first,
-  treats unclear names, bent tests, and weakened checks as blockers,
-  and comes in a fixed shape;
-  and acting on feedback as claims to check.
 - `design`: the agent owns the design and its spec
   under my constraints, runs a fresh critique before briefing me,
   and communicates through Markdown briefs

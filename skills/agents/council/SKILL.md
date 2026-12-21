@@ -1,6 +1,6 @@
 ---
 name: council
-description: User-invoked. Get more eyes on something before acting on it - review a piece of work, brainstorm an idea, plan, or draft design to find what the user missed, edge cases, and other ways of doing it, or weigh options on a judgment call - with several read-only agents, each looking from its own side. Use when the user runs /council, or says "brainstorm this", "challenge this idea", "get more eyes on this", or "run a council". Not for spreading the work itself across agents (orchestrate), and not for the shape of a pull request review (review).
+description: User-invoked. Get more eyes on something before acting on it - review a piece of work, brainstorm an idea, plan, or draft design to find what the user missed, edge cases, and other ways of doing it, or weigh options on a judgment call - with several read-only agents, each looking from its own side. Use when the user runs /council, or says "brainstorm this", "challenge this idea", "get more eyes on this", or "run a council". Not for spreading the work itself across agents (orchestrate).
 disable-model-invocation: true
 argument-hint: "[what to look at]"
 metadata:

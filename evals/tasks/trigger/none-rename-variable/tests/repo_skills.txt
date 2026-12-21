@@ -1,4 +1,3 @@
-bug
 capture-eval
 catch-me-up
 chief-of-staff
@@ -20,7 +19,6 @@ orchestrate
 phases
 recall
 reflect
-review
 session-insights
 show-me
 skill-design

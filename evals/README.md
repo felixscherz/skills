@@ -31,15 +31,15 @@ scripts/run-evals trigger --model deepseek/deepseek-flash
 scripts/run-evals trigger --arm none --model deepseek/deepseek-flash
 
 # effect cases of one skill: without it, with it, and with its control
-scripts/run-evals effect bug --arm none    --model <model>
-scripts/run-evals effect bug --arm skill   --model <model>
-scripts/run-evals effect bug --arm control --model <model>
+scripts/run-evals effect design --arm none    --model <model>
+scripts/run-evals effect design --arm skill   --model <model>
+scripts/run-evals effect design --arm control --model <model>
 
 # only some cases, for example to recheck a miss
-scripts/run-evals trigger --model deepseek/deepseek-flash --only bug-ci-only-failure
+scripts/run-evals trigger --model deepseek/deepseek-flash --only design-multi-tenant-billing
 
 # a revision of the skill from another worktree
-scripts/run-evals effect bug --arm skill --from .worktrees/bug-rewrite --model <model>
+scripts/run-evals effect design --arm skill --from .worktrees/design-rewrite --model <model>
 
 # compare
 scripts/eval-report evals/.jobs/<job> [evals/.jobs/<job> ...]
@@ -130,8 +130,8 @@ because only there can it read the trajectory.
 ### Add a trigger case
 
 1. Copy a case with a similar fixture,
-   such as `tasks/trigger/review-branch/` (the `ledger` fixture)
-   or `tasks/trigger/bug-ci-only-failure/`.
+   such as `tasks/trigger/design-multi-tenant-billing/`
+   or `tasks/trigger/goldfish-spec-ready/`.
 2. Write `instruction.md`, and in `task.toml`
    the task name, `expect`, `forbid`, `held_back` and `source`.
 3. `scripts/check-evals --sync --lint`.

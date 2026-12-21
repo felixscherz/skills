@@ -1,6 +1,6 @@
 ---
 name: capture-eval
-description: Turn a coding session, a fixed bug, or a written deliverable into a reproducible Harbor task for evaluating agents. Use when the user runs /capture-eval, or asks to "capture this as an eval", "make an eval from this session", or "turn this bug into a benchmark task". Not for fixing the bug itself (bug), and not for checking that a running app works (create-verification-skill).
+description: Turn a coding session, a fixed bug, or a written deliverable into a reproducible Harbor task for evaluating agents. Use when the user runs /capture-eval, or asks to "capture this as an eval", "make an eval from this session", or "turn this bug into a benchmark task". Not for fixing a bug itself, and not for checking that a running app works (create-verification-skill).
 disable-model-invocation: true
 metadata:
   depends-on: recall
