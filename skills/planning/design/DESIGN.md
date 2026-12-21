@@ -2,125 +2,100 @@
 
 ## The idea
 
-Design is where I want to spend my time.
-Understanding the problem,
-finding its primitives,
-and deciding what we want and do not want
-need my judgment and taste;
-implementation I can hand to agents
-once the design is specified well enough.
-So design stays in the problem space,
-and I work through it with the agent as a pair,
-not as a reviewer of its proposals.
-An agent does not build a design I have not agreed to.
+I want to stay in the loop at the level of intent,
+primitives, naming, and key trade-offs —
+not co-author specs line by line
+or triage dozens of low-level edge cases.
+The agent owns the design and its spec:
+it investigates the code,
+runs throwaway spikes when a run can settle a fork,
+runs fresh review passes and fixes minor issues itself,
+and communicates with me through concise Markdown briefs
+so I can critique, steer, and veto without reading full specs.
 
-A design can be recorded in a spec,
-which is the hand-off to whoever builds it,
+A spec is the hand-off artifact for builders,
 often an agent without the conversation behind it.
-The spec is the first of three documents:
-`phases` splits it into phases,
-and `tasks` slices a phase into pull requests.
-`critique-spec` reviews a spec against its problem
-before any of that.
+`critique-spec` challenges a spec against its problem
+(run automatically by the design owner before briefing me
+for non-trivial specs, or standalone by me),
+and `phases` splits a spec into usable phases
+checked with `goldfish`.
 
 ## What it leaves out
 
-- **An implementation plan.**
+- **Pairing mode.**
+  Removed on 2026-12-21 to keep one clear ownership model.
+  When I want to brainstorm interactively,
+  I can just talk through the problem before asking for a design.
+- **An implementation plan or task slicing.**
   A spec says what to build and why,
   not in which steps,
   and how only where that must hold.
-  The split into phases and tasks lives in its own document,
-  owned by `phases` and `tasks`.
-  That split says which parts are built together,
-  not how to build them:
-  models choose their own steps well from a spec,
-  which is why `engineering` dropped its plan-from-a-spec playbook
-  (`14f3316`),
-  and that reason still holds for steps.
+  Cutting a spec into usable phases lives in `phases`;
+  the `tasks` skill was retired on 2026-12-21 to simplify planning.
 - **Readiness to build.**
   A spec may leave questions open
   and still be valid for what it covers.
-  Whether a part is ready to build
-  is checked one phase at a time.
-- **Prototypes.**
-  A prototype suspends the design gate:
-  the agent builds and I react to results.
+  Whether a phase is ready to build
+  is checked one phase at a time via `goldfish`.
+- **Prototypes as a separate skill.**
+  Throwaway spikes/prototypes are used inside design
+  to settle empirical forks instead of asking me;
+  a standalone prototype suspends the design gate.
 - **How to design well.**
   Domain modelling and module design are craft.
 
 ## Decisions
 
+- **Agent owns the design and spec; I critique via briefs** (2026-12-21).
+  Reverses the 2026-12-18 "Design is done together by default" decision.
+  In practice, pairing and routing every spec edit and review finding
+  through me made me the bottleneck:
+  - In Claude Code session `8ec1309f` (2026-12-18, docket ADE spec),
+    I answered 30+ decision rounds across 6 `goldfish` passes,
+    many of them low-level edge cases where I only replied "agree",
+    and lost track of the whole ("OK what are we building right now?").
+  - In Claude Code session `ffa813f5` (2026-12-21, docket projects spec),
+    I had to ask for a custom HTML review page just to review revision 4,
+    and after accepting revision 5 the builder still halted with 20 points
+    (16 obvious code-alignment fixes + 4 edge-case failure paths)
+    for me to approve as revision 6.
+  Inspired by Lauren Tan's `pstack` ("You own the design decision",
+  synthesis notes, prototypes for empirical forks, caller-first sketches)
+  and Matt Pocock's `domain-modeling` (canonical vocabulary).
+- **Primitives and naming are always a human gate** (2026-12-21).
+  Because I do not read full specs,
+  the primitives and their names are my mental map of the system.
+  Any addition, rename, merge, or removal of a primitive
+  comes to me in the brief,
+  and accepted changes update the repository's existing overview/glossary doc.
+- **Raise the escalation bar on failure paths and spec edits** (2026-12-21).
+  Previously, "what a user or caller sees on failure... are mine to decide"
+  and "a spec changes only with my approval" caused agents to escalate
+  every crash-mid-command corner case and every wording/code-alignment fix
+  (seen in `8ec1309f` and `ffa813f5`).
+  Now only the *primary* user-visible failure experience escalates;
+  secondary failure paths and non-design spec alignment fixes
+  are decided/recorded by the owner or builder and reported for veto.
+- **Brief-first Markdown communication, richer when warranted** (2026-12-21).
+  Every design presentation uses a structured Markdown brief
+  (what changed, model & names, usage sketch, breaking impact,
+  decisions for me, notable choices made, review summary, spec path).
+  Complex specs or frontend/UI changes may use diagrams or wireframe sketches
+  in Markdown rather than forcing me to read the spec or ask for HTML.
+- **Automatic fresh `critique-spec` pass before the first spec brief** (2026-12-21).
+  The design owner runs up to 2 fresh `critique-spec` passes,
+  resolves self-fixable findings autonomously,
+  and escalates only real calls in the brief.
+  Capped at 2 passes to avoid review spirals like the 6 passes in `8ec1309f`.
 - **Design is the process; the spec is its optional artifact.**
   A design that fits in a few lines
-  is agreed in the conversation and built in it.
+  is agreed from a short brief and built without a spec file.
 - **`NORMATIVE` marks what must be built exactly as written.**
   Everything else is guidance the builder adapts and reports.
-  Without the marker,
-  a builder treats every line as binding
-  or every line as a suggestion.
-- **Design is done together by default** (2026-12-18).
-  The agent works as another engineer pairing with me:
-  we take turns,
-  it brings its own ideas and pushes back.
-  It designs on its own only when I ask,
-  and then we review the result together.
-  This replaced "I settle the requirements,
-  the agent designs, and I accept it",
-  which kept me out of the part of the work
-  I most want to do.
-- **Facts are never asked.**
-  The agent settles what it can observe
-  by reading code or running a throwaway experiment.
-- **A design settles the problem before the solution**
-  (2026-12-18):
-  the primitives, goals and non-goals, scope,
-  success criteria,
-  and the situations that send us back to the design
-  (**Revisit when**).
-  The spec carries them as sections,
-  so a critique can judge the design against the problem,
-  and a phase can say which success criteria it tests
-  and which revisit triggers it could hit.
 - **An accepted spec may have open questions** (2026-12-18).
-  Holding a spec to "buildable in full, no questions"
-  kept a design in review that was valid for its scope:
-  in Claude Code session `8ec1309f` (2026-12-18, the docket ADE spec),
-  `goldfish` read the spec six times
-  and said "not ready" every time,
-  first for parts the spec had deliberately left to later specs,
-  then for repository state outside the spec.
-  Readiness is now checked per phase,
-  and building is scoped to the phase or task asked for.
-- **The failure path is designed with the happy path, not after it.**
-  I tend to think through the happy path and gloss over the failure path,
-  yet that is where design gets hard
-  and where a good one holds up over time.
-  What a user or caller sees on failure,
-  and what state their data is left in,
-  are requirements,
-  so the agent asks me about them
-  even when the request does not mention failure.
-  Designed alongside,
-  failure handling can reshape the model,
-  with a pending state, a compensating action,
-  or an operation that is safe to repeat,
-  instead of being bolted onto a finished one.
-  The skill says what to decide and show,
-  not how to handle failure, which is craft.
-  It covers only the failures that change the design,
-  so the agent does not list every exception.
-- **A builder brings me only the gaps that touch what I decide**
-  (2026-12-18).
-  Building from a spec once asked to settle every ambiguity with me,
-  which contradicted the builder's licence
-  to adapt unmarked parts and record why.
-  Gaps in normative parts, requirements, and failure behavior
-  still come to me;
-  the rest are adaptations.
-- **A broad change is named for my approval**,
-  such as a new framework or pattern,
-  or a change to behavior others rely on,
-  because it reaches beyond the design at hand.
+  Readiness is checked per phase,
+  and building is scoped to the phase asked for.
 - **Taken out of `engineering`**
   as the design playbook, the spec reference,
   and building from a spec, in one skill (`ee5da58`),

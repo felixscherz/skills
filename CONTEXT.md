@@ -72,7 +72,7 @@ are in `skills/self-improvement/skill-design/DESIGN.md`.
 ### My way of working: what I want from agents
 
 `skills/bug/`, `skills/review/`, `skills/planning/design/`,
-`skills/planning/critique-spec/`, `skills/planning/phases/`, `skills/planning/tasks/`, `skills/agents/delegate/`,
+`skills/planning/critique-spec/`, `skills/planning/phases/`, `skills/agents/delegate/`,
 `skills/codebase-health/deepen/`, `skills/codebase-health/find-friction/`, `skills/codebase-health/find-complexity/`,
 `skills/cleanup-worktrees/`,
 `skills/session/catch-me-up/`, `skills/self-improvement/reflect/`, `skills/self-improvement/make-into-a-skill/`,
@@ -100,18 +100,18 @@ in `skills/self-improvement/skill-design/references/durability.md`.
   treats unclear names, bent tests, and weakened checks as blockers,
   and comes in a fixed shape;
   and acting on feedback as claims to check.
-- `design`: the agent and I pair on the problem and its solution,
-  primitives, goals, and success first;
+- `design`: the agent owns the design and its spec
+  under my constraints, runs a fresh critique before briefing me,
+  and communicates through Markdown briefs
+  that keep primitives and naming front and center;
   a spec with `NORMATIVE` parts is the hand-off to whoever builds it.
 - `critique-spec`: a fresh reader judges a spec against its problem
   and the design space it left unexplored,
-  not against readiness to build.
-- `phases`: a spec cut into phases I can use and learn from,
-  each a test of the spec;
-  what gets built, never how.
-- `tasks`: a phase sliced into pull requests
-  that take at most thirty minutes to review;
-  what gets built, never how.
+  reporting to the design owner in an automated pass or to me standalone.
+- `phases`: the agent cuts a spec into usable vertical phases
+  I can try and learn from,
+  runs `goldfish` readiness passes and fixes minor gaps itself,
+  and briefs me on what each phase makes real and tests.
 - `delegate`: which decisions an agent takes in my place
   when I hand a task over,
   and how it reports them so I can reverse them.

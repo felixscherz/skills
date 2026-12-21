@@ -1,6 +1,6 @@
 ---
 name: goldfish
-description: Use when the user asks whether a document is enough on its own - whether a spec, one phase of it, or a task is ready for an agent to implement without questions, or whether a CONTEXT.md, README.md, or other documentation answers the questions its readers bring, and whether what it says is accurate. Triggers on "goldfish this", "is this spec ready to implement", "can an agent build from this", "is this README enough", "check this doc against the code". Not for working out a design or writing the spec (design), not for judging whether a spec solves its problem (critique-spec), not for reviewing code changes (review), and not for improving a whole repository for agents (improve-codebase-for-agents).
+description: Use when the user or a planning-owning agent asks whether a document is enough on its own - whether a spec or one phase of it is ready for an agent to implement without questions, or whether a CONTEXT.md, README.md, or other documentation answers the questions its readers bring, and whether what it says is accurate. Triggers on "goldfish this", "is this spec ready to implement", "can an agent build from this", "is this README enough", "check this doc against the code". Not for working out a design or writing the spec (design), not for judging whether a spec solves its problem (critique-spec), not for reviewing code changes (review), and not for improving a whole repository for agents (improve-codebase-for-agents).
 argument-hint: "<document> [what it must be enough for]"
 ---
 
@@ -30,7 +30,9 @@ it is enough, or not enough, for a purpose.
   Ask only when they cannot be inferred,
   and state what you inferred at the top of the report
   so I can correct it.
-- I decide what gets fixed.
+- The goldfish never edits the document during the reading.
+- **When invoked directly by me**:
+  I decide what gets fixed.
   A gap that needs a design decision,
   such as behavior the spec does not settle,
   is mine to make:
@@ -38,9 +40,15 @@ it is enough, or not enough, for a purpose.
   A gap or inaccuracy that the code settles,
   such as a wrong path or command,
   you may propose the fix for directly.
-- The document is not changed during the reading.
   Edits come after the report,
   and only the ones I approve.
+- **When invoked by a design- or phase-owning agent**:
+  the report goes to the owning agent, not directly to me.
+  The owning agent fixes directly any broken reference,
+  code-alignment inaccuracy, wording ambiguity with one obvious reading,
+  or secondary edge case that stays inside my constraints,
+  and escalates to me in its brief only gaps that change goals,
+  scope, primitives/naming, primary failure behavior, or `NORMATIVE` contracts.
 
 ## The purpose
 
@@ -193,7 +201,7 @@ The goldfish works in this order:
      missing, ambiguous, contradictory, inaccurate,
      broken reference, or not checkable,
    - what a reader would have to guess,
-     and what they would probably guess,
+   and what they would probably guess,
    - the fix:
      text to add or change,
      or, for a decision that is mine,
@@ -207,22 +215,30 @@ The goldfish works in this order:
    **each question** with its answer status
    and where the answer was found.
 
-Then ask which fixes to apply.
+When invoked directly by me,
+ask which fixes to apply.
 
 ## After the fixes
 
-Apply only the fixes I approve,
-and bring every design decision I made into the document,
-not only into the conversation.
-Then read again with a new fresh goldfish,
-since the earlier one now knows what was missing.
-Repeat until a reading finds no blocker,
-or until I stop.
+- **When invoked directly by me**:
+  apply only the fixes I approve,
+  and bring every design decision I made into the document,
+  not only into the conversation.
+  Then read again with a new fresh goldfish
+  only if blockers remained.
+- **When invoked by an owning agent**:
+  the owner applies self-resolvable fixes directly,
+  escalates only genuine design calls in its brief,
+  and reruns a fresh goldfish only if blockers remained.
+- Cap the review-fix loop at **two fresh passes**
+  and stop as soon as a reading finds no blocker,
+  or when I stop.
 
 ## Done
 
 The work is done when a fresh reading
 finds no blocker for the purpose,
+after at most two fresh passes,
 or when I stop the loop.
 The reply names the purpose read against,
 what changed in the document,

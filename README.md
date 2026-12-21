@@ -15,7 +15,7 @@ and a skill refers to another by name, never by path.
 
 The groups:
 
-- `planning/`: from a project's vision to a spec, its phases, and their tasks.
+- `planning/`: from a project's vision to a spec and its phases.
 - `codebase-health/`: find where a codebase resists change, and fix it.
 - `agents/`: spread work across agents, and say who decides what.
 - `session/`: carry context into, out of, and across sessions.

@@ -25,6 +25,5 @@ session-insights
 show-me
 skill-design
 ste
-tasks
 unslop
 vision

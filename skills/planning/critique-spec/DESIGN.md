@@ -30,6 +30,14 @@ and did we miss a better one?
   Claude Code session `8ec1309f` (2026-12-18, the docket ADE spec),
   where six readiness reviews of a valid spec
   each said "not ready".
+- **Owner-consumer mode** (2026-12-21).
+  When `design` runs `critique-spec` as part of an agent-owned design loop,
+  findings return to the design-owning agent rather than stopping for me
+  on every nit or internal fix.
+  The owner resolves self-fixable findings autonomously
+  and escalates only real problem/scope/primitive/trade-off calls in its brief,
+  capped at two fresh passes.
+  Standalone invocation by me still reports directly to me and waits for approval.
 - **Standalone** (2026-12-18):
   it does not name other review skills,
   so it runs the same wherever it is installed.
