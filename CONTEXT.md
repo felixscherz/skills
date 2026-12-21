@@ -74,7 +74,6 @@ are in `skills/self-improvement/skill-design/DESIGN.md`.
 `skills/planning/design/`,
 `skills/planning/critique-spec/`, `skills/planning/phases/`, `skills/agents/delegate/`,
 `skills/codebase-health/deepen/`, `skills/codebase-health/find-friction/`, `skills/codebase-health/find-complexity/`,
-`skills/cleanup-worktrees/`,
 `skills/session/catch-me-up/`, `skills/self-improvement/reflect/`, `skills/self-improvement/make-into-a-skill/`,
 `skills/planning/vision/`, `skills/agents/orchestrate/`, `skills/agents/council/`,
 `skills/agents/chief-of-staff/`
@@ -136,7 +135,7 @@ in `skills/self-improvement/skill-design/references/durability.md`.
 - `chief-of-staff`: a session mode I start by name or require in an agent's role,
   in which the agent I talk to stays free for me
   and background workers do the work.
-- `deepen`, `find-friction`, `cleanup-worktrees`:
+- `deepen`, `find-friction`:
   workflows I start by name.
 - `find-complexity`: hotspots and change coupling from git history,
   which agents may also start.

@@ -1,7 +1,6 @@
 capture-eval
 catch-me-up
 chief-of-staff
-cleanup-worktrees
 council
 create-verification-skill
 critique-spec
